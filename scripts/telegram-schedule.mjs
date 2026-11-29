@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { ROOT, loadSchedule } from './build.mjs';
+import { loadStoic, stoicBlocks, stoicCredit, stoicText } from './stoic.mjs';
 
 export function tomorrowInManila(now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -23,6 +24,7 @@ export function formatSchedule(data, date) {
   if (!day) return [
     `SOAC 52 - 2026 · Tomorrow, ${label}`,
     '', 'Tomorrow’s schedule has not been uploaded yet. Please check with the Training Directorate.',
+    '', stoicText(loadStoic(ROOT), date),
     '', 'Schedule page: https://atticus-42.github.io/quiz-hub/schedule/?v=day-picker-2',
   ].join('\n');
   return [
@@ -57,7 +59,7 @@ export function splitMessage(text, limit = 3900) {
 }
 
 // Explicit rich segments prevent style inheritance; literal blank lines separate entries.
-export function formatRichSchedule(data, date, title = 'Tomorrow’s Schedule') {
+export function formatRichSchedule(data, date, title = 'Tomorrow’s Schedule', stoic = loadStoic(ROOT)) {
   const day = data.days.find(item => item.date === date);
   const label = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: '2-digit', month: 'long', year: 'numeric' })
     .format(new Date(`${date}T00:00:00Z`));
@@ -67,8 +69,13 @@ export function formatRichSchedule(data, date, title = 'Tomorrow’s Schedule') 
     { type: 'paragraph', text: [`${day ? `${day.day}, ` : ''}${label}\n`, { type: 'italic', text: 'Philippine time · Asia/Manila' }] },
     { type: 'divider' },
   ];
+  // No schedule: MAJ WINTERS keeps the slot with a short notice and the night's Stoic reflection.
   if (!day) return { blocks: [...header,
     { type: 'paragraph', text: 'Tomorrow’s schedule has not been uploaded yet. Please check with the Training Directorate.' },
+    { type: 'divider' },
+    ...stoicBlocks(stoic, date),
+    { type: 'divider' },
+    { type: 'footer', text: { type: 'italic', text: stoicCredit(stoic) } },
   ], skip_entity_detection: true };
   // Stable sort retains source order for simultaneous activities; never alter source data.
   const startTime = block => Number((block.time || '').match(/^\d{4}/)?.[0] ?? Infinity);

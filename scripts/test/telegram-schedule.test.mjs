@@ -233,3 +233,23 @@ test('missing credentials and failed Telegram posts fail without leaking the tok
       error=>error.message.includes('chat not found') && !/fake_token|1001234|secret.example/.test(error.message));
   } finally {rmSync(dir,{recursive:true,force:true});}
 });
+
+test('nights without a schedule carry the Daily Stoic Reflection for that date', async () => {
+  const { loadStoic, stoicEntry, displayQuote } = await import('../stoic.mjs');
+  const bank = loadStoic(join(import.meta.dirname, '..', '..'));
+  assert.ok(bank.entries.length >= 30, 'at least a month of reflections');
+  for (const entry of bank.entries) {
+    for (const field of ['theme', 'author', 'ref', 'quote', 'discussion', 'tomorrow', 'question']) assert.ok(entry[field]?.trim(), `${entry.ref}: ${field}`);
+    assert.ok(Object.hasOwn(bank.translations, entry.author), `${entry.ref}: translation named for ${entry.author}`);
+    assert.match(entry.question, /\?$/, `${entry.ref}: the discussion prompt is a question`);
+  }
+  const dates = Array.from({ length: bank.entries.length }, (_, i) => new Date(Date.UTC(2026, 10, 29 + i)).toISOString().slice(0, 10));
+  assert.equal(new Set(dates.map(date => stoicEntry(bank, date).ref + stoicEntry(bank, date).theme)).size, bank.entries.length, 'consecutive days use every entry once per cycle');
+  const data = loadSchedule();
+  const entry = stoicEntry(bank, '2026-10-12');
+  const rich = richText(formatRichSchedule(data, '2026-10-12', undefined, bank));
+  assert.match(rich, /has not been uploaded/);
+  assert.ok(rich.includes('Daily Stoic Reflection') && rich.includes(displayQuote(entry.quote)) && rich.includes(entry.question), 'the reflection is in the rich post');
+  assert.ok(formatSchedule(data, '2026-10-12').includes(entry.discussion), 'and in the plain-text post');
+  assert.doesNotMatch(richText(formatRichSchedule(data, '2026-10-06', undefined, bank)), /Stoic/, 'schedule nights are unchanged');
+});
