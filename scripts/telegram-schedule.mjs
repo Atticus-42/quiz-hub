@@ -16,14 +16,26 @@ export function tomorrowInManila(now = new Date()) {
   return next.toISOString().slice(0, 10);
 }
 
-export function formatSchedule(data, date) {
+// Dated entries of the website's Upcoming activities list that cover this date.
+export function activitiesOn(activities, date) {
+  return activities.filter(entry => entry.start && entry.start <= date && (entry.end ?? entry.start) >= date);
+}
+const loadActivities = () => {
+  const path = join(ROOT, 'data', 'schedule-activities.json');
+  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : [];
+};
+const NO_TIMETABLE = 'Tomorrow’s schedule has not been uploaded yet. Please check with the Training Directorate.';
+const NO_TIMETABLE_KNOWN = 'Tomorrow’s detailed timetable has not been uploaded yet. These activities are listed on the website; please confirm with the Training Directorate.';
+
+export function formatSchedule(data, date, activities = loadActivities()) {
   const day = data.days.find(item => item.date === date);
   const label = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: '2-digit', month: 'long', year: 'numeric' })
     .format(new Date(`${date}T00:00:00Z`));
   const url = `https://atticus-42.github.io/quiz-hub/schedule/?v=day-picker-2#day-${date}`;
   if (!day) return [
     `SOAC 52 - 2026 · Tomorrow, ${label}`,
-    '', 'Tomorrow’s schedule has not been uploaded yet. Please check with the Training Directorate.',
+    '', activitiesOn(activities, date).length ? NO_TIMETABLE_KNOWN : NO_TIMETABLE,
+    ...activitiesOn(activities, date).map(entry => `• ${entry.title} (${entry.when})${entry.detail ? ` — ${entry.detail}` : ''}`),
     '', stoicText(loadStoic(ROOT), date),
     '', 'Schedule page: https://atticus-42.github.io/quiz-hub/schedule/?v=day-picker-2',
   ].join('\n');
@@ -59,7 +71,7 @@ export function splitMessage(text, limit = 3900) {
 }
 
 // Explicit rich segments prevent style inheritance; literal blank lines separate entries.
-export function formatRichSchedule(data, date, title = 'Tomorrow’s Schedule', stoic = loadStoic(ROOT)) {
+export function formatRichSchedule(data, date, title = 'Tomorrow’s Schedule', stoic = loadStoic(ROOT), activities = loadActivities()) {
   const day = data.days.find(item => item.date === date);
   const label = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: '2-digit', month: 'long', year: 'numeric' })
     .format(new Date(`${date}T00:00:00Z`));
@@ -71,7 +83,8 @@ export function formatRichSchedule(data, date, title = 'Tomorrow’s Schedule', 
   ];
   // No schedule: MAJ WINTERS keeps the slot with a short notice and the night's Stoic reflection.
   if (!day) return { blocks: [...header,
-    { type: 'paragraph', text: 'Tomorrow’s schedule has not been uploaded yet. Please check with the Training Directorate.' },
+    { type: 'paragraph', text: activitiesOn(activities, date).length ? NO_TIMETABLE_KNOWN : NO_TIMETABLE },
+    ...activitiesOn(activities, date).map(entry => ({ type: 'paragraph', text: [{ type: 'bold', text: entry.title }, '\n', { type: 'italic', text: entry.detail ? `${entry.when} · ${entry.detail}` : entry.when }] })),
     { type: 'divider' },
     ...stoicBlocks(stoic, date),
     { type: 'divider' },

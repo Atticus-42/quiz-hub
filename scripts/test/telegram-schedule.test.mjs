@@ -253,3 +253,22 @@ test('nights without a schedule carry the Daily Stoic Reflection for that date',
   assert.ok(formatSchedule(data, '2026-10-12').includes(entry.discussion), 'and in the plain-text post');
   assert.doesNotMatch(richText(formatRichSchedule(data, '2026-10-06', undefined, bank)), /Stoic/, 'schedule nights are unchanged');
 });
+
+test('nights without a timetable still list the website activities that cover the date', async () => {
+  const { activitiesOn } = await import('../telegram-schedule.mjs');
+  const activities = [
+    { when: '30 Nov – 02 Dec 2026', title: 'Pre-CAPEX', start: '2026-11-30', end: '2026-12-02' },
+    { when: '30 Nov 2026 · 1300–1600', title: 'Wargaming', detail: 'Brigade MDMP.', start: '2026-11-30' },
+    { when: 'TBAL', title: 'Undated party' },
+  ];
+  assert.deepEqual(activitiesOn(activities, '2026-11-30').map(entry => entry.title), ['Pre-CAPEX', 'Wargaming']);
+  assert.deepEqual(activitiesOn(activities, '2026-12-02').map(entry => entry.title), ['Pre-CAPEX']);
+  assert.deepEqual(activitiesOn(activities, '2026-12-03'), []);
+  const data = { days: [] };
+  for (const text of [richText(formatRichSchedule(data, '2026-11-30', undefined, undefined, activities)), formatSchedule(data, '2026-11-30', activities)]) {
+    assert.match(text, /detailed timetable has not been uploaded/);
+    assert.ok(text.includes('Wargaming') && text.includes('30 Nov 2026 · 1300–1600') && text.includes('Brigade MDMP.'));
+    assert.doesNotMatch(text, /Undated party/);
+  }
+  assert.match(formatSchedule(data, '2026-12-03', activities), /Tomorrow’s schedule has not been uploaded yet/);
+});
