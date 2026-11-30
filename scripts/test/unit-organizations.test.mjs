@@ -164,6 +164,28 @@ test('dual-designated elements show their parenthesized figures, cite a sheet an
  assert.match(html,/\(6\) personnel · \(0\) officers \/ \(6\) EP · dual-designated/);
 });
 
+test('chart symbols follow the printed titles: branch, echelon and headquarters element',async()=>{
+ const {symbolFor,symbolSprite}=await import('../military-symbols.mjs');
+ const s=(title,above=[])=>{const x=symbolFor(title,above,'*');return x.plain?'plain':(x.headquarters?'HQ+':'')+(x.icon??'-')+'/'+(x.echelon??'-')+x.marks.map(m=>'+'+m).join('')};
+ for(const [title,expected,above] of [
+  ['Signal Battalion','signal/battalion'],['Signal Installation and Maintenance Company','signal/company'],['Infantry Battalion (Heavy)','inf/battalion'],
+  ['Mechanized Infantry Battalion','mech/battalion'],['Tank Battalion','armour/battalion'],['Armor Maintenance Battalion','maint/battalion'],['Infantry Division','inf/division'],
+  ['Brigade Combat Team','*/brigade'],['Training and Doctrine Command','TNG/command'],['Military Police Company (Reinforced)','MP/company+reinforced'],
+  ['Special Forces Company (Airborne)','SF/company+airborne'],['Field Artillery Battalion (155mm Self-Propelled)','sparty/battalion'],['Rifle squad','inf/squad'],['Scout Platoon','recon/platoon'],
+  ['Headquarters and Headquarters Company','HQ+signal/company',['Signal Battalion']],['Company headquarters','HQ+inf/-',['Rifle company']],
+  ['Headquarters and Headquarters Company, Engineer Brigade','HQ+eng/company'],['Command Group','HQ+-/-'],['Transportation Squad 1','trans/squad'],
+  // Offices, staffs and single positions are not units; an office called a division is not an XX.
+  ['Branch staff','plain'],['Office of the Assistant Chief of Staff for Intelligence, G2','plain'],['Automatic rifleman','plain'],['Administrative Division','plain'],
+  // Electronics and network elements are not electronic warfare or physical security.
+  ['Electronics Squad','ELEC/squad'],['Network Security Squad','NET/squad'],['Electronic Warfare Platoon','EW/platoon'],
+ ])assert.equal(s(title,above),expected,title);
+ const ids=new Set([...symbolSprite().matchAll(/<g id="([^"]+)"/g)].map(m=>m[1]));
+ for(const html of Object.values(renderedPages(x=>String(x))).map(args=>args.join('\n'))){
+  for(const [,id] of html.matchAll(/<use href="#(ms-[^"]+)"/g))if(!ids.has(id))assert.fail('missing symbol '+id);
+  if(html.includes('class="org-chart"'))assert.equal((html.match(/class="org-sprite"/g)||[]).length,1,'one sprite per page');
+ }
+});
+
 test('unreadable dual figures render as (—), never 0, and every chart emblem has a label',async()=>{
  const {renderOrganizationCharts}=await import('../organization-charts.mjs');
  const group={id:'x',title:'X',tag:'t',estimate:'toe',tree:{title:'X',children:[{title:'Message Center Team',personnel:0,officers:0,ep:0,dualPersonnel:null,dualOfficers:null,dualEp:null,dualSource:'sheet “S” · rows 1–2'}]}};

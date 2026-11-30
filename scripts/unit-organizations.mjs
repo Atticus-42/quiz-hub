@@ -1,4 +1,5 @@
 import { renderOrganizationCharts } from './organization-charts.mjs';
+import { symbolSprite } from './military-symbols.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -110,7 +111,7 @@ export function renderOrganizations(root, render, e) {
   const byKey = Object.fromEntries(allGroups.map(group => [group.id, group]));
   const plain = title => title.replace(/ \((2019|2025)\)$/, '');
   // Hub: one card per collection page.
-  const hub = `<link rel="stylesheet" href="../../assets/unit-organizations.css?v=7">
+  const hub = `<link rel="stylesheet" href="../../assets/unit-organizations.css?v=8">
     <nav class="study-actions library-subtabs" aria-label="Library sections"><a href="../">Sources</a><a href="./" aria-current="page">Unit organization</a></nav>
     <div class="org-intro"><a href="../">← Study Library</a><p>Choose a collection. Each page holds connected formations: open a box to see its composition, roles and the source page every count comes from.</p></div>
     <nav class="org-index org-hub" aria-label="Choose a collection">${pages.map((page, i) => `<a href="${e(page.key)}/"><span>${String(i + 1).padStart(2, '0')} / ${e(page.edition || '')}</span><strong>${e(page.title)}</strong><small>${page.groups.length} formation${page.groups.length === 1 ? '' : 's'} · ${page.groups.slice(0, 4).map(id => e(plain(byKey[id].title))).join(' · ')}${page.groups.length > 4 ? ' …' : ''}</small><b aria-hidden="true">→</b></a>`).join('')}</nav>
@@ -145,7 +146,7 @@ function renderOrganizationPage(page, groups, render, e) {
   };
   const sourceLink = source => source.toe ? `<a class="org-source-ref" href="${up}${e(source.pdf)}#page=${source.pdfPage}" target="_blank" rel="noopener"><span>${e(source.label)} <span aria-hidden="true">↗</span></span><small>${e(source.edition)} · ${e(source.locator)}</small><small>Excerpt PDF page ${source.pdfPage} · equipment tables omitted</small></a>` : `<a href="${up}../files/${e(source.file)}.pdf#page=${source.page}" target="_blank" rel="noopener">${e(source.label)} <span aria-hidden="true">↗</span><small>PDF page ${source.page}</small></a>`;
   const panelMarkup = `<div class="org-panel-backdrop" id="org-panel-backdrop" hidden></div><aside class="org-panel" id="org-panel" role="dialog" aria-modal="false" aria-labelledby="org-panel-title" tabindex="-1" hidden><div class="org-panel-head"><p class="org-overline" id="org-panel-kicker">Element details</p><button type="button" class="org-panel-close" id="org-panel-close" aria-label="Close details">Close <span aria-hidden="true">×</span></button></div><div class="org-panel-body" id="org-panel-body"><h3 id="org-panel-title">Details</h3></div></aside><script type="application/json" id="org-data">${jsonForScript(panelData)}</script>`;
-  const body = `<link rel="stylesheet" href="../../../assets/unit-organizations.css?v=7">
+  const body = `<link rel="stylesheet" href="../../../assets/unit-organizations.css?v=8">${symbolSprite()}
     <nav class="study-actions library-subtabs" aria-label="Library sections"><a href="../../">Sources</a><a href="../" aria-current="page">Unit organization</a></nav>
     <div class="org-intro"><a href="../">← All collections</a><p>${page.intro ? e(page.intro) + ' ' : ''}Expand a branch to see its composition. Numbers followed by × count subunits. Personnel counts apply to one instance of the labelled element. <span class="org-js-hint" hidden>Select any box in a sketch to open its details, drill into a subordinate unit and view the official source PDF.</span></p></div>
     <nav class="org-index" aria-label="Choose a formation">${groups.map((g, i) => `<a href="#${g.id}"><span>${String(i + 1).padStart(2, '0')} / ${e(g.branch)}</span><strong>${e(g.title)}</strong><b aria-hidden="true">↓</b></a>`).join('')}</nav>
