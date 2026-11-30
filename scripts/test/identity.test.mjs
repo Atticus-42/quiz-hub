@@ -57,6 +57,8 @@ test('class playlist: Spotify loads only when opened, shuffle is the default and
   assert.ok(launcher.indexOf('document.head.appendChild(script)') > launcher.indexOf('const api = () =>'), 'the Spotify script is added only inside api()');
   assert.match(launcher, /if \(open\) start\(\);/, 'the player starts only when the visitor opens it');
   assert.match(launcher, /let shuffle = read\('localStorage', prefKey\) !== 'off';/, 'shuffle is on unless the visitor turned it off');
+  assert.match(launcher, /const stop = \(\) => \{\s*run\+\+;/, 'stopping cancels a player that is still loading');
+  assert.match(launcher, /if \(mine !== run\) \{ c\.destroy\(\); return; \}/);
   const list = JSON.parse(readFileSync(new URL('../../assets/playlist.json', import.meta.url), 'utf8'));
   assert.equal(list.playlist, '6qFNGPhnQVge6pWv8zaKY8');
   assert.equal(list.tracks.length, 447);

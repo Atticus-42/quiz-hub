@@ -239,7 +239,7 @@
   const icon = (path, fill) => '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="' + path + '" fill="' + (fill ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   let shuffle = read('localStorage', prefKey) !== 'off';
   let tracks = null, deck = [], at = -1, saved = '', ended = '';
-  let controller = null, started = false, wantPlay = false, playing = false, apiPromise = null;
+  let controller = null, started = false, wantPlay = false, playing = false, apiPromise = null, run = 0;
 
   const box = document.createElement('div');
   box.className = 'bb-music' + (popout ? ' is-popout' : '');
@@ -301,20 +301,24 @@
   const start = () => {
     if (started) return;
     started = true;
+    const mine = ++run; // stop() moves on to the next run, so a late answer from Spotify is ignored
     const host = document.createElement('div');
     slot.appendChild(host);
-    Promise.all([api(), shuffle ? nextTrack() : PLAYLIST]).then(([IFrameAPI, uri]) => IFrameAPI.createController(host, { uri, width: '100%', height: 152 }, c => {
+    Promise.all([api(), shuffle ? nextTrack() : PLAYLIST]).then(([IFrameAPI, uri]) => mine === run && IFrameAPI.createController(host, { uri, width: '100%', height: 152 }, c => {
+      if (mine !== run) { c.destroy(); return; }
       controller = c;
       if (c.iframeElement) c.iframeElement.title = 'Spotify player: Bandwidth Brothers class playlist';
       c.addListener('ready', () => { if (wantPlay) { wantPlay = false; c.play(); } });
       c.addListener('playback_update', onUpdate);
     })).catch(() => {
+      if (mine !== run) return;
       // Spotify's player script could not load: fall back to the plain playlist player.
       slot.innerHTML = '<iframe title="Spotify player: Bandwidth Brothers class playlist" src="https://open.spotify.com/embed/playlist/6qFNGPhnQVge6pWv8zaKY8?theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>';
     });
     if (toggle) toggle.classList.add('is-loaded');
   };
   const stop = () => {
+    run++;
     if (controller) controller.destroy();
     slot.innerHTML = '';
     controller = null; started = false; playing = false;

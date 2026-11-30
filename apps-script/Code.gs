@@ -299,7 +299,8 @@ function itemSheet() {
 
 // Strips control characters and a leading formula trigger so names cannot run as spreadsheet formulas.
 function cleanName(value) {
-  return String(value || '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/^[=+\-@]+/, '').trim().slice(0, 40);
+  // Spaces go with the triggers: " =1+1" and "= =1+1" must not become a formula after trimming.
+  return String(value || '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/^[\s=+\-@]+/, '').trim().slice(0, 40);
 }
 
 function isInteger(n) {

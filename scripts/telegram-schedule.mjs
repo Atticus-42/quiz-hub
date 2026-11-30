@@ -4,7 +4,10 @@ import { dirname, join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { ROOT, loadSchedule } from './build.mjs';
-import { loadStoic, stoicBlocks, stoicCredit, stoicText } from './stoic.mjs';
+import { loadStoic, stoicText, activitiesOn, loadActivities as activitiesFrom, noTimetableBlocks, NO_TIMETABLE, NO_TIMETABLE_KNOWN } from './stoic.mjs';
+
+export { activitiesOn };
+const loadActivities = () => activitiesFrom(ROOT);
 
 export function tomorrowInManila(now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -15,17 +18,6 @@ export function tomorrowInManila(now = new Date()) {
   next.setUTCDate(next.getUTCDate() + 1);
   return next.toISOString().slice(0, 10);
 }
-
-// Dated entries of the website's Upcoming activities list that cover this date.
-export function activitiesOn(activities, date) {
-  return activities.filter(entry => entry.start && entry.start <= date && (entry.end ?? entry.start) >= date);
-}
-const loadActivities = () => {
-  const path = join(ROOT, 'data', 'schedule-activities.json');
-  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : [];
-};
-const NO_TIMETABLE = 'Tomorrow’s schedule has not been uploaded yet. Please check with the Training Directorate.';
-const NO_TIMETABLE_KNOWN = 'Tomorrow’s detailed timetable has not been uploaded yet. These activities are listed on the website; please confirm with the Training Directorate.';
 
 export function formatSchedule(data, date, activities = loadActivities()) {
   const day = data.days.find(item => item.date === date);
@@ -82,14 +74,7 @@ export function formatRichSchedule(data, date, title = 'Tomorrow’s Schedule', 
     { type: 'divider' },
   ];
   // No schedule: MAJ WINTERS keeps the slot with a short notice and the night's Stoic reflection.
-  if (!day) return { blocks: [...header,
-    { type: 'paragraph', text: activitiesOn(activities, date).length ? NO_TIMETABLE_KNOWN : NO_TIMETABLE },
-    ...activitiesOn(activities, date).map(entry => ({ type: 'paragraph', text: [{ type: 'bold', text: entry.title }, '\n', { type: 'italic', text: entry.detail ? `${entry.when} · ${entry.detail}` : entry.when }] })),
-    { type: 'divider' },
-    ...stoicBlocks(stoic, date),
-    { type: 'divider' },
-    { type: 'footer', text: { type: 'italic', text: stoicCredit(stoic) } },
-  ], skip_entity_detection: true };
+  if (!day) return { blocks: [...header, ...noTimetableBlocks(stoic, activities, date)], skip_entity_detection: true };
   // Stable sort retains source order for simultaneous activities; never alter source data.
   const startTime = block => Number((block.time || '').match(/^\d{4}/)?.[0] ?? Infinity);
   const blocks = [...day.blocks].sort((a, b) => startTime(a) - startTime(b));

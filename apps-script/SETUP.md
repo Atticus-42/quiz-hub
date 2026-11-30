@@ -16,6 +16,8 @@ Version 9 (what changed): the Comprehensive Exam Reviewer's Mixed set and Topic 
 
 Version 9 was deployed on 26 November 2026 as deployment version 18 of the existing web app (same `/exec` URL). Before the update, the live code matched the committed version 8 exactly. The quick check now shows `"version":9`, and the history reads still work. Attempts recorded before this date from those two sets have no item counts; that cannot be recovered.
 
+Not yet deployed (30 November 2026): `cleanName` now also strips spaces before a formula trigger, so a name such as ` =1+1` cannot reach the sheet as a formula. The live script keeps the old check until the next redeploy (steps above); the version number stays 9.
+
 Version 7 is backward compatible:
 - pages that send no `asked`/`missed` (or no `total`) are stored as before;
 - existing history tabs get a `Missed` header added once, and their rows are untouched.

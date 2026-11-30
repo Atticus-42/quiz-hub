@@ -272,3 +272,18 @@ test('nights without a timetable still list the website activities that cover th
   }
   assert.match(formatSchedule(data, '2026-12-03', activities), /Tomorrow’s schedule has not been uploaded yet/);
 });
+
+test('the published no-timetable feed holds the same blocks the sender would post', async () => {
+  const { loadStoic, loadActivities, noTimetableBlocks } = await import('../stoic.mjs');
+  const root = join(import.meta.dirname, '..', '..');
+  const text = readFileSync(join(root, 'schedule', 'no-timetable.json'), 'utf8');
+  assert.ok(text.length < 131072, 'small enough for the Worker limit');
+  const feed = JSON.parse(text);
+  const lastDay = loadCurrentSchedule(undefined, undefined, { allDays: true }).days.at(-1).date;
+  assert.ok(Object.keys(feed).length > 0);
+  for (const [date, blocks] of Object.entries(feed)) {
+    assert.ok(date > lastDay, date + ' has no timetable');
+    assert.equal(typeof blocks[0].text, 'string', 'the first block is plain text, never split as a timetable');
+    assert.deepEqual(blocks, noTimetableBlocks(loadStoic(root), loadActivities(root), date));
+  }
+});
