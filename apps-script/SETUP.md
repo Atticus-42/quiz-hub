@@ -2,7 +2,7 @@
 
 One Google Sheet serves every quiz on this site. Each finished attempt adds a row to its lesson's tab: name, difficulty, score, total, percentage, mastery band, finish time and the codes of the questions missed. The 'Item Analysis' tab counts how often each question was asked and missed, and the instructor page (`/quiz-hub/instructor/`) reads those counts. The answers students chose are never sent, and practice retries send nothing.
 
-`Code.gs` in this folder is the one copy of the script (version 9). The live web app is already deployed. Its URL is `HISTORY_ENDPOINT` in `scripts/build.mjs`.
+`Code.gs` in this folder is the one copy of the script (version 10). The live web app is already deployed. Its URL is `HISTORY_ENDPOINT` in `scripts/build.mjs`.
 
 ## Updating the deployed script (after Code.gs changes, for example to version 9)
 
@@ -10,13 +10,13 @@ One Google Sheet serves every quiz on this site. Each finished attempt adds a ro
 2. Replace the whole contents of `Code.gs` with this folder's `Code.gs`, then save (Ctrl+S).
 3. Choose **Deploy > Manage deployments**, click the pencil icon on the existing web-app deployment, set **Version** to **New version**, and click **Deploy**.
    Editing the existing deployment keeps the same `/exec` URL. A *new* deployment would get a new URL, and then every page would need rebuilding with that URL.
-4. Quick check: open `<exec URL>?action=items&lesson=all` in a browser. It should show `{"ok":true,"kind":"items","version":9,"rows":[]}` (the rows fill as attempts arrive).
+4. Quick check: open `<exec URL>?action=items&lesson=all` in a browser. It should show `{"ok":true,"kind":"items","version":10,"rows":[]}` (the rows fill as attempts arrive).
 
 Version 9 (what changed): the Comprehensive Exam Reviewer's Mixed set and Topic coverage set send mode `actual` attempts whose `asked`/`missed` lists also hold exam-style ids (`<lessonKey>:exam:<lessonKey>-x-NN`, for example `armor:exam:armor-x-07`). Version 8 rejected those ids, so the whole attempt was stored without item counts. Version 9 accepts them, only inside an `actual` attempt and only when the qid starts with its own lesson key. They are counted in Item Analysis with mode `exam`, and `?action=items` returns them with `mode: "exam"`. The instructor page shows them under a new Exam-style mode chip. All easy/medium/hard and Actual Exam rules are unchanged and no lesson keys were added.
 
 Version 9 was deployed on 26 November 2026 as deployment version 18 of the existing web app (same `/exec` URL). Before the update, the live code matched the committed version 8 exactly. The quick check now shows `"version":9`, and the history reads still work. Attempts recorded before this date from those two sets have no item counts; that cannot be recovered.
 
-Not yet deployed (30 November 2026): `cleanName` now also strips spaces before a formula trigger, so a name such as ` =1+1` cannot reach the sheet as a formula. The live script keeps the old check until the next redeploy (steps above); the version number stays 9.
+Version 10 was deployed on 1 December 2026 as deployment version 19 (same `/exec` URL). Names such as ` =1+1` can no longer reach the sheet as a formula, and a failed question analysis no longer reports a stored score as unsaved, which made a retry add a second row. The quick check shows `"version":10`.
 
 Version 7 is backward compatible:
 - pages that send no `asked`/`missed` (or no `total`) are stored as before;
