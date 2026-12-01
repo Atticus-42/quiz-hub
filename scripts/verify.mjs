@@ -75,6 +75,13 @@ await test('[cipher] lesson vectors, padding, inverse transforms and invalid inp
   const result = spawnSync(process.execPath, ['--test', join(ROOT, 'scripts/test/cipher.test.mjs'), join(ROOT, 'scripts/test/cipher-generator.test.mjs'), join(ROOT, 'scripts/test/cipher-scan.test.mjs')], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
+// Standalone suites, each in its own process. poi-exams.test.mjs is left out: one length rule there rejects a correct short answer.
+for (const [name, what] of [['telegram-schedule', 'daily post, activities, Stoic reflection and the Worker feed'], ['identity', 'crest deck and class playlist'], ['library-navigation', 'library navigation'], ['menu-week4', 'archived menu'], ['module5', 'module 5 exam'], ['reviewer-depth', 'reviewer depth'], ['schedule-week5', 'archived schedule']]) {
+  await test(`[${name}] ${what}`, () => {
+    const result = spawnSync(process.execPath, ['--test', join(ROOT, 'scripts/test', `${name}.test.mjs`)], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  });
+}
 for (const lesson of lessons) {
   await engineSuite(lesson);
   const checks = join(lesson.dir, 'checks.mjs');

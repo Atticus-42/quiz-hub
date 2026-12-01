@@ -1,4 +1,4 @@
-// Class score history and question analysis for the quiz sites (version 9).
+// Class score history and question analysis for the quiz sites (version 10).
 // Deploy as a Web app (Execute as: Me, Who has access: Anyone); see SETUP.md.
 // One spreadsheet serves every quiz: each lesson has its own history tab (see LESSONS), and the
 // 'Item Analysis' tab counts how often each question was asked and missed.
@@ -15,10 +15,10 @@
 // GET ?lesson=isr|armor|fieldartillery|armyops|signal|signaljoint|combined&mode=all|easy|medium|hard|actual&limit=100
 //   -> {"ok":true,"rows":[...newest first]}
 // GET ?action=items&lesson=<key>|all
-//   -> {"ok":true,"kind":"items","version":9,"rows":[{qid,lesson,mode,asked,missed}, ...]}
+//   -> {"ok":true,"kind":"items","version":10,"rows":[{qid,lesson,mode,asked,missed}, ...]}
 // A request without "lesson" is treated as the first lesson ('isr'), so the oldest quiz pages keep working.
 
-var VERSION = 9;
+var VERSION = 10;
 var LESSONS = {
   isr: 'History',        // first quiz: ISR Operations (original tab name kept)
   armor: 'Armor History',                  // Fundamentals of Armor Operations quiz
@@ -122,7 +122,11 @@ function doPost(e) {
     try {
       var now = new Date();
       sheet(tab).appendRow([now, name, mode, score, total, percent, band, finished, items ? missedCell(items.missed) : '']);
-      if (items) recordItems(items, now);
+      // The score is stored by now. If question analysis fails, the attempt still counts as saved:
+      // reporting an error would make the page send it again and add a second row.
+      if (items) {
+        try { recordItems(items, now); } catch (itemError) { console.error(itemError); }
+      }
     } finally {
       lock.releaseLock();
     }

@@ -30,4 +30,6 @@ body[data-playlist-popout] { margin:0; background:#f8f5eb; }
 .bb-music-title { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .bb-music.is-popout { position:static; padding:.6rem; }
 .bb-music.is-popout .bb-music-panel { position:static; width:auto; border:0; box-shadow:none; padding:0; }
+/* Desktop: leave the bottom-right corner to browser extensions that put a scroll-to-top button there. */
+@media (min-width:641px) { .bb-music { bottom:calc(var(--bb-music-lift,0px) + 88px); } }
 @media print { .bb-music { display:none; } }

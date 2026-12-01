@@ -1,4 +1,4 @@
-// apps-script/Code.gs (version 9) in a sandbox: fake SpreadsheetApp, LockService and ContentService.
+// apps-script/Code.gs (version 10) in a sandbox: fake SpreadsheetApp, LockService and ContentService.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -52,9 +52,9 @@ export async function codeGsSuite() {
   const ids = (lesson, mode, letter, from, n) => Array.from({ length: n }, (_, i) => `${lesson}:${mode}:${lesson}-${letter}-${String(from + i).padStart(2, '0')}`);
   const attempt = over => ({ lesson: 'armor', name: 'Maria Santos', mode: 'easy', score: 20, total: 25, percent: 80, band: 'Proficient', finishedAt: '2026-10-01T08:00:00.000Z', ...over });
 
-  await T('declares version 9 and keeps every lesson key and tab name', () => {
+  await T('declares version 10 and keeps every lesson key and tab name', () => {
     const gs = loadCodeGs(source);
-    assert.equal(gs.context.VERSION, 9);
+    assert.equal(gs.context.VERSION, 10);
     assert.deepEqual(plain(gs.context.LESSONS), TABS);
     for (const [key, tab] of Object.entries(TABS)) assert.equal(gs.context.tabFor(key), tab);
     assert.equal(gs.context.tabFor(undefined), 'History', 'a request without a lesson is the first quiz');
@@ -255,7 +255,7 @@ export async function codeGsSuite() {
 
   await T('GET ?action=items returns validated counters for one lesson or all; unknown actions and lessons are refused', () => {
     const gs = loadCodeGs(source);
-    assert.deepEqual(gs.get({ action: 'items', lesson: 'all' }), { ok: true, kind: 'items', version: 9, rows: [] }, 'no tab yet: no rows');
+    assert.deepEqual(gs.get({ action: 'items', lesson: 'all' }), { ok: true, kind: 'items', version: 10, rows: [] }, 'no tab yet: no rows');
     gs.post(attempt({ asked: ids('armor', 'easy', 'e', 1, 25), missed: ids('armor', 'easy', 'e', 1, 5) }));
     gs.post(attempt({ lesson: 'isr', mode: 'hard', total: 2, score: 1, asked: ids('isr', 'hard', 'h', 1, 2), missed: ids('isr', 'hard', 'h', 2, 1) }));
     gs.sheets.get('Item Analysis').appendRow(['=junk()', 'isr', 'hard', 3, 3, 1, new Date()]);
@@ -268,6 +268,20 @@ export async function codeGsSuite() {
     assert.deepEqual(gs.get({ action: 'delete' }), { ok: false, error: 'unknown action' });
     assert.equal(gs.get({ action: 'history', lesson: 'armor' }).rows.length, 1, 'action=history is the default GET');
     assert.deepEqual(gs.get({}).rows.map(row => row.mode), ['hard'], 'no lesson: the first quiz tab (ISR)');
+  });
+
+  await T('names cannot become formulas, with or without spaces around the trigger', () => {
+    const gs = loadCodeGs(source);
+    for (const [raw, clean] of [[' =1+1', '1+1'], ['= =1+1', '1+1'], ['\u00a0@SUM(A1)', 'SUM(A1)'], ['  Maria Santos ', 'Maria Santos'], ['Ana-Marie', 'Ana-Marie']]) assert.equal(gs.context.cleanName(raw), clean, JSON.stringify(raw));
+  });
+
+  await T('a failed question analysis keeps one stored score and still reports success', () => {
+    const gs = loadCodeGs(source);
+    gs.context.console = { error() {} };
+    gs.context.recordItems = () => { throw new Error('analysis sheet unavailable'); };
+    const before = gs.sheets.get('Armor History')?.rows.length ?? 0;
+    assert.deepEqual(gs.post(attempt({ asked: ids('armor', 'easy', 'e', 1, 25), missed: ids('armor', 'easy', 'e', 1, 5) })), { ok: true });
+    assert.equal(gs.sheets.get('Armor History').rows.length - before, before ? 1 : 2, 'one attempt row (plus the header on a new tab)');
   });
 
   await T('a lock timeout saves nothing and reports "could not save"; the lock is never left held', () => {
