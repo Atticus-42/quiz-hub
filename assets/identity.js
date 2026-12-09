@@ -223,6 +223,52 @@
   document.querySelectorAll("[data-domain-attribution]").forEach(node => { node.textContent = "— " + quotes[state.last].speaker + " · " + quotes[state.last].work; });
   try { sessionStorage.setItem(key, JSON.stringify(state)); } catch {}
 })();
+/* The crest collection: the ribbon's edition label opens a sheet of all 13 editions (loaded only when opened). */
+(() => {
+  if (!document.body || !document.createElement || typeof HTMLDialogElement === 'undefined') return;
+  const labels = [...document.querySelectorAll('.identity-edition')];
+  if (!labels.length) return;
+  const base = new URL('crests/', document.currentScript ? document.currentScript.src : location.href);
+  let dialog = null;
+  const open = opener => {
+    if (!dialog) {
+      dialog = document.createElement('dialog');
+      dialog.className = 'crest-sheet';
+      dialog.setAttribute('aria-labelledby', 'crest-sheet-title');
+      dialog.innerHTML = '<div class="crest-sheet-head"><h2 id="crest-sheet-title">The crest collection</h2><button type="button" class="crest-sheet-close" aria-label="Close the crest collection">Close</button></div>'
+        + '<p class="crest-sheet-lede">Thirteen editions of the Bandwidth Brothers crest. Every page visit shows one, in a shuffled order.</p><ul class="crest-sheet-grid"></ul>';
+      document.body.appendChild(dialog);
+      dialog.querySelector('.crest-sheet-close').addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+      dialog.addEventListener('close', () => { if (dialog.opener) dialog.opener.focus(); });
+      fetch(new URL('catalogue.json', base)).then(r => r.json()).then(list => {
+        const grid = dialog.querySelector('.crest-sheet-grid');
+        list.forEach(item => {
+          const li = document.createElement('li');
+          const img = document.createElement('img');
+          img.src = new URL(item.file.replace(/\.png$/, '-320.webp'), base).href;
+          img.width = 160; img.height = 160; img.loading = 'lazy'; img.decoding = 'async';
+          img.alt = 'Bandwidth Brothers crest, ' + item.label + ' edition';
+          const name = document.createElement('span');
+          name.textContent = item.label;
+          li.append(img, name);
+          grid.appendChild(li);
+        });
+      }).catch(() => { dialog.querySelector('.crest-sheet-lede').textContent = 'The crest collection could not be loaded. Check your connection.'; });
+    }
+    dialog.opener = opener;
+    dialog.showModal();
+  };
+  labels.forEach(label => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'identity-edition crest-sheet-open';
+    button.setAttribute('aria-haspopup', 'dialog');
+    while (label.firstChild) button.appendChild(label.firstChild);
+    label.replaceWith(button);
+    button.addEventListener('click', () => open(button));
+  });
+})();
 /* Class playlist: a small launcher on every page. Nothing loads from Spotify until a visitor opens it.
    Shuffle (the default) plays the tracks listed in assets/playlist.json in random order, one track at a time,
    through Spotify's iFrame API. With shuffle off, Spotify plays the playlist in its own order. */

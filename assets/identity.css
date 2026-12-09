@@ -33,3 +33,18 @@ body[data-playlist-popout] { margin:0; background:#f8f5eb; }
 /* Desktop: leave the bottom-right corner to browser extensions that put a scroll-to-top button there. */
 @media (min-width:641px) { .bb-music { bottom:calc(var(--bb-music-lift,0px) + 88px); } }
 @media print { .bb-music { display:none; } }
+
+/* The crest collection sheet (identity.js). The label stays a quiet line until hovered. */
+button.crest-sheet-open { padding:0; border:0; background:none; color:inherit; cursor:pointer; text-decoration:underline dotted; text-underline-offset:3px; }
+button.crest-sheet-open:hover { text-decoration-style:solid; }
+button.crest-sheet-open:focus-visible { outline:3px solid #79511d; outline-offset:2px; }
+.crest-sheet { width:min(56rem,calc(100vw - 2rem)); max-height:calc(100vh - 2rem); box-sizing:border-box; padding:1.25rem; border:2px solid #203a30; background:#f8f5eb; color:#203a30; }
+.crest-sheet::backdrop { background:#1d231acc; }
+.crest-sheet-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+.crest-sheet-head h2 { margin:0; font-size:1.25rem; }
+.crest-sheet-close { min-width:44px; min-height:44px; padding:0 .9rem; border:1px solid #203a30; background:#fffdf5; color:#203a30; font-weight:700; cursor:pointer; }
+.crest-sheet-lede { margin:.5rem 0 1rem; max-width:60ch; }
+.crest-sheet-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr)); gap:1rem; margin:0; padding:0; list-style:none; }
+.crest-sheet-grid li { display:flex; flex-direction:column; align-items:center; gap:.4rem; text-align:center; font:.7rem var(--font-mono,monospace); text-transform:uppercase; letter-spacing:.06em; }
+.crest-sheet-grid img { width:100%; max-width:10rem; height:auto; aspect-ratio:1; object-fit:contain; }
+@media print { .crest-sheet { display:none; } }
