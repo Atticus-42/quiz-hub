@@ -117,3 +117,17 @@ html .org-li-btn:hover:not(:disabled){color:#8e4a25}
 html .org-panel-up:hover:not(:disabled){color:#28677a}
 html .org-tree-tools button:hover:not(:disabled),html .org-list-toggle:hover:not(:disabled),html .org-panel-close:hover:not(:disabled){background:#eee6d6;color:#343b31}
 html .org-panel-kids button:hover:not(:disabled){background:#f2ecdc;color:inherit}
+
+/* Atlas finder (org-finder.js) on the collections page. */
+.org-finder{margin:0 0 2rem;max-width:48rem}
+.org-finder label{display:block;margin:0 0 .5rem;font:700 12px/1.4 monospace;letter-spacing:.08em;text-transform:uppercase;color:#55594e}
+.org-finder input{box-sizing:border-box;width:100%;min-height:48px;padding:.6rem .8rem;border:2px solid #343b31;background:#fffdf5;font:inherit;font-size:1.05rem}
+.org-finder input:focus-visible{outline:3px solid #a34c28;outline-offset:2px}
+.org-finder-status{margin:.5rem 0;font:12px/1.5 monospace;color:#55594e}
+.org-finder-results{margin:0;padding:0;list-style:none;border-top:1px solid #bcb9a8}
+.org-finder-results li{border-bottom:1px solid #bcb9a8}
+.org-finder-results a{display:flex;flex-direction:column;gap:.15rem;padding:.7rem .2rem;text-decoration:none;color:inherit;min-height:44px;box-sizing:border-box}
+.org-finder-results a:hover,.org-finder-results a:focus-visible{background:#eee6d6}
+.org-finder-results strong{font-size:1rem}
+.org-finder-results small{font:12px/1.4 monospace;color:#55594e;overflow-wrap:anywhere}
+@media print{.org-finder{display:none}}

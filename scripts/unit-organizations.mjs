@@ -105,15 +105,38 @@ export function loadOrganizationPages(root, groups = loadOrganizations(root)) {
 const editionLabel = group => group.sources.some(source => source.toe && /2025/.test(source.edition)) ? 'TOE 2025 required' : 'TO 2019 required';
 const SEAL = '<div class="org-seal" aria-hidden="true"><span>FORMATION ATLAS</span><b>UNIT<br>BY UNIT</b><span>COMPOSITION · PEOPLE · PURPOSE</span></div>';
 
-export function renderOrganizations(root, render, e) {
+// The atlas finder's index: every formation and every element in it, with the link that opens its detail panel.
+export function organizationSearchIndex(allGroups, pages, pageOf) {
+  const plain = title => title.replace(/ \((2019|2025)\)$/, '');
+  const collections = pages.map(page => [page.key, page.title]);
+  const collectionIndex = Object.fromEntries(pages.map((page, i) => [page.key, i]));
+  const formations = allGroups.map(group => [collectionIndex[pageOf[group.id]], group.id, plain(group.title)]);
+  const elements = [];
+  allGroups.forEach((group, f) => {
+    (function walk(node, path) {
+      if (path !== 'r') elements.push([node.title, f, path]);
+      (node.children || []).forEach((child, i) => walk(child, path + '.' + i));
+    })(group.tree, 'r');
+  });
+  return { collections, formations, elements };
+}
+
+export function renderOrganizations(root, render, e, writeFile = () => {}) {
   const allGroups = loadOrganizations(root);
   const { pages, pageOf: pageOfId } = loadOrganizationPages(root, allGroups);
   const byKey = Object.fromEntries(allGroups.map(group => [group.id, group]));
   const plain = title => title.replace(/ \((2019|2025)\)$/, '');
+  writeFile('library/unit-organization/search.json', JSON.stringify(organizationSearchIndex(allGroups, pages, pageOfId)) + '\n');
   // Hub: one card per collection page.
-  const hub = `<link rel="stylesheet" href="../../assets/unit-organizations.css?v=8">
+  const hub = `<link rel="stylesheet" href="../../assets/unit-organizations.css?v=9">
     <nav class="study-actions library-subtabs" aria-label="Library sections"><a href="../">Sources</a><a href="./" aria-current="page">Unit organization</a></nav>
     <div class="org-intro"><a href="../">← Study Library</a><p>Choose a collection. Each page holds connected formations: open a box to see its composition, roles and the source page every count comes from.</p></div>
+    <div class="org-finder" role="search">
+      <label for="org-find">Find a unit or an element in any collection</label>
+      <input id="org-find" type="search" autocomplete="off" spellcheck="false" placeholder="Try “Cyber Battalion”, “G6” or “message center”" aria-describedby="org-find-status">
+      <p id="org-find-status" class="org-finder-status" role="status" aria-live="polite"></p>
+      <ol id="org-find-results" class="org-finder-results" hidden></ol>
+    </div>
     <nav class="org-index org-hub" aria-label="Choose a collection">${pages.map((page, i) => `<a href="${e(page.key)}/"><span>${String(i + 1).padStart(2, '0')} / ${e(page.edition || '')}</span><strong>${e(page.title)}</strong><small>${page.groups.length} formation${page.groups.length === 1 ? '' : 's'} · ${page.groups.slice(0, 4).map(id => e(plain(byKey[id].title))).join(' · ')}${page.groups.length > 4 ? ' …' : ''}</small><b aria-hidden="true">→</b></a>`).join('')}</nav>
     <aside class="org-reading"><strong>How to read this atlas</strong><p>These are source-edition teaching diagrams, not current unit rosters or assigned strength. Counts are the required strength of the Table of Organization. Positions printed in parentheses in the tables are dual designations and add no personnel.</p></aside>
     <p class="org-footnote">Strengths marked “TOE 2025” come from the Philippine Army Table of Organization s-2025 dated 22 May 2025; strengths marked “TO 2019” from the DND-approved PA Table of Organization 2019. Source PDFs are excerpts of the approved files (organization charts, recaps, unit manning documents and basic documents) kept apart from the Library; no Table of Equipment or equipment allowance is used or published.</p>`;
@@ -122,7 +145,7 @@ export function renderOrganizations(root, render, e) {
     meta: '<p class="hero-stats"><span><strong>' + String(allGroups.length).padStart(2, '0') + '</strong> documented formations</span><span><strong>' + String(pages.length).padStart(2, '0') + '</strong> collections</span></p>',
     art: SEAL,
     // Old links pointed at #formation on this page; forward them to the formation's collection page.
-    scripts: '<script>(function(){var m=' + jsonForScript(Object.fromEntries(allGroups.map(group => [group.id, pageOfId[group.id]]))) + ';var id=location.hash.slice(1);if(m[id])location.replace(m[id]+"/#"+id);})();</script>',
+    scripts: '<script>(function(){var m=' + jsonForScript(Object.fromEntries(allGroups.map(group => [group.id, pageOfId[group.id]]))) + ';var id=location.hash.slice(1);if(m[id])location.replace(m[id]+"/#"+id);})();</script><script src="../../assets/org-finder.js?v=1" defer></script>',
   });
   for (const page of pages) renderOrganizationPage(page, page.groups.map(id => byKey[id]), render, e);
 }
@@ -146,7 +169,7 @@ function renderOrganizationPage(page, groups, render, e) {
   };
   const sourceLink = source => source.toe ? `<a class="org-source-ref" href="${up}${e(source.pdf)}#page=${source.pdfPage}" target="_blank" rel="noopener"><span>${e(source.label)} <span aria-hidden="true">↗</span></span><small>${e(source.edition)} · ${e(source.locator)}</small><small>Excerpt PDF page ${source.pdfPage} · equipment tables omitted</small></a>` : `<a href="${up}../files/${e(source.file)}.pdf#page=${source.page}" target="_blank" rel="noopener">${e(source.label)} <span aria-hidden="true">↗</span><small>PDF page ${source.page}</small></a>`;
   const panelMarkup = `<div class="org-panel-backdrop" id="org-panel-backdrop" hidden></div><aside class="org-panel" id="org-panel" role="dialog" aria-modal="false" aria-labelledby="org-panel-title" tabindex="-1" hidden><div class="org-panel-head"><p class="org-overline" id="org-panel-kicker">Element details</p><button type="button" class="org-panel-close" id="org-panel-close" aria-label="Close details">Close <span aria-hidden="true">×</span></button></div><div class="org-panel-body" id="org-panel-body"><h3 id="org-panel-title">Details</h3></div></aside><script type="application/json" id="org-data">${jsonForScript(panelData)}</script>`;
-  const body = `<link rel="stylesheet" href="../../../assets/unit-organizations.css?v=8">${symbolSprite()}
+  const body = `<link rel="stylesheet" href="../../../assets/unit-organizations.css?v=9">${symbolSprite()}
     <nav class="study-actions library-subtabs" aria-label="Library sections"><a href="../../">Sources</a><a href="../" aria-current="page">Unit organization</a></nav>
     <div class="org-intro"><a href="../">← All collections</a><p>${page.intro ? e(page.intro) + ' ' : ''}Expand a branch to see its composition. Numbers followed by × count subunits. Personnel counts apply to one instance of the labelled element. <span class="org-js-hint" hidden>Select any box in a sketch to open its details, drill into a subordinate unit and view the official source PDF.</span></p></div>
     <nav class="org-index" aria-label="Choose a formation">${groups.map((g, i) => `<a href="#${g.id}"><span>${String(i + 1).padStart(2, '0')} / ${e(g.branch)}</span><strong>${e(g.title)}</strong><b aria-hidden="true">↓</b></a>`).join('')}</nav>

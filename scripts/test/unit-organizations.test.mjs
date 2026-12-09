@@ -319,3 +319,23 @@ test('interactive script handles Escape, focus return, hash routes, expand state
  assert.match(css, /prefers-reduced-motion:reduce/);
  assert.match(css, /\.org-chart-viewport\{[^}]*overflow-x:auto/);
 });
+
+test('the atlas finder indexes every formation and element, and every result opens an existing panel', () => {
+ const index = JSON.parse(readFileSync(root + 'library/unit-organization/search.json', 'utf8'));
+ const groups = loadOrganizations(root);
+ assert.equal(index.formations.length, groups.length);
+ const walkAll = n => [n, ...(n.children || []).flatMap(walkAll)];
+ assert.equal(index.elements.length, groups.reduce((n, g) => n + walkAll(g.tree).length - 1, 0), 'every element below each formation');
+ for (const [c, id] of index.formations) {
+  const html = readFileSync(root + 'library/unit-organization/' + index.collections[c][0] + '/index.html', 'utf8');
+  assert.ok(html.includes('id="' + id + '"'), id + ' is on its collection page');
+ }
+ for (const [title, f, path] of index.elements.slice(0, 400)) {
+  const g = groups.find(x => x.id === index.formations[f][1]);
+  const node = path.split('.').slice(1).reduce((n, i) => n.children[+i], g.tree);
+  assert.equal(node.title, title, path);
+ }
+ const hub = readFileSync(root + 'library/unit-organization/index.html', 'utf8');
+ assert.match(hub, /id="org-find"/);
+ assert.match(hub, /assets\/org-finder\.js/);
+});

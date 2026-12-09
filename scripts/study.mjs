@@ -210,7 +210,7 @@ export function renderStudyPages(root, modules, lessons, study, { escapeHtml: e,
     art: '<div class="hero-plate library-plate" aria-hidden="true"><div class="book-stack"><div>DOCTRINE</div><div>FIELD NOTES</div><div>MANUALS</div></div><span>Read. Connect. Understand.</span></div>',
     scripts: '<script type="application/json" id="library-data">' + scriptJson(metadata) + '</script><script type="module" src="../assets/library.js?v=catalogue-7"></script>',
   });
-  renderOrganizations(root, render, e);
+  renderOrganizations(root, render, e, (path, text) => { pages[path] = text; });
   renderResources(root, render, e);
   if (extra) extra(render);
   return pages;
