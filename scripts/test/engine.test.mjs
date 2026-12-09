@@ -926,6 +926,25 @@ export async function engineSuite(lesson) {
     assert.equal(attemptOf(single).questions.length, 1);
   });
 
+  if (lesson.key === 'isr') await T('after the course a visitor practises without touching the class history; a Bandwidth Brother can still record', async () => {
+    for (const [record, expected] of [[false, 0], [true, 1]]) {
+      const fetch = fakeFetch(call => (call.method === 'POST' ? { body: { ok: true } } : okHistory([])));
+      const app = loadApp(configuredHtml, { fetch, globals: { __QUIZ_NOW: '2026-12-20' } });
+      await settle(app);
+      assert.ok(isShown(byId(app, 'record-wrap')), 'the record box appears after the course');
+      if (record) byId(app, 'record-history').click();
+      startConfirmed(app, 'easy', 'Visiting Officer');
+      completeAttempt(app);
+      byId(app, 'btn-finish').click();
+      await settle(app);
+      assert.equal(fetch.calls.filter(call => call.method === 'POST').length, expected, record ? 'ticked: saved' : 'not ticked: nothing sent');
+      if (!record) assert.match(byId(app, 'history-save-message').textContent, /Not saved to the SOAC 52 class history/);
+    }
+    const before = loadApp(configuredHtml, { fetch: fakeFetch(() => okHistory([])) });
+    await settle(before);
+    assert.ok(!isShown(byId(before, 'record-wrap')), 'during the course the box stays hidden and every attempt is saved');
+  });
+
   await T('Retry my mistakes: a practice attempt has its own results, is never sent to the class history, can be retried again, and R returns to a full attempt', async () => {
     const fetch = fakeFetch(call => (call.method === 'POST' ? { body: { ok: true } } : okHistory([])));
     const app = loadApp(configuredHtml, { fetch });

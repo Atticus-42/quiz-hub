@@ -1109,6 +1109,10 @@
               <span>I have reviewed the lessons included in this module.</span>
             </label>
           </div>
+          <label class="study-confirm record-confirm" for="record-history" id="record-wrap" hidden>
+            <input type="checkbox" id="record-history" autocomplete="off">
+            <span>Save this attempt to the SOAC 52 class history. Tick this only if you are one of the Bandwidth Brothers.</span>
+          </label>
         </div>
       </div>
 
@@ -1309,6 +1313,13 @@
     // nothing. This URL is the only network address the page ever contacts.
     // =======================================================================
     var HISTORY_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwTNNYOiebIGo46PzM3fUA9VT6XnS740D72prOPg-0OJ5Kvg4W8LVl-xJEo_gxImxqnmg/exec';
+    // After the course a visitor's attempt stays off SOAC 52's class history unless a Bandwidth Brother ticks the box.
+    var COURSE_END = '2026-12-16';
+    function manilaToday() {
+      if (typeof window.__QUIZ_NOW === 'string') return window.__QUIZ_NOW.slice(0, 10);
+      try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (error) { return ''; }
+    }
+    var AFTER_COURSE = /^\d{4}-\d{2}-\d{2}$/.test(COURSE_END) && manilaToday() > COURSE_END;
     // Most recent attempts requested for the score history table (the sheet caps this at 200).
     var HISTORY_LIMIT = 100;
 
@@ -2713,6 +2724,10 @@
         // Practice retries never reach the class history or the item analysis.
         state.submission = { payload: null, status: 'practice' };
         renderSaveStatus();
+      } else if (AFTER_COURSE && !(byId('record-history') && byId('record-history').checked)) {
+        // A visitor's attempt after the course: results on screen only, nothing sent.
+        state.submission = { payload: null, status: 'visitor' };
+        renderSaveStatus();
       } else {
         submitAttempt(buildSubmission(state.results));
       }
@@ -3073,7 +3088,8 @@
         saved: ['check', 'Saved to the class history.'],
         failed: ['alert', 'Could not save to class history. Your results below are unaffected.'],
         'not-configured': ['dot', 'Class history is not set up, so this score was not saved to a class list.'],
-        practice: ['dot', 'Practice attempts are not saved to the class history.']
+        practice: ['dot', 'Practice attempts are not saved to the class history.'],
+        visitor: ['dot', 'Not saved to the SOAC 52 class history. After the course, only Bandwidth Brothers who tick the box before starting are recorded.']
       }[status];
       ui.saveBox.className = 'history-save save-' + status;
       setChildren(ui.saveMessage, copy ? [iconNode(copy[0]), make('span', null, copy[1])] : []);
@@ -3268,6 +3284,11 @@
       }
 
       state.banks = deepFreeze(loaded.banks);
+      if (AFTER_COURSE && byId('record-wrap')) {
+        byId('record-wrap').hidden = false;
+        var nameHelp = byId('student-name-help');
+        if (nameHelp) nameHelp.textContent = '2 to 40 characters. Shown on your results; it reaches the class score history only if you tick the box below.';
+      }
       ui.nameInput.addEventListener('input', function () { setStudentName(ui.nameInput.value, false); });
       ui.nameInput.addEventListener('change', function () { setStudentName(ui.nameInput.value, true); });
       ui.nameInput.addEventListener('blur', function () { setStudentName(ui.nameInput.value, true); });

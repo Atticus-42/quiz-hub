@@ -311,6 +311,7 @@ export function runPage(html, { fetch, globals = {}, setup } = {}) {
     document,
     console: { log() {}, info() {}, warn() {}, error: (...args) => consoleErrors.push(args.map(String).join(' ')) },
     print: () => printCalls.push(Date.now()),
+    __QUIZ_NOW: '2026-12-01',
     ...globals,
   };
   if (fetch) sandbox.fetch = fetch;
