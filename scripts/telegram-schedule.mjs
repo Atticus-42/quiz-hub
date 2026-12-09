@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { ROOT, loadSchedule } from './build.mjs';
-import { loadStoic, stoicText, activitiesOn, loadActivities as activitiesFrom, noTimetableBlocks, NO_TIMETABLE, NO_TIMETABLE_KNOWN } from './stoic.mjs';
+import { loadStoic, stoicText, stoicEntry, activitiesOn, loadActivities as activitiesFrom, noTimetableBlocks, afterCourse, dailyStoicBlocks, AFTER_COURSE_BUTTONS, NO_TIMETABLE, NO_TIMETABLE_KNOWN } from './stoic.mjs';
 
 export { activitiesOn };
 const loadActivities = () => activitiesFrom(ROOT);
@@ -73,6 +73,8 @@ export function formatRichSchedule(data, date, title = 'Tomorrow’s Schedule', 
     { type: 'paragraph', text: [`${day ? `${day.day}, ` : ''}${label}\n`, { type: 'italic', text: 'Philippine time · Asia/Manila' }] },
     { type: 'divider' },
   ];
+  // After the course: no schedule talk, only the reflection under its own heading.
+  if (!day && afterCourse(stoic, date)) return { blocks: [header[0], { type: 'heading', size: 2, text: 'Daily Stoic Reflection' }, header[2], header[3], ...dailyStoicBlocks(stoic, stoicEntry(stoic, date))], skip_entity_detection: true };
   // No schedule: MAJ WINTERS keeps the slot with a short notice and the night's Stoic reflection.
   if (!day) return { blocks: [...header, ...noTimetableBlocks(stoic, activities, date)], skip_entity_detection: true };
   // Stable sort retains source order for simultaneous activities; never alter source data.
@@ -155,7 +157,7 @@ export async function postTomorrow({ now = new Date(), scheduled = false, sendCl
       response = await fetchFn(`https://api.telegram.org/bot${token}/sendRichMessage`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(20000),
         body: JSON.stringify({ chat_id: resolvedChatId, rich_message: messages[index],
-          ...(index === messages.length - 1 ? { reply_markup: { inline_keyboard: [[
+          ...(index === messages.length - 1 ? { reply_markup: afterCourse(loadStoic(ROOT), date) && !data.days.some(day => day.date === date) ? AFTER_COURSE_BUTTONS : { inline_keyboard: [[
             { text: 'Full Schedule', url: `https://atticus-42.github.io/quiz-hub/schedule/?v=day-picker-2#day-${date}` },
             { text: 'Practice Quizzes', url: 'https://atticus-42.github.io/quiz-hub/' },
           ], [

@@ -287,3 +287,32 @@ test('the published no-timetable feed holds the same blocks the sender would pos
     assert.deepEqual(blocks, noTimetableBlocks(loadStoic(root), loadActivities(root), date));
   }
 });
+
+test('after the course MAJ WINTERS posts only the Daily Stoic, and the Worker feed matches', async () => {
+  const { loadStoic, stoicEntry, dailyStoicBlocks, afterCourse } = await import('../stoic.mjs');
+  const root = join(import.meta.dirname, '..', '..');
+  const bank = loadStoic(root);
+  assert.equal(bank.courseEnd, '2026-12-16');
+  assert.equal(afterCourse(bank, '2026-12-16'), false);
+  assert.equal(afterCourse(bank, '2026-12-17'), true);
+  for (const date of ['2026-12-17', '2027-03-01', '2031-08-15']) {
+    const rich = formatRichSchedule({ days: [] }, date, undefined, bank, [{ when: 'x', title: 'Return To Unit', start: '2026-12-17', end: '2031-12-31' }]);
+    const text = richText(rich);
+    assert.equal(rich.blocks[1].text, 'Daily Stoic Reflection');
+    assert.doesNotMatch(text, /schedule|timetable|Training Directorate|Return To Unit/i, date + ': no schedule talk');
+    assert.ok(text.includes(stoicEntry(bank, date).question));
+    assert.equal(typeof rich.blocks[4].text, 'object', 'never an array, so the sender does not split it');
+    assert.ok(!Array.isArray(rich.blocks[4].text));
+  }
+  const feed = JSON.parse(readFileSync(join(root, 'schedule', 'daily-stoic.json'), 'utf8'));
+  assert.equal(feed.courseEnd, bank.courseEnd);
+  assert.equal(feed.entries.length, bank.entries.length);
+  assert.ok(JSON.stringify(feed).length < 262144, 'within the Worker read limit');
+  // The Worker picks entries[(days since epoch) mod n]; it must agree with stoicEntry.
+  for (const date of ['2026-12-17', '2027-01-01', '2029-02-28']) {
+    const n = feed.entries.length, days = Math.round((Date.parse(date + 'T00:00:00Z') - Date.parse(feed.epoch + 'T00:00:00Z')) / 864e5);
+    assert.deepEqual(feed.entries[((days % n) + n) % n], dailyStoicBlocks(bank, stoicEntry(bank, date)));
+  }
+  const nights = JSON.parse(readFileSync(join(root, 'schedule', 'no-timetable.json'), 'utf8'));
+  assert.ok(Object.keys(nights).every(date => date <= bank.courseEnd), 'no schedule notice after the course');
+});

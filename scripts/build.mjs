@@ -15,7 +15,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadStudy, renderStudyPages, studyQuizLinks } from './study.mjs';
 import { ACTUAL_LABEL, ACTUAL_NOTE, REVIEWER_SLUG, REVIEWER_TITLE, actualExamData, displayDate, examCitation } from './actual-exams.mjs';
-import { loadStoic, noTimetableFeed } from './stoic.mjs';
+import { loadStoic, noTimetableFeed, dailyStoicFeed } from './stoic.mjs';
 
 export const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 export const MODES = ['easy', 'medium', 'hard'];
@@ -1363,6 +1363,7 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
   // The instructor page fetches its question text from this sibling file (kept out of the 1 MB page).
   // The Telegram Worker reads this on nights without a timetable: activities and Stoic reflection per date.
   if (existsSync(join(root, 'data', 'stoic.json'))) pages['schedule/no-timetable.json'] = JSON.stringify(noTimetableFeed(loadStoic(root), activities, loadSchedule(root, undefined, { allDays: true }).days.at(-1).date), null, 1) + '\n';
+  if (existsSync(join(root, 'data', 'stoic.json'))) pages['schedule/daily-stoic.json'] = JSON.stringify(dailyStoicFeed(loadStoic(root)), null, 1) + '\n';
   pages['instructor/items.json'] = JSON.stringify(instructorData(modules, lessons, actual)) + '\n';
   if (write) {
     for (const [path, html] of Object.entries(pages)) {

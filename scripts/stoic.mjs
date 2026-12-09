@@ -17,18 +17,41 @@ export function stoicEntry(bank, date) {
   return bank.entries[((days % n) + n) % n];
 }
 
+// After the course ends there are no schedules: the nightly post is the reflection alone.
+export const afterCourse = (bank, date) => Boolean(bank.courseEnd) && date > bank.courseEnd;
+export const AFTER_COURSE_BUTTONS = { inline_keyboard: [[
+  { text: 'Practice Quizzes', url: 'https://atticus-42.github.io/quiz-hub/' },
+  { text: 'Bandwidth Brothers', url: 'https://atticus-42.github.io/quiz-hub/class/' },
+]] };
+
 // A quote that starts mid-sentence is shown with a leading ellipsis; the translator's "--" prints as a dash.
 export const displayQuote = quote => (/^[a-z]/.test(quote) ? '…' : '') + quote.replace(/--/g, ' — ');
 
 // Rich blocks that follow the schedule post's header and divider.
-export function stoicBlocks(bank, date) {
-  const entry = stoicEntry(bank, date);
+// The body of one reflection, after its title line.
+function entryBody(entry) {
   return [
-    { type: 'paragraph', text: [{ type: 'bold', text: 'Daily Stoic Reflection' }, '\n', { type: 'italic', text: entry.theme }] },
     { type: 'paragraph', text: [{ type: 'italic', text: `“${displayQuote(entry.quote)}”` }, '\n', `— ${entry.author}, ${entry.ref}`] },
     { type: 'paragraph', text: entry.discussion },
     { type: 'paragraph', text: [{ type: 'bold', text: 'For tomorrow: ' }, entry.tomorrow] },
     { type: 'paragraph', text: [{ type: 'bold', text: 'Discuss: ' }, entry.question] },
+  ];
+}
+// A whole post after the course: the theme first (an object, never an array, so it is not split as a timetable).
+export function dailyStoicBlocks(bank, entry) {
+  return [{ type: 'paragraph', text: { type: 'bold', text: entry.theme } }, ...entryBody(entry), { type: 'divider' },
+    { type: 'footer', text: { type: 'italic', text: stoicCredit(bank) } }];
+}
+// What the Telegram Worker reads after the course: one finished post body per entry, picked by date.
+export function dailyStoicFeed(bank) {
+  return { epoch: STOIC_EPOCH, courseEnd: bank.courseEnd, entries: bank.entries.map(entry => dailyStoicBlocks(bank, entry)) };
+}
+
+export function stoicBlocks(bank, date) {
+  const entry = stoicEntry(bank, date);
+  return [
+    { type: 'paragraph', text: [{ type: 'bold', text: 'Daily Stoic Reflection' }, '\n', { type: 'italic', text: entry.theme }] },
+    ...entryBody(entry),
   ];
 }
 
@@ -72,7 +95,9 @@ export function noTimetableBlocks(bank, activities, date) {
 
 // { date: blocks } for every date after the last published timetable day, through the last listed activity.
 export function noTimetableFeed(bank, activities, lastTimetableDay) {
-  const end = activities.reduce((last, entry) => ((entry.end ?? entry.start ?? '') > last ? entry.end ?? entry.start : last), lastTimetableDay);
+  const lastActivity = activities.reduce((last, entry) => ((entry.end ?? entry.start ?? '') > last ? entry.end ?? entry.start : last), lastTimetableDay);
+  // Nights after the course get the reflection alone (dailyStoicFeed), never a schedule notice.
+  const end = bank.courseEnd && bank.courseEnd < lastActivity ? bank.courseEnd : lastActivity;
   const feed = {};
   for (let day = Date.parse(lastTimetableDay + 'T00:00:00Z') + 86400000; day <= Date.parse(end + 'T00:00:00Z'); day += 86400000) {
     const date = new Date(day).toISOString().slice(0, 10);
