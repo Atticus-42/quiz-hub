@@ -45,6 +45,9 @@ test('gallery page renders every photo as a lazy, sized, srcset image linking to
   assert.match(html, /<title>Gallery/);
   assert.match(html, /property="og:url" content="https:\/\/atticus-42\.github\.io\/quiz-hub\/gallery\/"/);
   assert.match(html, /<dialog class="lightbox"/);
+  assert.match(html, /id="lightbox-prev"[^>]*>‹ Previous</, 'the viewer moves to the previous photo');
+  assert.match(html, /id="lightbox-next"[^>]*>Next ›</, 'and to the next one');
+  assert.match(html, /ArrowLeft[\s\S]*ArrowRight[\s\S]*pointerup/, 'arrow keys and a swipe work too');
 });
 
 test('gallery videos are listed with files, posters and muted inline controls', () => {
