@@ -945,6 +945,49 @@ export async function engineSuite(lesson) {
     assert.ok(!isShown(byId(before, 'record-wrap')), 'during the course the box stays hidden and every attempt is saved');
   });
 
+  if (lesson.key === 'isr') await T('confidence taps are optional, shown only before Check, and a confident miss is called out in feedback and results', async () => {
+    const fetch = fakeFetch(call => (call.method === 'POST' ? { body: { ok: true } } : okHistory([])));
+    const app = loadApp(configuredHtml, { fetch });
+    await settle(app);
+    startConfirmed(app, 'easy', 'Maria Santos');
+    const total = attemptOf(app).questions.length;
+    for (let index = 0; index < total; index++) {
+      const question = attemptOf(app).questions[index];
+      const wrong = index === 0 || index === 1;
+      assert.ok(byId(app, 'confidence-sure'), `the taps show before Check on question ${index + 1}`);
+      if (index === 0) {
+        byId(app, 'confidence-guess').click();
+        byId(app, 'confidence-guess').click();
+        assert.equal(attemptOf(app).responses[0].confidence, null, 'tapping the pressed one again clears it');
+      }
+      if (index === 0 || index === 2) byId(app, 'confidence-sure').click();
+      if (index === 1) byId(app, 'confidence-unsure').click();
+      radios(app)[wrong ? (question.answer + 1) % 4 : question.answer].click();
+      byId(app, 'btn-check').click();
+      assert.ok(!app.document.getElementById('confidence-sure'), 'the taps go once the answer is checked');
+      if (index === 0) assert.match(byId(app, 'answer-feedback').textContent, /You were sure of this one/);
+      if (index < total - 1) byId(app, 'btn-next').click();
+    }
+    byId(app, 'btn-finish').click();
+    await settle(app);
+    const calibration = byId(app, 'results-calibration').textContent;
+    assert.match(calibration, /Sure: 1 of 2 right/);
+    assert.match(calibration, /Unsure: 0 of 1 right/);
+    assert.doesNotMatch(calibration, /Guess:/);
+    assert.match(byId(app, 'results-sure-wrong').textContent, /Sure but wrong on 1 question: 1\. Read these first\./);
+    assert.match(byId(app, 'review-item-1').textContent, /Sure but wrong/);
+    const post = fetch.calls.find(call => call.method === 'POST');
+    assert.ok(post && !/confidence/.test(String(post.body)), 'confidence stays on the device; the class history payload is unchanged');
+
+    const plainRun = loadApp(configuredHtml, { fetch: fakeFetch(call => (call.method === 'POST' ? { body: { ok: true } } : okHistory([]))) });
+    await settle(plainRun);
+    startConfirmed(plainRun, 'easy', 'Maria Santos');
+    completeAttempt(plainRun);
+    byId(plainRun, 'btn-finish').click();
+    await settle(plainRun);
+    assert.ok(!plainRun.document.getElementById('results-calibration'), 'no calibration line when nothing was rated');
+  });
+
   await T('Retry my mistakes: a practice attempt has its own results, is never sent to the class history, can be retried again, and R returns to a full attempt', async () => {
     const fetch = fakeFetch(call => (call.method === 'POST' ? { body: { ok: true } } : okHistory([])));
     const app = loadApp(configuredHtml, { fetch });
