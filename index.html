@@ -958,6 +958,8 @@
       if (now && parts(now) && stoic && stoic.end && now > stoic.end && stoic.n && typeof fetch === 'function') {
         byId('today-date').textContent = label(now);
         byId('today-label').textContent = 'Last night from MAJ WINTERS · Daily Stoic Reflection';
+        var heroSchedule = byId('schedule-link');
+        if (heroSchedule) heroSchedule.textContent = 'Training log';
         var link0 = byId('today-link');
         link0.href = 'schedule/?v=day-picker-2';
         link0.textContent = 'SOAC 52 ran 5 October to 16 December 2026 · open the schedule archive';

@@ -36,6 +36,19 @@ export async function scheduleSuite({ lessons }) {
     assert.equal(doc.getElementById('schedule-week').textContent.split('.')[0], '6th week of 12, 26 Oct – 01 Nov 2026');
   });
 
+  await T('after 16 December 2026 every schedule page reads as the class training log; before it, nothing changes', () => {
+    const page = readFileSync(join(ROOT, 'schedule-2026-11-30', 'index.html'), 'utf8');
+    const after = runPage(page, { globals: { __SCHEDULE_NOW: '2026-12-20T09:00' } }).document;
+    assert.equal(after.getElementById('schedule-title').textContent, 'Training log');
+    assert.equal(after.getElementById('now-next').hidden, true, 'no Now / Next once the course is over');
+    assert.match(after.getElementById('archive-note')?.textContent ?? '', /SOAC 52 ran from 5 October to 16 December 2026/, 'a note explains the record');
+    const before = runPage(page, { globals: { __SCHEDULE_NOW: '2026-12-01T09:00' } }).document;
+    assert.equal(before.getElementById('schedule-title').textContent, 'Weekly training schedule');
+    assert.equal(before.getElementById('archive-note'), null);
+    assert.match(readFileSync(join(ROOT, 'schedule', 'index.html'), 'utf8'), /if\(today>'2026-12-16'\)return;/, 'the landing page stops sending visitors to a current week');
+    assert.equal(JSON.parse(readFileSync(join(ROOT, 'data', 'stoic.json'), 'utf8')).courseEnd, '2026-12-16', 'the bot and the schedule agree on the last day');
+  });
+
   await T('next week is separate, complete and does not reuse last week menus', () => {
     const next = loadSchedule(ROOT, join(ROOT, 'data', 'schedules', '2026-10-12_2026-10-18.json'));
     assert.deepEqual(next.week, {number:4, of:12, start:'2026-10-12', end:'2026-10-18'});

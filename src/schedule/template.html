@@ -367,7 +367,7 @@
       var nextList = byId('nn-next-list');
       nowList.replaceChildren();
       nextList.replaceChildren();
-      panel.hidden = config.activityOnly === true;
+      panel.hidden = config.activityOnly === true || archived;
       byId('nn-now').hidden = !s.inWeek;
       byId('nn-foot').hidden = !s.inWeek;
       if (s.inWeek) {
@@ -419,7 +419,7 @@
       }
       selectedDay = day;
       if (activityPicker) activityPicker.value = day;
-      byId('now-next').hidden = config.activityOnly === true;
+      byId('now-next').hidden = config.activityOnly === true || archived;
       selectableDates.forEach(function (date) { byId('day-' + date).hidden = date !== day; });
       navLinks.forEach(function (link) {
         var selected = link.getAttribute('data-date') === day;
@@ -441,16 +441,31 @@
       return match ? new Date(match[1]) : null;
     }
     var fixed = fixedNow();
+    // After the course the pages are SOAC 52's training log: no Now / Next, no jumping to "today".
+    var archived = Boolean(config.courseEnd) && localDate(fixed && !isNaN(fixed.getTime()) ? fixed : new Date()) > config.courseEnd;
+    if (archived) {
+      byId('schedule-title').textContent = 'Training log';
+      if (typeof document.title === 'string') document.title = document.title.replace('Weekly training schedule', 'Training log');
+      var note = document.createElement('p');
+      note.setAttribute('class', 'hero-lede archive-note');
+      note.setAttribute('id', 'archive-note');
+      note.textContent = 'SOAC 52 ran from 5 October to 16 December 2026. These pages keep the schedule as it was published, week by week.';
+      var lede = byId('schedule-week');
+      // The lede is the last line of the hero copy, so the note goes right after it.
+      if (lede && lede.parentNode && typeof lede.parentNode.appendChild === 'function') lede.parentNode.appendChild(note);
+      var upcoming = byId('schedule-activities-title');
+      if (upcoming) upcoming.textContent = 'Course activities';
+    }
     var current = update(fixed && !isNaN(fixed.getTime()) ? fixed : new Date());
     var hashDay = ((window.location && window.location.hash) || '').replace(/^#day-/, '');
-    if (selectableDates.indexOf(current.today) !== -1) selectDay(current.today);
+    if (!archived && selectableDates.indexOf(current.today) !== -1) selectDay(current.today);
     else selectDay(config.days[0]);
     if (hashDay) selectDay(hashDay);
     if (typeof window.addEventListener === 'function') window.addEventListener('hashchange', function () {
       var day = ((window.location && window.location.hash) || '').replace(/^#day-/, '');
       selectDay(day);
     });
-    if (!fixed && typeof setInterval === 'function') setInterval(function () { update(new Date()); }, 30000);
+    if (!fixed && !archived && typeof setInterval === 'function') setInterval(function () { update(new Date()); }, 30000);
     window.__schedule = { localDate: localDate, state: state, update: update, selectDay: selectDay, initial: current };
   }());
   </script>

@@ -1183,6 +1183,10 @@ function scheduleBlock(block, lessons) {
   ].join('\n');
 }
 
+// The course's last day. After it, schedule pages present themselves as the class's training log.
+export const COURSE_START = '2026-10-05';
+export const COURSE_END = '2026-12-16';
+
 export function renderSchedule(template, contours, data, lessons, { base = '', activities = [], weeks = [] } = {}) {
   const activitiesByDate = new Map();
   for (const activity of activities) {
@@ -1261,7 +1265,7 @@ export function renderSchedule(template, contours, data, lessons, { base = '', a
     CALENDAR_DATES: calendarDates.map(date => `<option value="${date}">${escapeHtml(scheduleDate(date))}</option>`).join('\n'),
     DAY_NAV: dayNav,
     DAYS: days,
-    SCHEDULE_DATA: scriptJson({ start: week.start, end: week.end, range: scheduleRange(week), days: data.days.map(day => day.date), weeks, activityOnly }),
+    SCHEDULE_DATA: scriptJson({ start: week.start, end: week.end, range: scheduleRange(week), days: data.days.map(day => day.date), weeks, activityOnly, courseEnd: COURSE_END }),
   });
 }
 
@@ -1325,7 +1329,7 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
   for (const data of weekPages) pages[`schedule-${data.week.start}/index.html`] = renderWeek(data);
   // Keep already-published archived weeks reproducible, too.
   pages['schedule-2026-10-12/index.html'] = renderWeek(loadSchedule(root, join(root, 'data', 'schedules', '2026-10-12_2026-10-18.json')));
-  const rollover = `<script>(function(){if(!window.location||location.hash||new URLSearchParams(location.search).get('week')==='${activeSchedule.week.start}')return;const weeks=${scriptJson(weeks.slice(1))};const today=(window.__SCHEDULE_NOW||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())).slice(0,10);const week=weeks.find(w=>today>=w.start&&today<=w.end);if(week)location.replace('../schedule-'+week.start+'/'+location.search+'#day-'+today);})();</script>`;
+  const rollover = `<script>(function(){if(!window.location||location.hash||new URLSearchParams(location.search).get('week')==='${activeSchedule.week.start}')return;const weeks=${scriptJson(weeks.slice(1))};const today=(window.__SCHEDULE_NOW||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())).slice(0,10);if(today>'${COURSE_END}')return;const week=weeks.find(w=>today>=w.start&&today<=w.end);if(week)location.replace('../schedule-'+week.start+'/'+location.search+'#day-'+today);})();</script>`;
   pages['schedule/index.html'] = pages[`schedule-${activeSchedule.week.start}/index.html`].replace('</body>', rollover + '</body>');
   pages['instructor/index.html'] = renderInstructor(readFileSync(join(root, 'src', 'instructor', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), contours, modules, lessons, { endpoint, base });
   pages['codes-ciphers/index.html'] = fillTemplate(readFileSync(join(root, 'src', 'cipher', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), {

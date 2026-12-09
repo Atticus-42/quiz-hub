@@ -862,7 +862,7 @@
 
   <footer class="site-footer wrap"><p class="colophon"><span>Mastery Quizzes · Bandwidth Brothers</span><span>For training purposes · SOAC 52 - 2026</span></p></footer>
 
-  <script type="application/json" id="schedule-data">{"start":"2026-12-07","end":"2026-12-13","range":"07–13 Dec 2026","days":["2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13"],"weeks":[{"start":"2026-10-26","end":"2026-11-01"},{"start":"2026-11-02","end":"2026-11-08"},{"start":"2026-11-09","end":"2026-11-15"},{"start":"2026-11-16","end":"2026-11-22"},{"start":"2026-11-23","end":"2026-11-29"},{"start":"2026-11-30","end":"2026-12-06"},{"start":"2026-12-07","end":"2026-12-13"},{"start":"2026-12-14","end":"2026-12-20"},{"start":"2026-12-21","end":"2026-12-27"},{"start":"2026-12-28","end":"2027-01-03"},{"start":"2027-01-04","end":"2027-01-10"}],"activityOnly":true}</script>
+  <script type="application/json" id="schedule-data">{"start":"2026-12-07","end":"2026-12-13","range":"07–13 Dec 2026","days":["2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13"],"weeks":[{"start":"2026-10-26","end":"2026-11-01"},{"start":"2026-11-02","end":"2026-11-08"},{"start":"2026-11-09","end":"2026-11-15"},{"start":"2026-11-16","end":"2026-11-22"},{"start":"2026-11-23","end":"2026-11-29"},{"start":"2026-11-30","end":"2026-12-06"},{"start":"2026-12-07","end":"2026-12-13"},{"start":"2026-12-14","end":"2026-12-20"},{"start":"2026-12-21","end":"2026-12-27"},{"start":"2026-12-28","end":"2027-01-03"},{"start":"2027-01-04","end":"2027-01-10"}],"activityOnly":true,"courseEnd":"2026-12-16"}</script>
   <script>
   (function () {
     'use strict';
@@ -974,7 +974,7 @@
       var nextList = byId('nn-next-list');
       nowList.replaceChildren();
       nextList.replaceChildren();
-      panel.hidden = config.activityOnly === true;
+      panel.hidden = config.activityOnly === true || archived;
       byId('nn-now').hidden = !s.inWeek;
       byId('nn-foot').hidden = !s.inWeek;
       if (s.inWeek) {
@@ -1026,7 +1026,7 @@
       }
       selectedDay = day;
       if (activityPicker) activityPicker.value = day;
-      byId('now-next').hidden = config.activityOnly === true;
+      byId('now-next').hidden = config.activityOnly === true || archived;
       selectableDates.forEach(function (date) { byId('day-' + date).hidden = date !== day; });
       navLinks.forEach(function (link) {
         var selected = link.getAttribute('data-date') === day;
@@ -1048,16 +1048,31 @@
       return match ? new Date(match[1]) : null;
     }
     var fixed = fixedNow();
+    // After the course the pages are SOAC 52's training log: no Now / Next, no jumping to "today".
+    var archived = Boolean(config.courseEnd) && localDate(fixed && !isNaN(fixed.getTime()) ? fixed : new Date()) > config.courseEnd;
+    if (archived) {
+      byId('schedule-title').textContent = 'Training log';
+      if (typeof document.title === 'string') document.title = document.title.replace('Weekly training schedule', 'Training log');
+      var note = document.createElement('p');
+      note.setAttribute('class', 'hero-lede archive-note');
+      note.setAttribute('id', 'archive-note');
+      note.textContent = 'SOAC 52 ran from 5 October to 16 December 2026. These pages keep the schedule as it was published, week by week.';
+      var lede = byId('schedule-week');
+      // The lede is the last line of the hero copy, so the note goes right after it.
+      if (lede && lede.parentNode && typeof lede.parentNode.appendChild === 'function') lede.parentNode.appendChild(note);
+      var upcoming = byId('schedule-activities-title');
+      if (upcoming) upcoming.textContent = 'Course activities';
+    }
     var current = update(fixed && !isNaN(fixed.getTime()) ? fixed : new Date());
     var hashDay = ((window.location && window.location.hash) || '').replace(/^#day-/, '');
-    if (selectableDates.indexOf(current.today) !== -1) selectDay(current.today);
+    if (!archived && selectableDates.indexOf(current.today) !== -1) selectDay(current.today);
     else selectDay(config.days[0]);
     if (hashDay) selectDay(hashDay);
     if (typeof window.addEventListener === 'function') window.addEventListener('hashchange', function () {
       var day = ((window.location && window.location.hash) || '').replace(/^#day-/, '');
       selectDay(day);
     });
-    if (!fixed && typeof setInterval === 'function') setInterval(function () { update(new Date()); }, 30000);
+    if (!fixed && !archived && typeof setInterval === 'function') setInterval(function () { update(new Date()); }, 30000);
     window.__schedule = { localDate: localDate, state: state, update: update, selectDay: selectDay, initial: current };
   }());
   </script>
