@@ -316,3 +316,18 @@ test('after the course MAJ WINTERS posts only the Daily Stoic, and the Worker fe
   const nights = JSON.parse(readFileSync(join(root, 'schedule', 'no-timetable.json'), 'utf8'));
   assert.ok(Object.keys(nights).every(date => date <= bank.courseEnd), 'no schedule notice after the course');
 });
+
+test('the home page can load each night\'s reflection, and its date rule matches the bot', async () => {
+  const { loadStoic, stoicEntry, stoicEntryFiles, displayQuote } = await import('../stoic.mjs');
+  const root = join(import.meta.dirname, '..', '..');
+  const bank = loadStoic(root);
+  const files = stoicEntryFiles(bank);
+  files.forEach((entry, i) => assert.deepEqual(JSON.parse(readFileSync(join(root, 'schedule', 'stoic', i + '.json'), 'utf8')), entry));
+  for (const date of ['2026-12-17', '2027-04-02', '2030-11-30']) {
+    const days = Math.round((Date.parse(date + 'T00:00:00Z') - Date.parse('2026-01-01T00:00:00Z')) / 864e5);
+    assert.equal(files[((days % files.length) + files.length) % files.length].quote, displayQuote(stoicEntry(bank, date).quote), date);
+  }
+  const hub = readFileSync(join(root, 'index.html'), 'utf8');
+  assert.match(hub, /"stoic":\{"end":"2026-12-16","epoch":"2026-01-01","n":366\}/);
+  assert.match(hub, /fetch\('schedule\/stoic\/' \+ pick \+ '\.json'\)/);
+});

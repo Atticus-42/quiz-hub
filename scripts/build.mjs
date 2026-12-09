@@ -15,7 +15,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadStudy, renderStudyPages, studyQuizLinks } from './study.mjs';
 import { ACTUAL_LABEL, ACTUAL_NOTE, REVIEWER_SLUG, REVIEWER_TITLE, actualExamData, displayDate, examCitation } from './actual-exams.mjs';
-import { loadStoic, noTimetableFeed, dailyStoicFeed } from './stoic.mjs';
+import { loadStoic, noTimetableFeed, dailyStoicFeed, stoicEntryFiles, STOIC_EPOCH } from './stoic.mjs';
 
 export const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 export const MODES = ['easy', 'medium', 'hard'];
@@ -798,7 +798,10 @@ export function hubToday(root, lessons) {
     const lastPage = addDays(mondayOf(lastActivity), 6);
     for (let date = addDays(last, 1); date <= lastPage; date = addDays(date, 1)) days[date] = { p: `schedule-${mondayOf(date)}/`, b: [] };
     const events = activities.map(entry => [entry.start, entry.end ?? entry.start, entry.title, entry.when]);
-    return { days, events };
+    // After the course the home page's Today panel shows the night's Daily Stoic Reflection instead.
+    const stoicPath = join(root, 'data', 'stoic.json');
+    const stoic = existsSync(stoicPath) ? (bank => ({ end: bank.courseEnd, epoch: STOIC_EPOCH, n: bank.entries.length }))(readJson(stoicPath)) : null;
+    return { days, events, ...(stoic ? { stoic } : {}) };
   } catch {
     return { days: {}, events: [] };
   }
@@ -1364,6 +1367,7 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
   // The Telegram Worker reads this on nights without a timetable: activities and Stoic reflection per date.
   if (existsSync(join(root, 'data', 'stoic.json'))) pages['schedule/no-timetable.json'] = JSON.stringify(noTimetableFeed(loadStoic(root), activities, loadSchedule(root, undefined, { allDays: true }).days.at(-1).date), null, 1) + '\n';
   if (existsSync(join(root, 'data', 'stoic.json'))) pages['schedule/daily-stoic.json'] = JSON.stringify(dailyStoicFeed(loadStoic(root))) + '\n';
+  if (existsSync(join(root, 'data', 'stoic.json'))) stoicEntryFiles(loadStoic(root)).forEach((entry, i) => { pages[`schedule/stoic/${i}.json`] = JSON.stringify(entry) + '\n'; });
   pages['instructor/items.json'] = JSON.stringify(instructorData(modules, lessons, actual)) + '\n';
   if (write) {
     for (const [path, html] of Object.entries(pages)) {

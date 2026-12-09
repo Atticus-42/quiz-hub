@@ -42,6 +42,11 @@ export function dailyStoicBlocks(bank, entry) {
   return [{ type: 'paragraph', text: { type: 'bold', text: entry.theme } }, ...entryBody(entry), { type: 'divider' },
     { type: 'footer', text: { type: 'italic', text: stoicCredit(bank) } }];
 }
+// One small file per reflection for the site's home page (it loads only the night's entry).
+export function stoicEntryFiles(bank) {
+  return bank.entries.map(entry => ({ theme: entry.theme, quote: displayQuote(entry.quote), source: `${entry.author}, ${entry.ref}`, discussion: entry.discussion, tomorrow: entry.tomorrow, question: entry.question }));
+}
+
 // What the Telegram Worker reads after the course: one finished post body per entry, picked by date.
 export function dailyStoicFeed(bank) {
   return { epoch: STOIC_EPOCH, courseEnd: bank.courseEnd, entries: bank.entries.map(entry => dailyStoicBlocks(bank, entry)) };

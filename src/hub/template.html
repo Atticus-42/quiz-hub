@@ -176,6 +176,13 @@
     .brief-body.single { grid-template-columns: minmax(0, 1fr); }
     .brief-col { min-width: 0; }
     .brief-col > .label { margin: 0 0 var(--space-2); color: var(--color-muted); }
+    .brief-stoic { margin: 0 0 var(--space-3); }
+    .brief-stoic-theme { margin: 0 0 var(--space-2); font-weight: 600; font-size: var(--text-h4); }
+    .brief-stoic blockquote { margin: 0; padding-left: var(--space-3); border-left: 3px solid var(--color-signal); font-style: italic; }
+    .brief-stoic blockquote p { margin: 0; }
+    .brief-stoic figcaption { margin-top: var(--space-1); font-family: var(--font-mono); font-size: var(--text-small); color: var(--color-muted); }
+    .brief-stoic-text { margin: 0 0 var(--space-2); max-width: 65ch; }
+    .brief-stoic-ask { margin: 0 0 var(--space-3); font-weight: 600; max-width: 65ch; }
     .brief-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-hairline); }
     .brief-list li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; column-gap: var(--space-3); align-items: baseline; padding: var(--space-2) 0; border-bottom: 1px solid var(--color-hairline); }
     .brief-time { font-family: var(--font-mono); font-size: var(--text-meta); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--color-muted); }
@@ -529,7 +536,29 @@
         if (intro) box.appendChild(make('p', 'brief-quiet', intro));
         if (ol.firstChild) box.appendChild(ol);
       }
-      if (now && parts(now)) {
+      // After the course: last night's reflection from MAJ WINTERS (the same entry the bot posted for this date).
+      var stoic = data.today.stoic;
+      if (now && parts(now) && stoic && stoic.end && now > stoic.end && stoic.n && typeof fetch === 'function') {
+        byId('today-date').textContent = label(now);
+        byId('today-label').textContent = 'Last night from MAJ WINTERS · Daily Stoic Reflection';
+        var link0 = byId('today-link');
+        link0.href = 'schedule/?v=day-picker-2';
+        link0.textContent = 'SOAC 52 ran 5 October to 16 December 2026 · open the schedule archive';
+        var days0 = Math.round((Date.parse(now + 'T00:00:00Z') - Date.parse(stoic.epoch + 'T00:00:00Z')) / 864e5);
+        var pick = ((days0 % stoic.n) + stoic.n) % stoic.n;
+        var box0 = byId('today-items');
+        fetch('schedule/stoic/' + pick + '.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (e) {
+          if (!e || typeof e.quote !== 'string') return;
+          while (box0.firstChild) box0.removeChild(box0.firstChild);
+          var fig = make('figure', 'brief-stoic');
+          fig.appendChild(make('p', 'brief-stoic-theme', e.theme));
+          var q = make('blockquote'); q.appendChild(make('p', '', '“' + e.quote + '”')); fig.appendChild(q);
+          fig.appendChild(make('figcaption', '', '— ' + e.source));
+          box0.appendChild(fig);
+          box0.appendChild(make('p', 'brief-stoic-text', e.discussion));
+          box0.appendChild(make('p', 'brief-stoic-ask', e.question));
+        }).catch(function () {});
+      } else if (now && parts(now)) {
         byId('today-date').textContent = label(now);
         var today = data.today.days[now];
         var link = byId('today-link');
