@@ -1363,7 +1363,7 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
   // The instructor page fetches its question text from this sibling file (kept out of the 1 MB page).
   // The Telegram Worker reads this on nights without a timetable: activities and Stoic reflection per date.
   if (existsSync(join(root, 'data', 'stoic.json'))) pages['schedule/no-timetable.json'] = JSON.stringify(noTimetableFeed(loadStoic(root), activities, loadSchedule(root, undefined, { allDays: true }).days.at(-1).date), null, 1) + '\n';
-  if (existsSync(join(root, 'data', 'stoic.json'))) pages['schedule/daily-stoic.json'] = JSON.stringify(dailyStoicFeed(loadStoic(root)), null, 1) + '\n';
+  if (existsSync(join(root, 'data', 'stoic.json'))) pages['schedule/daily-stoic.json'] = JSON.stringify(dailyStoicFeed(loadStoic(root))) + '\n';
   pages['instructor/items.json'] = JSON.stringify(instructorData(modules, lessons, actual)) + '\n';
   if (write) {
     for (const [path, html] of Object.entries(pages)) {

@@ -307,7 +307,7 @@ test('after the course MAJ WINTERS posts only the Daily Stoic, and the Worker fe
   const feed = JSON.parse(readFileSync(join(root, 'schedule', 'daily-stoic.json'), 'utf8'));
   assert.equal(feed.courseEnd, bank.courseEnd);
   assert.equal(feed.entries.length, bank.entries.length);
-  assert.ok(JSON.stringify(feed).length < 262144, 'within the Worker read limit');
+  assert.ok(JSON.stringify(feed).length < 1048576, 'within the Worker read limit (1 MiB)');
   // The Worker picks entries[(days since epoch) mod n]; it must agree with stoicEntry.
   for (const date of ['2026-12-17', '2027-01-01', '2029-02-28']) {
     const n = feed.entries.length, days = Math.round((Date.parse(date + 'T00:00:00Z') - Date.parse(feed.epoch + 'T00:00:00Z')) / 864e5);
