@@ -461,6 +461,20 @@
 
     /* Briefing band: today on the schedule (from data/schedule.json at build time, Manila date in the browser)
        and the lessons this browser has started (read-only from the quiz's own device progress). */
+    /* Three ways in: whose site this is, and where each kind of visitor should start. */
+    .ways { display: grid; grid-template-columns: var(--rail) var(--body); column-gap: var(--col-gap); padding-block: var(--space-5) var(--space-6); border-top: 1px solid var(--color-text); }
+    .ways-head { min-width: 0; }
+    .ways-head h2 { font-size: var(--text-h4); line-height: 1.15; }
+    .ways-body { min-width: 0; }
+    .ways-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0 0 var(--space-4); padding: 0; list-style: none; }
+    .way { min-width: 0; padding-top: var(--space-3); border-top: 3px solid var(--color-signal); }
+    .way > .label { margin: 0 0 var(--space-1); color: var(--color-muted); }
+    .way h3 { margin: 0 0 var(--space-2); font-size: var(--text-h4); line-height: 1.2; }
+    .way p { margin: 0 0 var(--space-2); }
+    .way-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
+    .way-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+    .ways-colophon { max-width: 65ch; margin: 0; color: var(--color-muted); font-size: var(--text-small); }
+    @media (max-width: 760px) { .ways { grid-template-columns: 1fr; } .ways-list { grid-template-columns: 1fr; gap: var(--space-3); } }
     .brief { display: grid; grid-template-columns: var(--rail) var(--body); column-gap: var(--col-gap); padding-block: var(--space-5) var(--space-6); border-top: 1px solid var(--color-text); }
     .brief-head { min-width: 0; }
     .brief-head .step-num { margin-bottom: var(--space-1); }
@@ -746,6 +760,35 @@
   </header>
 
   <main id="main" class="wrap">
+    <section class="ways" id="ways" aria-labelledby="ways-heading">
+      <div class="ways-head">
+        <h2 id="ways-heading"><span class="step-num">Start here</span> Three ways in</h2>
+      </div>
+      <div class="ways-body">
+        <ul class="ways-list">
+          <li class="way">
+            <p class="label">Visiting officer</p>
+            <h3>Study what SOAC 52 studied</h3>
+            <p>Forty-four lessons with reviewers and practice exams, a reference library and a unit organization atlas, as taught in 2026.</p>
+            <p class="way-links"><a href="reviewer/">Reviewer 101</a><a href="library/">Library</a><a href="library/unit-organization/">Unit organization</a></p>
+          </li>
+          <li class="way">
+            <p class="label">Bandwidth Brother, back to review</p>
+            <h3>Get back up to speed</h3>
+            <p>The exam reviewer gathers every module's key points and mixed questions. Then take a practice exam in your weakest module.</p>
+            <p class="way-links"><a href="comprehensive-reviewer/">Exam reviewer</a><a href="#choose-module">Practice exams</a></p>
+          </li>
+          <li class="way">
+            <p class="label">Here for the memories</p>
+            <h3>The Bandwidth Brothers</h3>
+            <p>The class, its photos and videos, and the schedule week by week, from 5 October to 16 December 2026.</p>
+            <p class="way-links"><a href="class/">Our class</a><a href="gallery/">Gallery</a><a href="schedule/?v=day-picker-2">Schedule</a></p>
+          </li>
+        </ul>
+        <p class="ways-colophon">Built by the officers of the Signal Officers Advance Course 52-2026, the Bandwidth Brothers, while they took the course. Lessons follow the course handouts as taught in 2026; check current doctrine and publications before you rely on them.</p>
+      </div>
+    </section>
+
     <section class="brief" id="brief" aria-labelledby="brief-heading">
       <div class="brief-head">
         <h2 id="brief-heading" class="brief-date"><span class="step-num">Today</span> <span id="today-date">This week</span></h2>
