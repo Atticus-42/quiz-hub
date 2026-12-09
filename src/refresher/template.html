@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Rust check: a 10, 30 or 60 minute refresher drawn from every SOAC 52 module, ending in a map of what you still hold and what has faded.">
+  <meta name="referrer" content="no-referrer">
+  <title>Rust check · Bandwidth Brothers · SOAC 52 - 2026</title>
+  {{FONT_PRELOAD}}
+  <style>
+{{BASE_CSS}}
+
+    /* =====================================================================
+       RUST CHECK. A refresher drawn across every module: choose a length,
+       answer one question at a time, finish on a held / faded map.
+       Tokens and components: src/shared/base.css above; the answer rows and
+       feedback panel follow the lesson quiz engine (src/engine/template.html).
+       ===================================================================== */
+    :root { --lesson-accent: var(--color-signal); }
+    @keyframes view-enter { from { opacity: 0; transform: translateY(0.375rem); } to { opacity: 1; transform: none; } }
+    .hero, main { position: relative; z-index: 1; }
+    .hero { color: var(--color-text); }
+    .hero-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding-block: var(--space-2); border-bottom: 1px solid var(--color-text); }
+    .hero-bar p { margin: 0; color: var(--color-muted); }
+    .hub-link {
+      display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px;
+      color: var(--color-text); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none;
+    }
+    .hub-link span { font-size: 1rem; letter-spacing: 0; color: var(--color-signal-text); }
+    .hub-link:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+    .hero-inner { display: grid; grid-template-columns: var(--rail) var(--body); column-gap: var(--col-gap); padding-block: var(--space-7) var(--space-6); }
+    .hero-rail p { margin: 0 0 var(--space-1); }
+    .rail-ref { color: var(--color-signal-text); }
+    .eyebrow { margin: 0 0 var(--space-3); color: var(--color-muted); }
+    h1 { margin: 0 0 var(--space-4); font-size: var(--text-h1); line-height: 0.98; letter-spacing: -0.022em; }
+    .hero-lede { max-width: 46rem; margin: 0; font-size: var(--text-body); line-height: 1.55; }
+    h2 { font-size: var(--text-h3); }
+    h3 { font-size: var(--text-h4); }
+    @media (max-width: 900px) { .hero-inner { grid-template-columns: 1fr; row-gap: var(--space-4); padding-block: var(--space-5); } }
+
+    .card { background: var(--color-surface); }
+    .view:not([hidden]) { animation: view-enter 180ms var(--ease) both; }
+    .section-intro { max-width: 44rem; color: var(--color-muted); font-size: var(--text-meta); }
+    .muted { color: var(--color-muted); }
+    .control-group { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; margin: 0 0 var(--space-3); }
+    .control-label { display: block; width: 100%; margin: 0 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
+    fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+    .chip { margin: 0 -1px var(--space-1) 0; padding: var(--space-2) var(--space-4); border-color: var(--color-rule); background: transparent; color: var(--color-text); font-weight: 500; }
+    .chip small { display: block; font-size: var(--text-label); font-weight: 400; opacity: 0.85; }
+    .chip:hover:not(:disabled) { background: var(--color-sunken); color: var(--color-text); }
+    .chip[aria-pressed="true"], .chip[aria-pressed="true"]:hover:not(:disabled) { background: var(--color-text); border-color: var(--color-text); color: var(--color-paper); }
+    .status { display: flex; gap: var(--space-2); align-items: baseline; margin: var(--space-4) 0 0; padding: var(--space-3) 0; border-top: 1px solid var(--color-hairline); border-bottom: 1px solid var(--color-hairline); font-size: var(--text-meta); }
+    .status-error { color: var(--color-incorrect); font-weight: 600; }
+    .privacy { max-width: 44rem; margin: var(--space-4) 0 0; color: var(--color-muted); font-size: var(--text-meta); }
+    .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+    .actions button, .actions a { min-height: 44px; }
+
+    /* Progress: one tick per question (filled = answered, signal orange = current). */
+    .quiz-status { margin: var(--space-2) 0 0; font-family: var(--font-mono); font-size: var(--text-label); letter-spacing: 0.06em; color: var(--color-muted); }
+    .ticks { display: flex; gap: 2px; height: 0.5rem; margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+    .ticks-dense { gap: 0; }
+    .tick { flex: 1 1 0; min-width: 1px; background: var(--color-hairline); }
+    .tick-done { background: var(--color-text); }
+    .tick-current { background: var(--color-signal); transform: scaleY(1.6); }
+    .rail-count { display: block; font-family: var(--font-mono); font-size: 2rem; line-height: 1; font-weight: 600; color: var(--color-signal-text); }
+    .question-heading { margin: 0; font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-muted); }
+    .question-heading:focus-visible, .results-heading:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 4px; }
+    .question-category { display: flex; gap: var(--space-2); align-items: baseline; margin: var(--space-1) 0 var(--space-4); font-size: var(--text-meta); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent); }
+    .question-category::before { content: ""; flex: none; width: 0.5rem; height: 0.5rem; background: var(--lesson-accent); }
+    legend { display: block; max-width: 44rem; margin-bottom: var(--space-5); padding: 0; font-size: clamp(1.3125rem, 1.15rem + 0.6vw, 1.625rem); font-weight: 500; line-height: 1.32; letter-spacing: -0.005em; white-space: normal; }
+
+    .option {
+      position: relative; display: flex; gap: var(--space-4); align-items: flex-start; min-height: 44px; margin: 0;
+      padding: var(--space-4) var(--space-4) var(--space-4) var(--space-3);
+      border: 0; border-top: 1px solid var(--color-hairline); border-left: 4px solid transparent; background: transparent; cursor: pointer;
+      transition: border-color var(--speed) var(--ease), background-color var(--speed) var(--ease);
+    }
+    .question-fieldset .option:last-of-type { border-bottom: 1px solid var(--color-hairline); }
+    .option input { position: absolute; top: 50%; left: 1.25rem; width: 1px; height: 1px; margin: 0; opacity: 0; }
+    .option-letter {
+      display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2rem; height: 2rem;
+      border: 1px solid var(--color-rule); border-bottom-width: 2px; border-radius: var(--radius); background: #faf8f1; color: var(--color-text);
+      font-family: var(--font-mono); font-size: 0.9375rem; font-weight: 600;
+    }
+    .option-body { flex: 1; min-width: 0; padding-top: 0.2rem; }
+    .option-text { display: block; max-width: 62ch; font-size: var(--text-body); line-height: 1.45; text-wrap: pretty; }
+    .option-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+    .option-tags:empty { display: none; }
+    @media (hover: hover) {
+      .option:hover:not(.option-correct):not(.option-incorrect):not(.option-selected):not(.option-locked) { border-color: var(--color-hairline) var(--color-hairline) var(--color-hairline) var(--color-rule); background: rgba(233, 230, 214, 0.6); }
+      .option:hover:not(.option-correct):not(.option-incorrect):not(.option-selected):not(.option-locked) .option-letter { border-color: var(--color-text); }
+    }
+    .option:focus-within { outline: 3px solid var(--color-focus); outline-offset: -1px; }
+    .option:has(input:focus:not(:focus-visible)) { outline-color: transparent; }
+    .option-selected { border-left-color: var(--color-accent); background: var(--color-selected); }
+    .option-selected .option-letter { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-paper); }
+    .option-locked { cursor: default; }
+    .option-correct { border-left-color: var(--color-correct); background: var(--color-correct-bg); }
+    .option-correct .option-letter { border-color: var(--color-correct); background: var(--color-correct); color: var(--color-paper); }
+    .option-incorrect { border-left-color: var(--color-incorrect); background: var(--color-incorrect-bg); }
+    .option-incorrect .option-letter { border-color: var(--color-incorrect); background: var(--color-incorrect); color: var(--color-paper); }
+    .option-dimmed { color: var(--color-muted); }
+    .option-dimmed .option-letter { border-color: var(--color-hairline); background: transparent; color: var(--color-muted); }
+    .option-incorrect .option-text { text-decoration: line-through; text-decoration-color: var(--color-incorrect); text-decoration-thickness: 1px; }
+    .tag-selected { color: var(--color-accent); }
+    .tag-correct { background: var(--color-correct); border-color: var(--color-correct); color: var(--color-paper); }
+    .tag-incorrect { background: var(--color-incorrect); border-color: var(--color-incorrect); color: var(--color-paper); }
+    .validation-message { display: flex; gap: var(--space-2); align-items: baseline; margin-top: var(--space-3); color: var(--color-incorrect); font-weight: 600; }
+
+    .feedback { margin-top: var(--space-6); border-top: 2px solid var(--color-text); background: var(--color-surface); animation: view-enter 160ms var(--ease) both; }
+    .feedback:focus-visible { outline: 3px solid transparent; border-top-color: var(--color-signal); text-decoration: none; }
+    .feedback-header { display: flex; align-items: center; gap: var(--space-3); margin: 0; padding: var(--space-3) 0; font-size: var(--text-h3); font-weight: 600; line-height: 1.1; }
+    .feedback-correct .feedback-header { color: var(--color-correct); }
+    .feedback-incorrect .feedback-header { color: var(--color-incorrect); }
+    .feedback-mark { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2rem; height: 2rem; color: var(--color-paper); font-size: 1rem; }
+    .feedback-correct .feedback-mark { background: var(--color-correct); }
+    .feedback-incorrect .feedback-mark { background: var(--color-incorrect); }
+    .answer-line { margin: 0; padding: var(--space-2) 0 var(--space-2) var(--space-3); border-left: 4px solid var(--color-rule); border-top: 1px solid var(--color-hairline); font-size: var(--text-ui); }
+    .answer-line-correct { border-left-color: var(--color-correct); }
+    .answer-line-incorrect { border-left-color: var(--color-incorrect); }
+    .answer-label { font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+    .answer-line-correct .answer-label { color: var(--color-correct); }
+    .answer-line-incorrect .answer-label { color: var(--color-incorrect); }
+    .explanation { display: grid; grid-template-columns: minmax(5.5rem, max-content) minmax(0, 1fr); column-gap: var(--space-4); margin-top: var(--space-4); padding: var(--space-4); border: 1px solid var(--color-text); background: var(--color-sunken); }
+    .explanation > * { grid-column: 2; }
+    .explanation > .section-label { grid-column: 1; grid-row: 1 / span 2; padding-top: 0.2rem; border-top: 3px solid var(--lesson-accent); align-self: start; white-space: nowrap; }
+    .section-label { margin: 0; font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-text); }
+    .explanation-text { margin: 0; max-width: 68ch; font-size: var(--text-body); line-height: 1.55; }
+    .feedback-lesson { margin: var(--space-3) 0 0; font-size: var(--text-ui); color: var(--color-muted); }
+    @media (max-width: 600px) { .explanation { grid-template-columns: 1fr; } .explanation > *, .explanation > .section-label { grid-column: 1; grid-row: auto; } }
+
+    /* Results: a score line, the held / faded map, what to review, the missed questions and the trend. */
+    .score-line { margin: 0 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-h1); line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .score-sub { margin: 0 0 var(--space-5); color: var(--color-muted); }
+    .table-wrap { max-width: 100%; overflow-x: auto; }
+    .bar { position: relative; display: block; min-width: 6rem; height: 0.375rem; background: var(--color-hairline); }
+    .bar::after { content: ""; position: absolute; top: -3px; bottom: -3px; left: 70%; width: 1px; background: var(--color-text); }
+    .bar-fill { display: block; height: 100%; }
+    .bar-held { background: var(--color-correct); }
+    .bar-faded { background: var(--color-incorrect); }
+    .tag-held { color: var(--color-correct); }
+    .tag-faded { color: var(--color-incorrect); }
+    .review-list, .missed-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-text); }
+    .review-list > li { padding: var(--space-3) 0; border-bottom: 1px solid var(--color-hairline); }
+    .review-list h3, .missed-list h3 { margin: 0 0 var(--space-1); font-size: var(--text-body); }
+    .lesson-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-1); }
+    .lesson-links a { display: inline-flex; align-items: center; min-height: 44px; }
+    .lesson-links .lesson-name { min-width: 14rem; }
+    .missed-list > li { padding: var(--space-4) 0; border-bottom: 1px solid var(--color-hairline); }
+    .missed-meta { margin: 0 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); }
+    .missed-list .answer-line { max-width: 46rem; }
+    .missed-list .explanation { margin-top: var(--space-3); }
+    @media print { .actions, .hub-link, .controls, .strip, .hero-bar { display: none !important; } html, body { background: #ffffff; } }
+  </style>
+</head>
+<body>
+  <div class="topo" aria-hidden="true">
+    {{CONTOURS}}
+  </div>
+  <div class="strip">
+    <div class="wrap strip-inner">
+      <p>For training purposes<span class="sep" aria-hidden="true">·</span>SOAC 52 - 2026<span class="sep" aria-hidden="true">·</span>Bandwidth Brothers</p>
+      <p class="strip-ref">Rust check</p>
+    </div>
+  </div>
+  <!-- SITE_TABS -->
+  <header class="hero">
+    <div class="wrap hero-bar">
+      <a class="hub-link" href="../"><span aria-hidden="true">&#8592;</span> All quizzes</a>
+      <p class="label">Practice only · Nothing is sent to the class record</p>
+    </div>
+    <div class="wrap hero-inner">
+      <div class="hero-rail">
+        <p class="rail-ref label">Refresher · All modules</p>
+        <p class="label">Back to review</p>
+      </div>
+      <div class="hero-copy">
+        <p class="eyebrow label">Philippine Army · Mastery Quizzes · Refresher</p>
+        <h1>Rust check</h1>
+        <p class="hero-lede">Coming back after months or years? Pick 10, 30 or 60 minutes. You get questions from every module, leaning toward the ones the class missed most. At the end you see what you still hold and what has faded, with a link to the reviewer for each.</p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="card sect view" id="view-setup" aria-labelledby="setup-heading">
+      <div class="sect-head"><span class="sect-num" aria-hidden="true">01</span><h2 id="setup-heading">Choose your check</h2></div>
+      <div class="sect-body">
+        <fieldset class="control-group" id="length-group">
+          <legend class="control-label">How long have you got?</legend>
+          <button type="button" class="chip" id="length-10" aria-pressed="false">10 minutes<small>10 questions</small></button>
+          <button type="button" class="chip" id="length-30" aria-pressed="true">30 minutes<small>25 questions</small></button>
+          <button type="button" class="chip" id="length-60" aria-pressed="false">60 minutes<small>45 questions</small></button>
+        </fieldset>
+        <div class="actions"><button type="button" id="start" disabled>Start the check</button></div>
+        <noscript><p class="status">JavaScript is needed to run the check.</p></noscript>
+        <p id="status" class="status" role="status" aria-live="polite">Loading the questions…</p>
+        <p class="privacy">Every module is represented. Questions the class missed most often come up more often when that information can be reached; otherwise they are drawn evenly. Nothing you answer is sent anywhere or added to the class history. This device keeps a short record of your past rust checks (date and score per module) so you can see your trend; it never leaves this browser.</p>
+        <div id="past" hidden>
+          <h3 id="past-heading">Your past rust checks</h3>
+          <div class="table-wrap">
+            <table id="past-table">
+              <caption>Most recent first. Held means at least 70% correct in a module.</caption>
+              <thead><tr><th scope="col">Date</th><th scope="col" class="num">Questions</th><th scope="col" class="num">Correct</th><th scope="col" class="num">Modules held</th></tr></thead>
+              <tbody id="past-body"></tbody>
+            </table>
+          </div>
+          <div class="actions"><button type="button" class="secondary" id="forget">Forget my past checks</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card sect view" id="view-quiz" aria-labelledby="question-heading" hidden>
+      <div class="sect-head">
+        <span class="rail-count" id="rail-count" aria-hidden="true"></span>
+        <p class="quiz-status" id="rail-total" aria-hidden="true"></p>
+      </div>
+      <div class="sect-body">
+        <h2 class="question-heading" id="question-heading" tabindex="-1">Question</h2>
+        <ul class="ticks" id="ticks" aria-hidden="true"></ul>
+        <p class="question-category" id="question-category"></p>
+        <div id="question-area"></div>
+        <p id="validation" class="validation-message" role="alert" hidden></p>
+        <div id="feedback-area"></div>
+        <div class="actions">
+          <button type="button" id="check">Check answer</button>
+          <button type="button" id="next" hidden>Next question</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card sect view" id="view-results" aria-labelledby="results-heading" hidden>
+      <div class="sect-head"><span class="sect-num" aria-hidden="true">03</span><h2 class="results-heading" id="results-heading" tabindex="-1">Your rust check</h2></div>
+      <div class="sect-body">
+        <p class="score-line" id="score-line"></p>
+        <p class="score-sub" id="score-sub"></p>
+        <h3 id="map-heading">What held and what faded</h3>
+        <div class="table-wrap">
+          <table id="map-table">
+            <caption>Score per module. Held means at least 70% correct; faded means below that.</caption>
+            <thead><tr><th scope="col">Module</th><th scope="col" class="num">Correct</th><th scope="col">Level</th><th scope="col">Status</th></tr></thead>
+            <tbody id="map-body"></tbody>
+          </table>
+        </div>
+        <div id="review-block" hidden>
+          <h3 id="review-heading">Review what faded</h3>
+          <p class="section-intro">Open the reviewer for key points, then take the lesson quiz.</p>
+          <ul class="review-list" id="review-list"></ul>
+        </div>
+        <div id="missed-block" hidden>
+          <h3 id="missed-heading">Questions you missed</h3>
+          <ol class="missed-list" id="missed-list"></ol>
+        </div>
+        <p id="saved-note" class="privacy"></p>
+        <div class="actions"><button type="button" id="again">Run another check</button></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap"><p class="colophon"><span>Rust check · Bandwidth Brothers</span><span>For training purposes · SOAC 52 - 2026</span></p></footer>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // The shared class history web app. Written by scripts/build.mjs; empty means class history is switched off.
+    // Only read here (GET ?action=items): the most-missed counts that weight the draw. This page never posts.
+    var HISTORY_ENDPOINT = '{{HISTORY_ENDPOINT}}';
+    var ENDPOINT = String(HISTORY_ENDPOINT || '').trim();
+    var DATA_URL = 'questions.json';
+    var LENGTHS = { 10: 10, 30: 25, 60: 45 };   // minutes -> questions
+    var HELD_PERCENT = 70;                      // a module is held at this share correct or better
+    var PRIOR_WEIGHT = 5;                       // attempts' worth of the class-wide miss rate added to every question
+    var WEIGHT_GAIN = 6;                        // a question every attempt missed is drawn up to 7 times as often as one never missed
+    var ITEMS_WAIT_MS = 4000;                   // longest the start waits for the class's item analysis
+    var MAX_ROWS = 5000;
+    var STORE_KEY = 'rust-check:history';
+    var STORE_MAX = 12;
+    var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+    var MODE_OF = { e: 'easy', m: 'medium', h: 'hard' };
+    var QID_PATTERN = /^([a-z][a-z0-9]{1,23}):(easy|medium|hard|exam):([a-z][a-z0-9]{1,23}-[emhx]-[0-9]{2,4})$/;
+    var MODE_LETTERS = { easy: 'e', medium: 'm', hard: 'h', exam: 'x' };
+    var BANK_QID = /^([a-z][a-z0-9]{1,23})-([emh])-[0-9]{2,4}$/;
+
+    function byId(id) { return document.getElementById(id); }
+    function make(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.setAttribute('class', className);
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+    function setChildren(node, children) {
+      node.textContent = '';
+      children.forEach(function (child) { node.appendChild(child); });
+    }
+    function link(href, text, label) {
+      var a = make('a', null, text);
+      a.setAttribute('href', href);
+      if (label) a.setAttribute('aria-label', label);
+      return a;
+    }
+
+    // ----- Class item analysis (untrusted remote rows) -----
+
+    function toCount(value) {
+      var number = typeof value === 'number' ? value : (typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN);
+      return Number.isInteger(number) && number >= 0 && number <= 1e7 ? number : null;
+    }
+    function cleanItemRow(row) {
+      if (!row || typeof row !== 'object' || Array.isArray(row)) return null;
+      var qid = typeof row.qid === 'string' ? row.qid.trim() : '';
+      var match = QID_PATTERN.exec(qid);
+      if (!match || match[3].indexOf(match[1] + '-' + MODE_LETTERS[match[2]] + '-') !== 0) return null;
+      var asked = toCount(row.asked);
+      var missed = toCount(row.missed);
+      if (asked === null || missed === null) return null;
+      return { qid: qid, asked: asked, missed: Math.min(missed, asked) };
+    }
+    function parseItemsResponse(body) {
+      if (!body || typeof body !== 'object' || Array.isArray(body) || body.ok !== true || body.kind !== 'items' || !Array.isArray(body.rows)) return { status: 'unavailable', rows: [] };
+      var rows = [];
+      for (var i = 0; i < body.rows.length && rows.length < MAX_ROWS; i++) {
+        var row = cleanItemRow(body.rows[i]);
+        if (row) rows.push(row);
+      }
+      return { status: 'ready', rows: rows };
+    }
+
+    // Weights from the class's miss counts: null (no data, or none usable) means every question counts the same.
+    function buildWeights(rows) {
+      if (!Array.isArray(rows) || !rows.length) return null;
+      var asked = 0;
+      var missed = 0;
+      var byKey = {};
+      rows.forEach(function (row) {
+        asked += row.asked;
+        missed += row.missed;
+        byKey[row.qid] = row;
+      });
+      if (asked === 0) return null;
+      return { prior: missed / asked, byKey: byKey };
+    }
+    function itemKey(question) {
+      var match = BANK_QID.exec(question.q);
+      return question.l + ':' + (match ? MODE_OF[match[2]] : 'easy') + ':' + question.q;
+    }
+    // 1 for a question nobody misses, up to 1 + WEIGHT_GAIN for one every attempt missed. A question with few
+    // attempts is pulled toward the class-wide rate, so one lucky or unlucky attempt does not decide the draw.
+    function weightOf(question, weights) {
+      if (!weights) return 1;
+      var row = weights.byKey[itemKey(question)];
+      var asked = row ? row.asked : 0;
+      var missed = row ? row.missed : 0;
+      return 1 + WEIGHT_GAIN * ((missed + weights.prior * PRIOR_WEIGHT) / (asked + PRIOR_WEIGHT));
+    }
+
+    // ----- Sampling -----
+
+    function shuffled(list, rng) {
+      var copy = list.slice();
+      for (var i = copy.length - 1; i > 0; i--) {
+        var j = Math.floor(rng() * (i + 1));
+        var held = copy[i]; copy[i] = copy[j]; copy[j] = held;
+      }
+      return copy;
+    }
+    // Weighted draw without replacement from pool (removes and returns the pick).
+    function takeWeighted(pool, weightFn, rng) {
+      var total = 0;
+      var weights = pool.map(function (question) { var w = weightFn(question); total += w; return w; });
+      var target = rng() * total;
+      for (var i = 0; i < pool.length; i++) {
+        target -= weights[i];
+        if (target < 0) return pool.splice(i, 1)[0];
+      }
+      return pool.pop();
+    }
+    // Questions per module: every module with questions gets one, the rest go where there are more lessons
+    // (highest lessons / (given + 1) first, ties broken at random). Fewer questions than modules: a random subset.
+    function quotas(count, groups, rng) {
+      var live = groups.filter(function (group) { return group.available > 0; });
+      var result = {};
+      if (count <= live.length) {
+        shuffled(live, rng).slice(0, count).forEach(function (group) { result[group.id] = 1; });
+        return result;
+      }
+      live.forEach(function (group) { result[group.id] = 1; });
+      for (var left = count - live.length; left > 0; left--) {
+        var best = null;
+        var bestScore = -1;
+        live.forEach(function (group) {
+          if (result[group.id] >= group.available) return;
+          var score = group.lessons / (result[group.id] + 1) + rng() * 1e-6;
+          if (score > bestScore) { best = group; bestScore = score; }
+        });
+        if (!best) break;
+        result[best.id] += 1;
+      }
+      return result;
+    }
+    // count distinct questions from data = { modules: [{ id, lessons: [{ key }] }], questions: [...] }; weights may be null.
+    function sample(data, count, weights, rng) {
+      var byLesson = {};
+      data.questions.forEach(function (question) { (byLesson[question.l] = byLesson[question.l] || []).push(question); });
+      var groups = data.modules.map(function (module) {
+        var lessons = module.lessons.filter(function (lesson) { return byLesson[lesson.key] && byLesson[lesson.key].length; });
+        var available = 0;
+        lessons.forEach(function (lesson) { available += byLesson[lesson.key].length; });
+        return { id: module.id, lessonKeys: lessons.map(function (lesson) { return lesson.key; }), lessons: lessons.length, available: available };
+      });
+      var total = groups.reduce(function (sum, group) { return sum + group.available; }, 0);
+      var wanted = Math.min(count, total);
+      var share = quotas(wanted, groups, rng);
+      var pools = {};
+      Object.keys(byLesson).forEach(function (key) { pools[key] = byLesson[key].slice(); });
+      var weightFn = function (question) { return weightOf(question, weights); };
+      var picked = [];
+      groups.forEach(function (group) {
+        var need = share[group.id] || 0;
+        var order = shuffled(group.lessonKeys, rng);
+        // Lessons take turns, so a module's questions spread across its lessons.
+        for (var turn = 0; need > 0 && order.length; turn++) {
+          var index = turn % order.length;
+          if (!pools[order[index]].length) { order.splice(index, 1); turn = index - 1; continue; }
+          picked.push(takeWeighted(pools[order[index]], weightFn, rng));
+          need -= 1;
+        }
+      });
+      // A module that ran short (none do with the real banks) is topped up from whatever is left.
+      if (picked.length < wanted) {
+        var rest = [];
+        Object.keys(pools).forEach(function (key) { rest = rest.concat(pools[key]); });
+        while (picked.length < wanted && rest.length) picked.push(takeWeighted(rest, weightFn, rng));
+      }
+      return shuffled(picked, rng);
+    }
+
+    // ----- Results -----
+
+    function isHeld(correct, total) { return total > 0 && correct * 100 >= HELD_PERCENT * total; }
+
+    // answers: [{ question, selected }] -> one entry per module that was asked, in module order.
+    function moduleResults(data, answers) {
+      var lessonInfo = {};
+      data.modules.forEach(function (module) {
+        module.lessons.forEach(function (lesson) { lessonInfo[lesson.key] = { key: lesson.key, slug: lesson.slug, name: lesson.name, module: module.id }; });
+      });
+      var table = {};
+      answers.forEach(function (answer) {
+        var info = lessonInfo[answer.question.l];
+        if (!info) return;
+        var entry = table[info.module] = table[info.module] || { correct: 0, total: 0, lessons: {} };
+        entry.total += 1;
+        if (answer.selected === answer.question.a) entry.correct += 1;
+        else {
+          var lesson = entry.lessons[info.key] = entry.lessons[info.key] || { key: info.key, slug: info.slug, name: info.name, missed: 0 };
+          lesson.missed += 1;
+        }
+      });
+      return data.modules.filter(function (module) { return table[module.id]; }).map(function (module) {
+        var entry = table[module.id];
+        return {
+          id: module.id, title: module.title, note: module.note,
+          correct: entry.correct, total: entry.total,
+          percent: Math.round(entry.correct * 100 / entry.total),
+          held: isHeld(entry.correct, entry.total),
+          lessons: Object.keys(entry.lessons).map(function (key) { return entry.lessons[key]; })
+        };
+      });
+    }
+
+    // ----- Device record of past checks (guarded; this device only) -----
+
+    function deviceStorage() {
+      try {
+        var storage = window.localStorage;
+        return storage && typeof storage.getItem === 'function' && typeof storage.setItem === 'function' ? storage : null;
+      } catch (error) {
+        return null;
+      }
+    }
+    function wholeNumber(value, max) { return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= max; }
+    function cleanEntry(entry) {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
+      if (typeof entry.d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(entry.d)) return null;
+      if (!wholeNumber(entry.n, 100) || entry.n < 1 || !wholeNumber(entry.c, entry.n)) return null;
+      if (!entry.m || typeof entry.m !== 'object' || Array.isArray(entry.m)) return null;
+      var modules = {};
+      var ids = Object.keys(entry.m);
+      if (!ids.length || ids.length > 9) return null;
+      for (var i = 0; i < ids.length; i++) {
+        var pair = entry.m[ids[i]];
+        if (!/^(?:module-[1-8]|supplemental)$/.test(ids[i]) || !Array.isArray(pair) || pair.length !== 2) return null;
+        if (!wholeNumber(pair[1], 100) || pair[1] < 1 || !wholeNumber(pair[0], pair[1])) return null;
+        modules[ids[i]] = [pair[0], pair[1]];
+      }
+      return { d: entry.d, n: entry.n, c: entry.c, m: modules };
+    }
+    function readHistory() {
+      var storage = deviceStorage();
+      if (!storage) return [];
+      try {
+        var list = JSON.parse(storage.getItem(STORE_KEY) || '[]');
+        if (!Array.isArray(list)) return [];
+        return list.map(cleanEntry).filter(Boolean).slice(-STORE_MAX);
+      } catch (error) {
+        return [];
+      }
+    }
+    function writeHistory(list) {
+      var storage = deviceStorage();
+      if (!storage) return false;
+      try { storage.setItem(STORE_KEY, JSON.stringify(list.slice(-STORE_MAX))); return true; } catch (error) { return false; }
+    }
+    function forgetHistory() {
+      var storage = deviceStorage();
+      if (!storage || typeof storage.removeItem !== 'function') return false;
+      try { storage.removeItem(STORE_KEY); return true; } catch (error) { return false; }
+    }
+    function today() {
+      var override = typeof globalThis.__RUST_NOW === 'string' ? globalThis.__RUST_NOW : '';
+      return /^\d{4}-\d{2}-\d{2}$/.test(override) ? override : new Date().toISOString().slice(0, 10);
+    }
+
+    // ----- Network: two credential-free GETs, nothing else -----
+
+    function getJson(url, cache) {
+      var fetchFn = typeof window.fetch === 'function' ? window.fetch : null;
+      if (!fetchFn) return Promise.reject(new Error('no fetch'));
+      return Promise.resolve().then(function () {
+        return fetchFn(url, { method: 'GET', cache: cache, credentials: 'omit' });
+      }).then(function (response) {
+        if (!response || !response.ok) throw new Error('HTTP error');
+        return response.json();
+      });
+    }
+    function itemsUrl() { return ENDPOINT + (ENDPOINT.indexOf('?') === -1 ? '?' : '&') + 'action=items&lesson=all'; }
+    function withTimeout(promise, ms) {
+      if (typeof setTimeout !== 'function') return promise;
+      return Promise.race([promise, new Promise(function (resolve) { setTimeout(function () { resolve(null); }, ms); })]);
+    }
+
+    // ----- Page state -----
+
+    var state = {
+      data: null,            // questions.json once loaded
+      dataStatus: 'loading', // loading | ready | error
+      weights: null,
+      itemsStatus: ENDPOINT ? 'loading' : 'off', // loading | ready | none | off
+      minutes: 30,
+      attempt: null,         // { questions, answers: [{ question, selected, checked }], index }
+      results: null
+    };
+    var pending = [];
+    function track(promise) {
+      pending.push(promise);
+      var done = function () { var i = pending.indexOf(promise); if (i !== -1) pending.splice(i, 1); };
+      promise.then(done, done);
+      return promise;
+    }
+    function whenSettled() { return pending.length ? Promise.all(pending.slice()).then(whenSettled) : Promise.resolve(); }
+
+    var itemsPromise = null;
+
+    function setStatus(text, error) {
+      var node = byId('status');
+      node.textContent = text;
+      node.setAttribute('class', error ? 'status status-error' : 'status');
+    }
+    function renderSetup() {
+      [10, 30, 60].forEach(function (minutes) { byId('length-' + minutes).setAttribute('aria-pressed', state.minutes === minutes ? 'true' : 'false'); });
+      byId('start').disabled = state.dataStatus !== 'ready';
+      if (state.dataStatus === 'loading') setStatus('Loading the questions…');
+      else if (state.dataStatus === 'error') setStatus('The questions could not be loaded. Check your connection and refresh the page.', true);
+      else setStatus(LENGTHS[state.minutes] + ' questions from every module' + (state.itemsStatus === 'ready' ? ', leaning toward what the class missed most.' : '.'));
+      var history = readHistory();
+      byId('past').hidden = history.length === 0;
+      setChildren(byId('past-body'), history.slice().reverse().map(function (entry) {
+        var ids = Object.keys(entry.m);
+        var held = ids.filter(function (id) { return isHeld(entry.m[id][0], entry.m[id][1]); }).length;
+        var row = make('tr');
+        row.appendChild(make('th', null, entry.d)).setAttribute('scope', 'row');
+        row.appendChild(make('td', 'num', entry.n));
+        row.appendChild(make('td', 'num', entry.c + ' (' + Math.round(entry.c * 100 / entry.n) + '%)'));
+        row.appendChild(make('td', 'num', held + ' of ' + ids.length));
+        return row;
+      }));
+    }
+    function show(view) {
+      ['setup', 'quiz', 'results'].forEach(function (name) { byId('view-' + name).hidden = name !== view; });
+    }
+
+    // ----- Quiz -----
+
+    var currentOptions = [];
+    function lessonOf(question) {
+      var found = null;
+      state.data.modules.forEach(function (module) {
+        module.lessons.forEach(function (lesson) { if (lesson.key === question.l) found = { lesson: lesson, module: module }; });
+      });
+      return found;
+    }
+    function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+    function renderTicks() {
+      var total = state.attempt.questions.length;
+      var list = byId('ticks');
+      list.setAttribute('class', total > 30 ? 'ticks ticks-dense' : 'ticks');
+      setChildren(list, state.attempt.questions.map(function (question, i) {
+        return make('li', 'tick' + (i < state.attempt.index ? ' tick-done' : i === state.attempt.index ? ' tick-current' : ''));
+      }));
+    }
+
+    function renderQuestion() {
+      var attempt = state.attempt;
+      var question = attempt.questions[attempt.index];
+      var response = attempt.answers[attempt.index];
+      var total = attempt.questions.length;
+      byId('question-heading').textContent = 'Question ' + (attempt.index + 1) + ' of ' + total;
+      byId('rail-count').textContent = pad(attempt.index + 1);
+      byId('rail-total').textContent = 'of ' + pad(total);
+      renderTicks();
+      var info = lessonOf(question);
+      byId('question-category').textContent = (info ? info.module.title + ' · ' + info.lesson.name : '') + (question.c ? ' · ' + question.c : '');
+
+      var fieldset = make('fieldset', 'question-fieldset');
+      var legend = make('legend', 'question-prompt', question.s);
+      fieldset.appendChild(legend);
+      var options = currentOptions = [];
+      question.o.forEach(function (option, optionIndex) {
+        var inputId = 'answer-option-' + optionIndex;
+        var label = make('label', 'option');
+        label.setAttribute('for', inputId);
+        var input = document.createElement('input');
+        input.setAttribute('type', 'radio');
+        input.setAttribute('name', 'answer');
+        input.setAttribute('id', inputId);
+        input.setAttribute('value', String(optionIndex));
+        input.checked = response.selected === optionIndex;
+        input.disabled = response.checked;
+        input.addEventListener('change', function () { selectAnswer(optionIndex); });
+        var letter = make('span', 'option-letter');
+        letter.appendChild(make('span', null, LETTERS[optionIndex]));
+        letter.appendChild(make('span', 'sr-only', '.'));
+        var body = make('span', 'option-body');
+        var tags = make('span', 'option-tags');
+        body.appendChild(make('span', 'option-text', option));
+        body.appendChild(tags);
+        label.appendChild(input);
+        label.appendChild(letter);
+        label.appendChild(document.createTextNode(' '));
+        label.appendChild(body);
+        fieldset.appendChild(label);
+        options.push({ label: label, tags: tags });
+      });
+      setChildren(byId('question-area'), [fieldset]);
+      applyOptionStates(question, response, options);
+      byId('validation').hidden = true;
+      setChildren(byId('feedback-area'), []);
+      if (response.checked) renderFeedback(question, response);
+      byId('check').hidden = response.checked;
+      byId('next').hidden = !response.checked;
+      byId('next').textContent = attempt.index + 1 === total ? 'See results' : 'Next question';
+    }
+
+    function applyOptionStates(question, response, options) {
+      options.forEach(function (entry, i) {
+        var classes = ['option'];
+        var tags = [];
+        if (response.checked) {
+          classes.push('option-locked');
+          if (i === question.a) { classes.push('option-correct'); }
+          else if (i === response.selected) { classes.push('option-incorrect'); }
+          else classes.push('option-dimmed');
+          if (i === response.selected) tags.push(['Your answer', i === question.a ? 'tag-selected' : 'tag-incorrect']);
+          if (i === question.a) tags.push(['Correct answer', 'tag-correct']);
+        } else if (response.selected === i) classes.push('option-selected');
+        entry.label.setAttribute('class', classes.join(' '));
+        setChildren(entry.tags, tags.map(function (tag) { return make('span', 'tag ' + tag[1], tag[0]); }));
+      });
+    }
+
+    function selectAnswer(index) {
+      var response = state.attempt.answers[state.attempt.index];
+      if (response.checked) return false;
+      response.selected = index;
+      byId('validation').hidden = true;
+      currentOptions.forEach(function (entry, i) {
+        entry.label.setAttribute('class', i === index ? 'option option-selected' : 'option');
+      });
+      return true;
+    }
+
+    function renderFeedback(question, response) {
+      var right = response.selected === question.a;
+      var panel = make('div', 'feedback ' + (right ? 'feedback-correct' : 'feedback-incorrect'));
+      panel.setAttribute('id', 'feedback');
+      panel.setAttribute('tabindex', '-1');
+      var header = make('p', 'feedback-header');
+      var mark = make('span', 'feedback-mark', right ? '✓' : '✗');
+      mark.setAttribute('aria-hidden', 'true');
+      header.appendChild(mark);
+      header.appendChild(make('span', null, right ? 'Correct' : 'Not quite'));
+      panel.appendChild(header);
+      if (!right) {
+        var yours = make('p', 'answer-line answer-line-incorrect');
+        yours.appendChild(make('span', 'answer-label', 'Your answer: '));
+        yours.appendChild(document.createTextNode(question.o[response.selected]));
+        panel.appendChild(yours);
+      }
+      var correct = make('p', 'answer-line answer-line-correct');
+      correct.appendChild(make('span', 'answer-label', 'Correct answer: '));
+      correct.appendChild(document.createTextNode(question.o[question.a]));
+      panel.appendChild(correct);
+      var note = make('div', 'explanation');
+      note.appendChild(make('p', 'section-label', 'Note'));
+      note.appendChild(make('p', 'explanation-text', question.e));
+      panel.appendChild(note);
+      setChildren(byId('feedback-area'), [panel]);
+      return panel;
+    }
+
+    function check() {
+      var attempt = state.attempt;
+      if (!attempt) return false;
+      var question = attempt.questions[attempt.index];
+      var response = attempt.answers[attempt.index];
+      if (response.checked) return false;
+      if (response.selected === null) {
+        var message = byId('validation');
+        message.textContent = 'Choose an answer before you check it.';
+        message.hidden = false;
+        return false;
+      }
+      response.checked = true;
+      renderQuestion();
+      var panel = byId('feedback');
+      if (panel) panel.focus();
+      return true;
+    }
+
+    function next() {
+      var attempt = state.attempt;
+      if (!attempt || !attempt.answers[attempt.index].checked) return false;
+      if (attempt.index + 1 >= attempt.questions.length) { finish(); return true; }
+      attempt.index += 1;
+      renderQuestion();
+      byId('question-heading').focus();
+      return true;
+    }
+
+    // Starts an attempt of the chosen length. rng is only for tests.
+    function start(minutes, rng) {
+      if (!state.data || !LENGTHS[minutes]) return false;
+      state.minutes = minutes;
+      var questions = sample(state.data, LENGTHS[minutes], state.weights, rng || Math.random);
+      state.attempt = { questions: questions, answers: questions.map(function () { return { selected: null, checked: false }; }), index: 0 };
+      state.results = null;
+      show('quiz');
+      renderQuestion();
+      byId('question-heading').focus();
+      return true;
+    }
+
+    function launch() {
+      if (state.dataStatus !== 'ready') return Promise.resolve(false);
+      byId('start').disabled = true;
+      setStatus('Choosing your questions…');
+      var wait = itemsPromise ? withTimeout(itemsPromise, ITEMS_WAIT_MS) : Promise.resolve(null);
+      return track(wait.then(function () {
+        byId('start').disabled = false;
+        return start(state.minutes);
+      }));
+    }
+
+    // ----- Results -----
+
+    function finish() {
+      var attempt = state.attempt;
+      var answers = attempt.questions.map(function (question, i) { return { question: question, selected: attempt.answers[i].selected }; });
+      var modules = moduleResults(state.data, answers);
+      var correct = answers.filter(function (answer) { return answer.selected === answer.question.a; }).length;
+      var total = answers.length;
+      var entry = { d: today(), n: total, c: correct, m: {} };
+      modules.forEach(function (module) { entry.m[module.id] = [module.correct, module.total]; });
+      var history = readHistory();
+      var previous = history.length ? history[history.length - 1] : null;
+      var saved = writeHistory(history.concat([entry]));
+      state.results = { correct: correct, total: total, modules: modules, saved: saved };
+
+      byId('score-line').textContent = correct + ' / ' + total;
+      var held = modules.filter(function (module) { return module.held; }).length;
+      var sub = Math.round(correct * 100 / total) + '% correct. ' + held + ' of ' + modules.length + ' modules held, ' + (modules.length - held) + ' faded.';
+      if (previous) sub += ' Last time: ' + previous.c + ' of ' + previous.n + ' on ' + previous.d + '.';
+      byId('score-sub').textContent = sub;
+
+      setChildren(byId('map-body'), modules.map(function (module) {
+        var row = make('tr');
+        var name = make('th', null, module.title + (module.note && module.id !== 'supplemental' ? ' · ' + module.note : ''));
+        name.setAttribute('scope', 'row');
+        row.appendChild(name);
+        row.appendChild(make('td', 'num', module.correct + ' / ' + module.total + ' (' + module.percent + '%)'));
+        var level = make('td');
+        var bar = make('span', 'bar');
+        var fill = make('span', 'bar-fill ' + (module.held ? 'bar-held' : 'bar-faded'));
+        fill.setAttribute('style', 'width:' + module.percent + '%');
+        bar.appendChild(fill);
+        level.appendChild(bar);
+        row.appendChild(level);
+        var status = make('td');
+        status.appendChild(make('span', 'tag ' + (module.held ? 'tag-held' : 'tag-faded'), module.held ? 'Held' : 'Faded'));
+        row.appendChild(status);
+        return row;
+      }));
+
+      var faded = modules.filter(function (module) { return !module.held; });
+      byId('review-block').hidden = faded.length === 0;
+      setChildren(byId('review-list'), faded.map(function (module) {
+        var item = make('li');
+        item.appendChild(make('h3', null, module.title + (module.note && module.id !== 'supplemental' ? ' · ' + module.note : '')));
+        module.lessons.forEach(function (lesson) {
+          var line = make('p', 'lesson-links');
+          line.appendChild(make('span', 'lesson-name', lesson.name + ' (' + lesson.missed + ' missed)'));
+          line.appendChild(link('../reviewer/' + lesson.key + '/', 'Reviewer', lesson.name + ' reviewer'));
+          line.appendChild(link('../' + lesson.slug + '/', 'Lesson quiz', lesson.name + ' quiz'));
+          item.appendChild(line);
+        });
+        return item;
+      }));
+
+      var missed = [];
+      attempt.questions.forEach(function (question, i) { if (attempt.answers[i].selected !== question.a) missed.push({ question: question, selected: attempt.answers[i].selected }); });
+      byId('missed-block').hidden = missed.length === 0;
+      setChildren(byId('missed-list'), missed.map(function (entryMissed, i) {
+        var question = entryMissed.question;
+        var info = lessonOf(question);
+        var item = make('li');
+        item.appendChild(make('p', 'missed-meta', (info ? info.module.title + ' · ' + info.lesson.name : '') + (question.c ? ' · ' + question.c : '')));
+        item.appendChild(make('h3', null, question.s));
+        var yours = make('p', 'answer-line answer-line-incorrect');
+        yours.appendChild(make('span', 'answer-label', 'Your answer: '));
+        yours.appendChild(document.createTextNode(entryMissed.selected === null ? 'No answer' : question.o[entryMissed.selected]));
+        var correctLine = make('p', 'answer-line answer-line-correct');
+        correctLine.appendChild(make('span', 'answer-label', 'Correct answer: '));
+        correctLine.appendChild(document.createTextNode(question.o[question.a]));
+        var note = make('div', 'explanation');
+        note.appendChild(make('p', 'section-label', 'Note'));
+        note.appendChild(make('p', 'explanation-text', question.e));
+        item.appendChild(yours);
+        item.appendChild(correctLine);
+        item.appendChild(note);
+        return item;
+      }));
+
+      byId('saved-note').textContent = saved
+        ? 'This check is saved on this device only, so you can see your trend next time. Nothing was sent to the class record.'
+        : 'This browser would not keep a record of this check. Nothing was sent to the class record.';
+      show('results');
+      byId('results-heading').focus();
+    }
+
+    function again() {
+      state.attempt = null;
+      state.results = null;
+      show('setup');
+      renderSetup();
+      byId('length-' + state.minutes).focus();
+    }
+
+    // ----- Boot -----
+
+    function loadData() {
+      return track(getJson(DATA_URL, 'default').then(function (body) {
+        if (!body || !Array.isArray(body.modules) || !Array.isArray(body.questions) || !body.questions.length) throw new Error('bad data');
+        state.data = body;
+        state.dataStatus = 'ready';
+      }).catch(function () {
+        state.dataStatus = 'error';
+      }).then(renderSetup));
+    }
+    function loadItems() {
+      if (!ENDPOINT) return null;
+      itemsPromise = track(getJson(itemsUrl(), 'no-store').then(function (body) {
+        var parsed = parseItemsResponse(body);
+        state.weights = buildWeights(parsed.rows);
+        state.itemsStatus = state.weights ? 'ready' : 'none';
+      }).catch(function () {
+        state.weights = null;
+        state.itemsStatus = 'none';
+      }).then(renderSetup));
+      return itemsPromise;
+    }
+
+    function init() {
+      [10, 30, 60].forEach(function (minutes) {
+        byId('length-' + minutes).addEventListener('click', function () { state.minutes = minutes; renderSetup(); });
+      });
+      byId('start').addEventListener('click', function () { launch(); });
+      byId('check').addEventListener('click', check);
+      byId('next').addEventListener('click', next);
+      byId('again').addEventListener('click', again);
+      byId('forget').addEventListener('click', function () { forgetHistory(); renderSetup(); });
+      renderSetup();
+      loadData();
+      loadItems();
+    }
+
+    init();
+
+    globalThis.__rust = Object.freeze({
+      cleanItemRow: cleanItemRow,
+      parseItemsResponse: parseItemsResponse,
+      buildWeights: buildWeights,
+      weightOf: weightOf,
+      quotas: quotas,
+      sample: sample,
+      isHeld: isHeld,
+      moduleResults: moduleResults,
+      readHistory: readHistory,
+      start: start,
+      launch: launch,
+      check: check,
+      next: next,
+      whenSettled: whenSettled,
+      getState: function () { return state; }
+    });
+  }());
+  </script>
+</body>
+</html>

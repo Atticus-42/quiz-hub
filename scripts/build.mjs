@@ -2,6 +2,7 @@
 //   index.html                 the hub (src/hub/template.html; MODULES generated from lessons/*/lesson.json)
 //   <slug>/index.html          one quiz page per lesson or pool exam (src/engine/template.html)
 //   instructor/index.html      the instructor's question analysis (src/instructor/template.html)
+//   refresher/index.html       the Rust check refresher, with refresher/questions.json (src/refresher/template.html)
 //   class/index.html           the class page (src/class/template.html, data/class.json)
 //   gallery/index.html         the photo gallery (src/gallery/template.html, data/gallery.json)
 //   schedule/index.html        this week's training schedule (src/schedule/template.html, data/schedule.json)
@@ -33,7 +34,7 @@ export const POOL_MIN_ATTEMPT = 20;
 export const POOL_MAX_ATTEMPT = 35;
 export const LESSON_KEY_PATTERN = /^[a-z][a-z0-9]{1,23}$/;
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const RESERVED_SLUGS = new Set(['assets', 'src', 'lessons', 'scripts', 'apps-script', 'instructor', 'class', 'data', 'schedule', 'codes-ciphers', 'comprehensive-reviewer', 'gallery']);
+const RESERVED_SLUGS = new Set(['assets', 'src', 'lessons', 'scripts', 'apps-script', 'instructor', 'class', 'data', 'schedule', 'codes-ciphers', 'comprehensive-reviewer', 'gallery', 'refresher']);
 // Art expectations checked by the tests when a lesson.json gives none (a lesson may also ship no hero.css).
 const DEFAULT_ART = { groups: [], nested: {}, labels: [], classes: [], stilled: [], staticPattern: '\\.hero-art' };
 
@@ -914,6 +915,39 @@ export function renderInstructor(template, contours, modules, lessons, { endpoin
 // ---------------------------------------------------------------------------
 
 // Patterns that must never appear on the class page: e-mail, Philippine phone numbers, AFP serial numbers.
+// The Rust check refresher. Its questions come from the public lesson banks only (never a module exam bank, a pool
+// exam or the graded exams), written to refresher/questions.json so the page itself stays small.
+// Each question is { q: qid, l: lesson key, s: stem, o: options, a: answer index, e: explanation, c: category }.
+export function refresherData(modules, lessons) {
+  const eligible = lessons.filter(lesson => !lesson.pool && !(lesson.prominent && lesson.order === 0));
+  const questions = [];
+  for (const lesson of eligible) {
+    for (const mode of MODES) {
+      for (const question of lesson.banks[mode]) {
+        questions.push({ q: question.qid, l: lesson.key, s: question.prompt, o: question.options, a: question.answer, e: question.explanation, c: question.category });
+      }
+    }
+  }
+  return {
+    modules: modules.map(module => ({
+      id: module.id,
+      title: module.title,
+      note: module.note,
+      lessons: eligible.filter(lesson => lesson.module === module.id).sort((a, b) => a.order - b.order).map(lesson => ({ key: lesson.key, slug: lesson.slug, name: lesson.name })),
+    })).filter(module => module.lessons.length),
+    questions,
+  };
+}
+
+export function renderRefresher(template, contours, { endpoint = HISTORY_ENDPOINT, base = '' } = {}) {
+  return fillTemplate(template, {
+    BASE_CSS: baseCss(base, '../assets/'),
+    FONT_PRELOAD: fontPreloads('../assets/'),
+    CONTOURS: contours.trim(),
+    HISTORY_ENDPOINT: endpoint,
+  });
+}
+
 export const CLASS_FORBIDDEN = [/@/, /\+63/, /\bO-\d/, /\d{5,}/, /\(SC\)/];
 
 export function loadClass(root = ROOT) {
@@ -1334,6 +1368,7 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
   const rollover = `<script>(function(){if(!window.location||location.hash||new URLSearchParams(location.search).get('week')==='${activeSchedule.week.start}')return;const weeks=${scriptJson(weeks.slice(1))};const today=(window.__SCHEDULE_NOW||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())).slice(0,10);if(today>'${COURSE_END}')return;const week=weeks.find(w=>today>=w.start&&today<=w.end);if(week)location.replace('../schedule-'+week.start+'/'+location.search+'#day-'+today);})();</script>`;
   pages['schedule/index.html'] = pages[`schedule-${activeSchedule.week.start}/index.html`].replace('</body>', rollover + '</body>');
   pages['instructor/index.html'] = renderInstructor(readFileSync(join(root, 'src', 'instructor', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), contours, modules, lessons, { endpoint, base });
+  pages['refresher/index.html'] = renderRefresher(readFileSync(join(root, 'src', 'refresher', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), contours, { endpoint, base });
   pages['codes-ciphers/index.html'] = fillTemplate(readFileSync(join(root, 'src', 'cipher', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), {
     BASE_CSS: baseCss(base, '../assets/'), FONT_PRELOAD: fontPreloads('../assets/'),
     DESK_CSS: readFileSync(join(root, 'src', 'cipher', 'desk.css'), 'utf8').replace(/\r\n/g, '\n'),
@@ -1375,6 +1410,7 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
   if (existsSync(join(root, 'data', 'stoic.json'))) pages['schedule/daily-stoic.json'] = JSON.stringify(dailyStoicFeed(loadStoic(root))) + '\n';
   if (existsSync(join(root, 'data', 'stoic.json'))) stoicEntryFiles(loadStoic(root)).forEach((entry, i) => { pages[`schedule/stoic/${i}.json`] = JSON.stringify(entry) + '\n'; });
   pages['instructor/items.json'] = JSON.stringify(instructorData(modules, lessons, actual)) + '\n';
+  pages['refresher/questions.json'] = JSON.stringify(refresherData(modules, lessons)) + '\n';
   if (write) {
     for (const [path, html] of Object.entries(pages)) {
       mkdirSync(dirname(join(out, path)), { recursive: true });
@@ -1390,6 +1426,7 @@ function renderSiteTabs(partial, path) {
   const section = path.split('/')[0];
   const current = path.startsWith('library/unit-organization/') ? 'library/unit-organization/'
     : section === 'instructor' ? 'class/'
+    : section === 'refresher' ? 'reviewer/'
     : section.startsWith('schedule') ? 'schedule/'
     : ['reviewer', 'comprehensive-reviewer', 'library', 'how-to', 'los-radios', 'codes-ciphers', 'class', 'gallery'].includes(section) ? section + '/'
     : './';
