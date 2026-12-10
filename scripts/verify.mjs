@@ -76,7 +76,7 @@ await test('[cipher] lesson vectors, padding, inverse transforms and invalid inp
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 // Standalone suites, each in its own process. poi-exams.test.mjs is left out: one length rule there rejects a correct short answer.
-for (const [name, what] of [['telegram-schedule', 'daily post, activities, Stoic reflection and the Worker feed'], ['identity', 'crest deck and class playlist'], ['library-navigation', 'library navigation'], ['menu-week4', 'archived menu'], ['module5', 'module 5 exam'], ['reviewer-depth', 'reviewer depth'], ['schedule-week5', 'archived schedule'], ['refresher', 'Rust check: question file, sampling, weighting, thresholds, quiz flow, read-only']]) {
+for (const [name, what] of [['telegram-schedule', 'daily post, activities, Stoic reflection and the Worker feed'], ['identity', 'crest deck and class playlist'], ['library-navigation', 'library navigation'], ['menu-week4', 'archived menu'], ['module5', 'module 5 exam'], ['reviewer-depth', 'reviewer depth'], ['schedule-week5', 'archived schedule'], ['refresher', 'Rust check: question file, sampling, weighting, thresholds, quiz flow, read-only'], ['cards', 'sixty-second cards: one per lesson, links resolve, print CSS']]) {
   await test(`[${name}] ${what}`, () => {
     const result = spawnSync(process.execPath, ['--test', join(ROOT, 'scripts/test', `${name}.test.mjs`)], { encoding: 'utf8' });
     assert.equal(result.status, 0, result.stdout + result.stderr);
