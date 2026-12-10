@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderResources } from './resources.mjs';
 import { loadReviewerFocus, renderReviewerFocus } from './reviewer-focus.mjs';
+import { renderCards } from './cards.mjs';
 import { loadReviewerFigures, renderFigure } from './reviewer-figures.mjs';
 const altList = alt => (alt == null ? [] : Array.isArray(alt) ? alt : [alt]);
 
@@ -86,13 +87,13 @@ export function renderStudyPages(root, modules, lessons, study, { escapeHtml: e,
   const template = readFileSync(join(root, 'src', 'study', 'template.html'), 'utf8').replace(/\r\n/g, '\n');
   const css = readFileSync(join(root, 'src', 'study', 'study.css'), 'utf8');
   const pages = {};
-  const render = (path, depth, section, title, intro, body, { eyebrow, meta = '', art = '', scripts = '' }) => {
+  const render = (path, depth, section, title, intro, body, { eyebrow, meta = '', art = '', scripts = '', heroClass = '', extraCss = '' }) => {
     const up = '../'.repeat(depth);
     pages[path] = fillTemplate(template, {
-      BASE_CSS: baseCss(base, up + 'assets/'), STUDY_CSS: css, FONT_PRELOAD: fontPreloads(up + 'assets/'),
+      BASE_CSS: baseCss(base, up + 'assets/'), STUDY_CSS: css + extraCss, FONT_PRELOAD: fontPreloads(up + 'assets/'),
       CREST_HREF: up + 'assets/bandwidth-brothers-colored-400.webp', BRAND_HREF: up,
       PAGE_TITLE: e(title), TITLE: e(title), INTRO: e(intro), BODY: body, SCRIPTS: scripts,
-      EYEBROW: e(eyebrow), HERO_CLASS: depth === 2 || path.startsWith('library/unit-organization/') ? 'lesson-hero' : 'section-hero',
+      EYEBROW: e(eyebrow), HERO_CLASS: heroClass || depth === 2 || path.startsWith('library/unit-organization/') ? 'lesson-hero' : 'section-hero',
       HERO_META: meta, HERO_ART: art,
     });
   };
@@ -114,12 +115,14 @@ export function renderStudyPages(root, modules, lessons, study, { escapeHtml: e,
     '</ul></section>').join('');
   const finder = '<div class="study-finder" hidden><label for="reviewer-search">Find a lesson</label><input id="reviewer-search" type="search" placeholder="Try Signal Estimate or Mission Command"><p id="reviewer-count" role="status"></p></div>';
   render('reviewer/index.html', 1, 'reviewer', 'Reviewer', 'Know the essentials. Understand the why. Be ready for the question.',
-    '<section class="study-return" id="study-return" hidden aria-label="Continue studying"></section><div class="study-layout reviewer-layout">' + finder + indexNav + '<div class="study-content">' + sections + '</div></div>', {
+    '<section class="study-return" id="study-return" hidden aria-label="Continue studying"></section><p class="cards-link"><a href="cards/">Sixty-second cards: every lesson on one page each <span aria-hidden="true">→</span></a></p><div class="study-layout reviewer-layout">' + finder + indexNav + '<div class="study-content">' + sections + '</div></div>', {
       eyebrow: 'The officers’ study journal / Vol. 01',
       meta: '<p class="hero-stats"><span><strong>' + study.byKey.size + '</strong> lesson guides</span><span><strong>' + groups.filter(group => group.id !== 'supplemental').length + '</strong> course modules</span></p>',
       art: '<div class="hero-plate"><img src="../assets/bandwidth-brothers-colored-400.webp" width="176" height="176" alt=""><span>Bandwidth Brothers</span><p>One frequency.<br>Shared understanding.</p><a href="../library/">Explore the library ↗</a></div>',
       scripts: '<script src="../assets/reviewer-index.js" defer></script>',
     });
+  if (study.byKey.has('cards')) throw new Error('A reviewer cannot use the slug "cards": reviewer/cards/ is the sixty-second cards page');
+  renderCards(groups, focus, { e, render, groupName, css: readFileSync(join(root, 'src', 'study', 'cards.css'), 'utf8').replace(/\r\n/g, '\n') });
   for (const [key, lesson] of study.byKey) {
     const item = study.reviewers[key];
     const docs = study.documents.filter(doc => doc.cited.includes(key) || doc.related.includes(key));
