@@ -138,6 +138,10 @@
     .bar-fill { display: block; height: 100%; }
     .bar-held { background: var(--color-correct); }
     .bar-faded { background: var(--color-incorrect); }
+    #map-table .num, #map-table thead th { white-space: nowrap; }
+    #map-table tbody th { overflow-wrap: normal; word-break: normal; hyphens: auto; }
+    /* Phones: the bar repeats the percentage, so it gives its width to the module name. */
+    @media (max-width: 600px) { #map-table tr > :nth-child(3) { display: none; } }
     .tag-held { color: var(--color-correct); }
     .tag-faded { color: var(--color-incorrect); }
     .review-list, .missed-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-text); }
@@ -519,7 +523,7 @@
     }
     function today() {
       var override = typeof globalThis.__RUST_NOW === 'string' ? globalThis.__RUST_NOW : '';
-      return /^\d{4}-\d{2}-\d{2}$/.test(override) ? override : new Date().toISOString().slice(0, 10);
+      return /^\d{4}-\d{2}-\d{2}$/.test(override) ? override : new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); // Manila calendar day (UTC+8, no DST)
     }
 
     // ----- Network: two credential-free GETs, nothing else -----
