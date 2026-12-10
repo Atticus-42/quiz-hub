@@ -35,6 +35,8 @@ Three independent sources, briefed identically (`D:\Antigravity\work\quiz-hub-re
 | 366 reflections, quotes checked word for word against public-domain texts | Fable (#8), owner |
 | Home "Today" panel shows last night's reflection after the course | Fable (#8, harm 1), Gemini (harm 1) |
 | Schedule pages become "Training log" after the course, no Now/Next, landing stops redirecting | Gemini (#7, harm 1), Fable (harm 1) |
+| Confidence taps (Sure / Unsure / Guess) on every quiz; "sure but wrong" listed first in results | Fable (#4) |
+| Rust check refresher (`refresher/`): 10/30/60 minutes across every module, weighted to class misses, held/faded map, never posts | Fable (#2), Gemini (#2); built by Claude Sonnet while Codex was out of quota |
 
 ## Roadmap, ranked
 1. **Three doors and a colophon** (S). Home opens with "Built by SOAC 52-2026" and three entries: reference, refresher, class archive; a colophon says who built it, from which sources, as taught in 2026. The class letter itself needs a human author. Sources: Fable #6, Gemini #1 and harm 2.
