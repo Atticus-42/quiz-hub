@@ -158,6 +158,23 @@ export function symbolSvg(symbol, e) {
   const letters = symbol.icon && !drawn ? `<text x="100" y="${symbol.headquarters ? 118 : 112}" font-size="${textSize(symbol.icon)}">${e(symbol.icon)}</text>` : '';
   return `<svg class="org-sym" viewBox="17 6 166 152" aria-hidden="true" focusable="false">${use(symbol.plain ? 'plain' : 'frame')}${drawn && !symbol.plain ? use(symbol.icon) : letters}${symbol.headquarters ? use('hq') : ''}${symbol.marks.includes('airborne') ? use('airborne') : ''}${symbol.echelon ? use('e-' + symbol.echelon) : ''}${symbol.marks.includes('reinforced') ? '<text x="150" y="40" font-size="24">(+)</text>' : ''}</svg>`;
 }
+// What each drawn part means, for "Reading the symbol" in the detail panel (assets/unit-organizations.js reads it
+// from the page and decodes the parts of the tapped box's own symbol). Shapes are named only where the drawing is plain.
+const SHAPES = { inf: 'Crossed diagonals', mech: 'Crossed diagonals and an oval', armour: 'Oval, a vehicle track', recon: 'One diagonal', arty: 'Solid dot', sparty: 'Dot inside an oval', ad: 'Dome along the bottom', at: 'Upside-down V', signal: 'Zigzag, a lightning flash', med: 'Cross', mtf: 'Cross with two short bars', supply: 'Bar across the lower part' };
+const MARKS = { team: 'Circle with a stroke', squad: 'One dot', section: 'Two dots', platoon: 'Three dots', company: 'One bar', battalion: 'Two bars', regiment: 'Three bars', brigade: 'One X', division: 'Two Xs', command: 'Two crosses' };
+export function symbolLegend() {
+  const parts = {
+    frame: ['Light-blue rectangle', 'A friendly land unit'],
+    plain: ['Rounded box', 'An office, staff or position, not a unit symbol'],
+    hq: ['Line across the top of the frame', 'Headquarters element'],
+    airborne: ['Two arcs at the bottom', 'Airborne'],
+  };
+  for (const [id, icon] of Object.entries(ICONS)) parts[id] = [SHAPES[id] || 'Icon inside the frame', icon.name];
+  for (const [id, [name]] of Object.entries(ECHELONS)) parts['e-' + id] = [MARKS[id] + ' above the frame', 'Size: ' + name];
+  return { parts, letters: LETTERS };
+}
+export const symbolLegendScript = () => `<script type="application/json" id="ms-legend">${JSON.stringify(symbolLegend()).replace(/</g, '\\u003c')}</script>`;
+
 // Key entries for the symbols one plate uses: [symbol, meaning].
 export function symbolKey(symbols) {
   const key = new Map();

@@ -131,3 +131,33 @@ html .org-panel-kids button:hover:not(:disabled){background:#f2ecdc;color:inheri
 .org-finder-results strong{font-size:1rem}
 .org-finder-results small{font:12px/1.4 monospace;color:#55594e;overflow-wrap:anywhere}
 @media print{.org-finder{display:none}}
+/* Reading the symbol: the tapped box's symbol, drawn large, with each part named. */
+.org-panel-symbol{display:grid;grid-template-columns:88px minmax(0,1fr);gap:.4rem 1rem;align-items:start}
+.org-panel-symbol-art .org-sym{display:block;width:88px;color:#1d231a}
+.org-panel-symbol dl{margin:0;border-top:1px solid #d9d3c0}
+.org-panel-symbol dl div{padding:.45rem 0;border-bottom:1px solid #d9d3c0}
+.org-panel-symbol dt{font:12px/1.4 monospace;color:#55594e}
+.org-panel-symbol dd{margin:.1rem 0 0;font-weight:700;font-size:.92rem;line-height:1.35}
+/* Phone stack view: below 600px a sketch reads top to bottom. The formation sits at the head of a rail and each
+   unit hangs off it as a full-width card, so nothing needs sideways scrolling. */
+@media (max-width:600px){
+ .org-wide-hint{display:none}
+ .org-chart-viewport{overflow-x:visible;padding:1rem 0 .5rem;border-bottom:0}
+ .org-chart-board{width:auto;min-width:0}
+ .org-chart-parent{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:.75rem;align-items:center;max-width:none;margin:0;padding:0 0 .75rem;text-align:left}
+ .org-chart-parent>*{grid-column:2}
+ .org-chart-parent>.org-chart-emblem{grid-column:1;grid-row:1/span 3;width:64px;margin:0}
+ .org-chart-parent h4{margin:0;font-size:1.05rem}
+ .org-chart-parent .org-chart-strength{text-align:left;margin:.2rem 0 0}
+ .org-chart-parent:after{left:31px;height:.75rem}
+ .org-chart-branches{display:block;margin-left:31px;padding-bottom:.25rem;border-left:2px solid #343b31}
+ .org-chart-branch{width:auto;max-width:none;padding:.75rem 0 0 1rem}
+ .org-chart-branch:before,.org-chart-branch:first-child:before,.org-chart-branch:last-child:before{top:2.4rem;left:0;right:auto;width:1rem}
+ .org-chart-branch:after{display:none}
+ .org-chart-card{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:.75rem;align-items:start;height:auto;padding:.8rem}
+ .org-chart-card>*{grid-column:2}
+ .org-chart-card>.org-chart-emblem{grid-column:1;grid-row:1/span 3;width:56px;margin:0}
+ .org-chart-card>ul,.org-chart-card>.org-list-toggle{grid-column:1/-1}
+ .org-chart-card h4{text-align:left;margin:.1rem 0 .3rem}
+ .org-chart-card .org-chart-strength{text-align:left}
+}

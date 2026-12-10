@@ -37,6 +37,12 @@ Three independent sources, briefed identically (`D:\Antigravity\work\quiz-hub-re
 | Schedule pages become "Training log" after the course, no Now/Next, landing stops redirecting | Gemini (#7, harm 1), Fable (harm 1) |
 | Confidence taps (Sure / Unsure / Guess) on every quiz; "sure but wrong" listed first in results | Fable (#4) |
 | Rust check refresher (`refresher/`): 10/30/60 minutes across every module, weighted to class misses, held/faded map, never posts | Fable (#2), Gemini (#2); built by Claude Sonnet while Codex was out of quota |
+| Home: three ways in (reference, refresher, class archive) and who built the site; the class letter still needs a human author | Fable (#6), Gemini (#1, harm 2) |
+| Visitors practise off the class record after the course | Gemini (#8) |
+| Crest specimen drawer: the ribbon's edition label opens all 13 editions | Gemini (#6) |
+| Gallery: move between photos in the viewer (chapters wait for captions) | Gemini (#5) |
+| Unit Organization: finder across every collection; stack view on phones; tap a box to read its symbol part by part | Gemini (#3) |
+| Class playlist snapshot: all 447 song names on the class page (LOS Radios release already kept in the page source) | Fable (harm 2) |
 
 ## Roadmap, ranked
 1. **Three doors and a colophon** (S). Home opens with "Built by SOAC 52-2026" and three entries: reference, refresher, class archive; a colophon says who built it, from which sources, as taught in 2026. The class letter itself needs a human author. Sources: Fable #6, Gemini #1 and harm 2.

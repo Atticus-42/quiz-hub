@@ -125,6 +125,27 @@
     return rows;
   };
 
+  // ---- Reading the symbol: the tapped box's own symbol, part by part ---------------
+  const legend = (() => { try { return JSON.parse($('#ms-legend').textContent); } catch (error) { return null; } })();
+  const symbolNote = (unit, path) => {
+    const section = document.getElementById(unit);
+    const svg = legend && section && $('[data-node="' + path + '"] > .org-chart-emblem svg', section);
+    if (!svg) return '';
+    const rows = [];
+    Array.from(svg.children).forEach(part => {
+      if (part.tagName.toLowerCase() === 'use') {
+        const meaning = legend.parts[(part.getAttribute('href') || '').replace(/^#ms-/, '')];
+        if (meaning) rows.push(meaning);
+      } else if (part.tagName.toLowerCase() === 'text' && part.textContent.trim()) {
+        const letters = part.textContent.trim();
+        rows.push(letters === '(+)' ? ['(+) beside the size mark', 'Reinforced'] : ['Letters ' + letters, legend.letters[letters] || 'Shortened from the printed title; no standard icon']);
+      }
+    });
+    if (!rows.length) return '';
+    return '<h4>Reading the symbol</h4><div class="org-panel-symbol" id="org-panel-symbol"><span class="org-panel-symbol-art" aria-hidden="true">' + svg.outerHTML + '</span><dl>' +
+      rows.map(row => '<div><dt>' + esc(row[0]) + '</dt><dd>' + esc(row[1]) + '</dd></div>').join('') + '</dl></div>';
+  };
+
   const renderPanel = (unit, path) => {
     const group = data.groups[unit];
     const node = group.nodes[path];
@@ -146,6 +167,7 @@
       (node.dual && node.dual.src ? '<p class="org-panel-note">' + esc(node.dual.src) + '</p>' : '') +
       (node.role ? '<p>' + esc(node.role) + '</p>' : '') +
       (node.basis ? '<p class="org-basis">' + esc(node.basis) + '</p>' : '') +
+      symbolNote(unit, path) +
       (node.kids ? '<h4>Composed of</h4><ul class="org-panel-kids">' + node.kids.map(kid => {
         const child = group.nodes[kid];
         const count = child.dual ? paren(child.dual.p) : child.p !== undefined ? num(child.p) : '';

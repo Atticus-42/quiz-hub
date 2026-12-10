@@ -339,3 +339,25 @@ test('the atlas finder indexes every formation and element, and every result ope
  assert.match(hub, /id="org-find"/);
  assert.match(hub, /assets\/org-finder\.js/);
 });
+
+test('reading the symbol: every drawn part has a meaning, each chart page carries the legend once, and phones get the stack view', async () => {
+ const { symbolSprite, symbolLegend, symbolLegendScript } = await import('../military-symbols.mjs');
+ const { parts, letters } = symbolLegend();
+ for (const [, id] of symbolSprite().matchAll(/<g id="ms-([^"]+)"/g)) assert.ok(parts[id] && parts[id].every(text => typeof text === 'string' && text.length > 2), 'legend explains ms-' + id);
+ assert.deepEqual(parts['e-battalion'], ['Two bars above the frame', 'Size: Battalion / squadron']);
+ assert.equal(parts.signal[1], 'Signal');
+ assert.equal(letters.MI, 'Military intelligence');
+ assert.doesNotMatch(symbolLegendScript(), /<\/(?!script>$)/, 'the legend cannot close its script early');
+ for (const html of Object.values(renderedPages(x => String(x))).map(args => args.join('\n'))) {
+  if (html.includes('class="org-chart"')) assert.equal((html.match(/id="ms-legend"/g) || []).length, 1, 'one legend per chart page');
+ }
+ const js = readFileSync(root + 'assets/unit-organizations.js', 'utf8');
+ const css = readFileSync(root + 'assets/unit-organizations.css', 'utf8');
+ assert.match(js, /<h4>Reading the symbol<\/h4>/);
+ assert.match(js, /symbolNote\(unit, path\) \+/, 'the panel shows the decoded symbol');
+ assert.match(js, /'\[data-node="' \+ path \+ '"\] > \.org-chart-emblem svg'/, 'it decodes the tapped box\'s own symbol');
+ const phone = css.slice(css.indexOf('@media (max-width:600px){'));
+ assert.match(phone, /\.org-chart-branches\{display:block/);
+ assert.match(phone, /\.org-chart-viewport\{overflow-x:visible/);
+ assert.match(phone, /\.org-wide-hint\{display:none\}/, 'the "scroll sideways" hint is hidden where nothing scrolls');
+});
