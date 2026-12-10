@@ -68,3 +68,18 @@ test('class playlist: Spotify loads only when opened, shuffle is the default and
   assert.match(popout, /<body data-playlist-popout>/);
   assert.doesNotMatch(popout, /https?:/, 'the pop-out page itself loads nothing from outside the site');
 });
+
+test('class playlist snapshot: every song name is kept on the class page, in playlist order', async () => {
+  const { loadPlaylistTracks, renderPlaylistTracks } = await import('../build.mjs');
+  const data = loadPlaylistTracks();
+  const ids = JSON.parse(readFileSync(new URL('../../assets/playlist.json', import.meta.url), 'utf8')).tracks;
+  assert.deepEqual(data.tracks.map(track => track.id), ids, 'the snapshot follows assets/playlist.json exactly');
+  const html = renderPlaylistTracks(data);
+  assert.equal((html.match(/<li>/g) || []).length, ids.length);
+  assert.match(html, /<summary>All 447 songs<\/summary>/);
+  assert.match(html, /copied from Spotify on 10 December 2026/);
+  assert.match(html, /Strawberries &amp; Cigarettes/, 'song names are escaped');
+  assert.doesNotMatch(html, /<(?:script|iframe|img)\b|https?:/, 'the list loads and links nothing outside the site');
+  const page = readFileSync(new URL('../../class/index.html', import.meta.url), 'utf8');
+  assert.ok(page.includes('id="playlist-tracks"') && page.indexOf('id="playlist-heading"') < page.indexOf('id="pft-1"'), 'the built class page shows the list before the PT figure');
+});

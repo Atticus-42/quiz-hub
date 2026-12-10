@@ -1006,8 +1006,45 @@ export function loadClass(root = ROOT) {
   return data;
 }
 
-export function renderClass(template, contours, data, { base = '' } = {}) {
+// data/playlist-tracks.json: the class playlist's song names, copied from Spotify on the snapshot date so the
+// list survives if the playlist changes. Its ids must match assets/playlist.json exactly and in the same order.
+export function loadPlaylistTracks(root = ROOT) {
+  const path = join(root, 'data', 'playlist-tracks.json');
+  // A trimmed copy of the site (the build tests' temporary roots) may have no playlist: the class page then has no list.
+  if (!existsSync(path) || !existsSync(join(root, 'assets', 'playlist.json'))) return null;
+  const data = readJson(path);
+  const fail = message => { throw new Error(`${path}: ${message}`); };
+  const text = value => typeof value === 'string' && value.trim() !== '';
+  const ids = readJson(join(root, 'assets', 'playlist.json')).tracks;
+  if (!data || !text(data.name) || !/^\d{4}-\d{2}-\d{2}$/.test(data.snapshot || '') || !Array.isArray(data.tracks)) fail('name, snapshot (YYYY-MM-DD) and tracks are required');
+  if (data.tracks.length !== ids.length || data.tracks.some((track, index) => !track || track.id !== ids[index])) fail('tracks must list the ids of assets/playlist.json, in the same order');
+  data.tracks.forEach((track, index) => {
+    if (!text(track.title) || !Array.isArray(track.artists) || !track.artists.length || !track.artists.every(text) || !Number.isInteger(track.seconds) || track.seconds < 1) fail(`track ${index + 1} needs a title, artists and seconds`);
+  });
+  return data;
+}
+
+export function renderPlaylistTracks(data) {
+  if (!data) return '';
+  const hours = Math.round(data.tracks.reduce((sum, track) => sum + track.seconds, 0) / 3600);
+  const day = new Date(`${data.snapshot}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const items = data.tracks.map(track => `<li><span class="track-title">${escapeHtml(track.title)}</span> <span class="track-artist">${escapeHtml(track.artists.join(', '))}</span></li>`).join('\n');
+  return `<section class="sect" aria-labelledby="playlist-heading">
+      <div class="sect-head"><span class="sect-num" aria-hidden="true">05</span><h2 id="playlist-heading">Class playlist</h2></div>
+      <div class="sect-body">
+        <p class="section-intro" id="playlist-intro">&ldquo;${escapeHtml(data.name)}&rdquo;: ${data.tracks.length} songs, about ${hours} hours. Play it from the music button on any page. The song names were copied from Spotify on ${day}, so this list stays even if the playlist changes.</p>
+        <details class="track-list" id="playlist-tracks"><summary>All ${data.tracks.length} songs</summary>
+<ol>
+${items}
+</ol>
+        </details>
+      </div>
+    </section>`;
+}
+
+export function renderClass(template, contours, data, { base = '', playlist = null } = {}) {
   return fillTemplate(template, {
+    PLAYLIST: renderPlaylistTracks(playlist),
     BASE_CSS: baseCss(base, '../assets/'),
     FONT_PRELOAD: fontPreloads('../assets/'),
     CONTOURS: contours.trim(),
@@ -1340,7 +1377,7 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
   Object.assign(pages, renderActualPages(root, engine, contours, actual, lessons, { base, endpoint }));
   for (const lesson of lessons) pages[`${lesson.slug}/index.html`] = renderQuizPage(engine, contours, lesson, { endpoint, base, study: studyQuizLinks(root, lesson, study) });
   pages['index.html'] = renderHub(readFileSync(join(root, 'src', 'hub', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), contours, modules, lessons, { endpoint, base, root });
-  pages['class/index.html'] = renderClass(readFileSync(join(root, 'src', 'class', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), contours, loadClass(root), { base });
+  pages['class/index.html'] = renderClass(readFileSync(join(root, 'src', 'class', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), contours, loadClass(root), { base, playlist: loadPlaylistTracks(root) });
   pages['gallery/index.html'] = renderGallery(readFileSync(join(root, 'src', 'gallery', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), contours, loadGallery(root), { base });
   const scheduleTemplate = readFileSync(join(root, 'src', 'schedule', 'template.html'), 'utf8').replace(/\r\n/g, '\n');
   const activities = readJson(join(root, 'data', 'schedule-activities.json'));
