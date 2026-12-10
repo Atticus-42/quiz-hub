@@ -20,7 +20,7 @@ for (const path of builtIndexes) {
     const section = path.split('/')[0];
     const expected = path.startsWith('library/unit-organization/') ? 'Unit Organization'
       : section.startsWith('schedule') ? 'Weekly schedule'
-      : ({ reviewer: 'Reviewer', 'comprehensive-reviewer': 'Exam Reviewer', library: 'Library', 'how-to': 'How To', 'los-radios': 'LOS Radios', 'codes-ciphers': 'Codes &amp; Ciphers', class: 'Our class', instructor: 'Our class', gallery: 'Gallery' })[section] || 'Practice exams';
+      : ({ reviewer: 'Reviewer', refresher: 'Reviewer', 'comprehensive-reviewer': 'Exam Reviewer', library: 'Library', 'how-to': 'How To', 'los-radios': 'LOS Radios', 'codes-ciphers': 'Codes &amp; Ciphers', class: 'Our class', instructor: 'Our class', gallery: 'Gallery' })[section] || 'Practice exams';
     const links = [...nav.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
     assert.equal(links.length, 11);
     assert.ok(links.find(([, attrs, label]) => attrs.includes('aria-current="page"') && label.includes(expected)), expected);
