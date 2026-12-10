@@ -43,6 +43,7 @@ Three independent sources, briefed identically (`D:\Antigravity\work\quiz-hub-re
 | Gallery: move between photos in the viewer (chapters wait for captions) | Gemini (#5) |
 | Unit Organization: finder across every collection; stack view on phones; tap a box to read its symbol part by part | Gemini (#3) |
 | Class playlist snapshot: all 447 song names on the class page (LOS Radios release already kept in the page source) | Fable (harm 2) |
+| Sixty-second cards (`reviewer/cards/`): one answer-first card per lesson, each prints on one A4 page | Fable (#5), Gemini (#8); built by Claude Sonnet |
 
 ## Roadmap, ranked
 1. **Three doors and a colophon** (S). Home opens with "Built by SOAC 52-2026" and three entries: reference, refresher, class archive; a colophon says who built it, from which sources, as taught in 2026. The class letter itself needs a human author. Sources: Fable #6, Gemini #1 and harm 2.
