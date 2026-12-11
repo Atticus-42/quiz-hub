@@ -1,7 +1,7 @@
 // The shared design system (src/shared/base.css): self-hosted fonts, same-origin assets only, WCAG AA contrast of
 // every documented token pair (computed here), and no layout rule that could force sideways scrolling at 375px.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { ROOT, HISTORY_ENDPOINT, PRELOADED_FONTS } from '../build.mjs';
 import { test, withoutShareMeta, parseCss, cssUrls, isLocalAsset, FONT_PRELOAD } from './harness.mjs';
@@ -145,3 +145,25 @@ export async function designSuite({ lessons }) {
     }
   });
 }
+
+test('one visual system: lesson hero drawings use only the site palette and square corners', () => {
+  // The base tokens (src/shared/base.css) plus the four ink/tint pairs used to tell parts of a drawing apart.
+  const palette = new Set(['#fffefa', '#f3efe4', '#1e211b', '#4a4c40', '#c8c2ae', '#7d7865',
+    '#a8431a', '#2f6b2f', '#4b5320', '#2e3418', '#f3e2da', '#e6ebd8', '#e3e6d0', '#e9e6d6']);
+  const base = readFileSync(join(ROOT, 'src', 'shared', 'base.css'), 'utf8').toLowerCase();
+  for (const ink of ['#1e211b', '#4a4c40', '#c8c2ae', '#7d7865', '#a8431a', '#2f6b2f', '#4b5320', '#2e3418', '#e6ebd8', '#e3e6d0', '#e9e6d6']) {
+    assert.ok(base.includes(ink), `${ink} is a base token`);
+  }
+  let drawings = 0;
+  for (const dir of readdirSync(join(ROOT, 'lessons'))) {
+    const file = join(ROOT, 'lessons', dir, 'hero.svg');
+    if (!existsSync(file)) continue;
+    drawings++;
+    const svg = readFileSync(file, 'utf8');
+    const off = [...new Set((svg.match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g) || []).map(c => c.toLowerCase()))].filter(c => !palette.has(c));
+    assert.deepEqual(off, [], `lessons/${dir}/hero.svg: colours outside the site palette`);
+    const round = (svg.match(/\sr[xy]="([\d.]+)"/g) || []).filter(a => Number(a.match(/"([\d.]+)"/)[1]) > 2);
+    assert.deepEqual(round, [], `lessons/${dir}/hero.svg: corners rounder than the 2px site radius`);
+  }
+  assert.ok(drawings >= 40, 'every lesson hero is checked');
+});

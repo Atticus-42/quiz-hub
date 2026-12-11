@@ -477,25 +477,9 @@ main.study-wrap { padding-bottom:3rem; }
 .topic-source { font-size: .85rem; line-height: 1.8; overflow-wrap: anywhere; }
 .exam-practice summary .study-eyebrow { display: block; margin-bottom: .5rem; }
 
-/* =====================================================================
-   FIELD MANUAL ALIGNMENT (study, library, how-to, LOS, organization pages).
-   assets/ui-polish.css loads after this sheet and styles some of these
-   components with rounded corners, teal focus and violet markers; the
-   html-prefixed selectors below outrank it so these pages keep the
-   base.css language: square corners, olive ink, signal-orange markers
-   and the 3px signal-orange focus ring.
-   ===================================================================== */
-html :focus-visible { outline:3px solid var(--color-focus); outline-offset:2px; }
-html :is(.reviewer-card, .library-row, .library-controls, .library-controls input, .library-filters, .library-filters select, .library-filters button, .library-view button, .library-catalogue .study-actions a, .study-finder input) { border-radius:var(--radius); }
-html .reviewer-card, html .library-row { box-shadow:none; }
-html .reviewer-card:hover, html .library-row:hover { box-shadow:none; background:#fbf9f1; }
-html .library-catalogue .study-actions [aria-current] { background:var(--color-olive-dark); border-color:var(--color-olive-dark); color:var(--color-paper); box-shadow:inset 0 -3px 0 var(--color-signal); }
-html .library-view [aria-pressed="true"] { background:var(--color-olive-dark); border-color:var(--color-olive-dark); color:var(--color-paper); }
-html .library-filters button:hover, html .library-view button:hover { border-color:var(--color-text); }
-html .study-rail a[aria-current] { border-left-color:var(--color-signal); background:var(--color-selected); }
-html body .lesson-section:is(#facts, #detailed-review, #reasoning, #scenario, #exam-practice, #self-check, #references) h2 { color:var(--study-dark); }
-html body .lesson-section details { border-radius:0; }
-html body #exam-checklist { background:var(--color-selected); padding:1.5rem clamp(.85rem,2.4vw,1.6rem); border-left:0; border-top:2px solid var(--color-accent); }
+/* Field-manual language (square corners, olive ink, signal-orange markers and focus) is set once in
+   assets/ui-polish.css from the base tokens, so no overrides are needed here. */
+.study-finder input { border-radius:var(--radius); }
 .study-rail a { transition:background var(--speed) var(--ease); }
 .study-rail a[aria-current] span { color:var(--color-signal-text); }
 

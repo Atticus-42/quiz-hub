@@ -477,25 +477,9 @@ main.study-wrap { padding-bottom:3rem; }
 .topic-source { font-size: .85rem; line-height: 1.8; overflow-wrap: anywhere; }
 .exam-practice summary .study-eyebrow { display: block; margin-bottom: .5rem; }
 
-/* =====================================================================
-   FIELD MANUAL ALIGNMENT (study, library, how-to, LOS, organization pages).
-   assets/ui-polish.css loads after this sheet and styles some of these
-   components with rounded corners, teal focus and violet markers; the
-   html-prefixed selectors below outrank it so these pages keep the
-   base.css language: square corners, olive ink, signal-orange markers
-   and the 3px signal-orange focus ring.
-   ===================================================================== */
-html :focus-visible { outline:3px solid var(--color-focus); outline-offset:2px; }
-html :is(.reviewer-card, .library-row, .library-controls, .library-controls input, .library-filters, .library-filters select, .library-filters button, .library-view button, .library-catalogue .study-actions a, .study-finder input) { border-radius:var(--radius); }
-html .reviewer-card, html .library-row { box-shadow:none; }
-html .reviewer-card:hover, html .library-row:hover { box-shadow:none; background:#fbf9f1; }
-html .library-catalogue .study-actions [aria-current] { background:var(--color-olive-dark); border-color:var(--color-olive-dark); color:var(--color-paper); box-shadow:inset 0 -3px 0 var(--color-signal); }
-html .library-view [aria-pressed="true"] { background:var(--color-olive-dark); border-color:var(--color-olive-dark); color:var(--color-paper); }
-html .library-filters button:hover, html .library-view button:hover { border-color:var(--color-text); }
-html .study-rail a[aria-current] { border-left-color:var(--color-signal); background:var(--color-selected); }
-html body .lesson-section:is(#facts, #detailed-review, #reasoning, #scenario, #exam-practice, #self-check, #references) h2 { color:var(--study-dark); }
-html body .lesson-section details { border-radius:0; }
-html body #exam-checklist { background:var(--color-selected); padding:1.5rem clamp(.85rem,2.4vw,1.6rem); border-left:0; border-top:2px solid var(--color-accent); }
+/* Field-manual language (square corners, olive ink, signal-orange markers and focus) is set once in
+   assets/ui-polish.css from the base tokens, so no overrides are needed here. */
+.study-finder input { border-radius:var(--radius); }
 .study-rail a { transition:background var(--speed) var(--ease); }
 .study-rail a[aria-current] span { color:var(--color-signal-text); }
 
@@ -631,64 +615,64 @@ html .lesson-next :focus-visible { outline-color:var(--color-signal-light); }
 
       </div>
 <figure class="reviewer-figure"><svg viewBox="0 0 480 250" aria-hidden="true" focusable="false">
-  <rect x="0" y="0" width="480" height="250" rx="0" fill="#f8faf5" stroke="none" />
-  <path d="M0 177q78-55 176-22 92 37 180 3 66-16 124 7v85H0z" fill="#eef2e5" />
-  <path d="M0 214c110-9 174 0 244-4 97-8 139-8 236-2v42H0z" fill="#e3ecdb" />
-  <rect x="0" y="0" width="480" height="4" rx="0" fill="#805520" stroke="none" />
-  <g class="plate-grid" opacity=".55" fill="none" stroke="#805520">
+  <rect x="0" y="0" width="480" height="250" rx="0" fill="#fffefa" stroke="none" />
+  <path d="M0 177q78-55 176-22 92 37 180 3 66-16 124 7v85H0z" fill="#e6ebd8" />
+  <path d="M0 214c110-9 174 0 244-4 97-8 139-8 236-2v42H0z" fill="#e6ebd8" />
+  <rect x="0" y="0" width="480" height="4" rx="0" fill="#a8431a" stroke="none" />
+  <g class="plate-grid" opacity=".55" fill="none" stroke="#a8431a">
     <path class="grid-cross" d="M77 50h6M80 47v6M157 50h6M160 47v6M237 50h6M240 47v6M317 50h6M320 47v6M397 50h6M400 47v6M77 100h6M80 97v6M157 100h6M160 97v6M237 100h6M240 97v6M317 100h6M320 97v6M397 100h6M400 97v6M77 150h6M80 147v6M157 150h6M160 147v6M237 150h6M240 147v6M317 150h6M320 147v6M397 150h6M400 147v6" />
     <path class="thin" d="M80 0v6M160 0v6M240 0v6M320 0v6M400 0v6M80 244v6M160 244v6M240 244v6M320 244v6M400 244v6M0 50h6M0 100h6M0 150h6M0 200h6M474 50h6M474 100h6M474 150h6M474 200h6" />
   </g>
-  <g class="terrain-contour" fill="none" stroke="#805520" stroke-width="0.9" stroke-dasharray="2 4">
+  <g class="terrain-contour" fill="none" stroke="#a8431a" stroke-width="0.9" stroke-dasharray="2 4">
     <path d="M30 200A110 110 0 0 1 250 200" />
     <path d="M-50 200A190 190 0 0 1 330 200" />
     <path class="faint" d="M-130 200A270 270 0 0 1 410 200" />
   </g>
-  <text class="t-mute" x="146" y="84" style="font-family:system-ui,sans-serif;font-size:10.5px;letter-spacing:.03em;font-weight:670;fill:#48615a">RANGE ARC</text>
-  <text class="t-mute" x="146" y="16" style="font-family:system-ui,sans-serif;font-size:10.5px;letter-spacing:.03em;font-weight:670;fill:#48615a">RANGE ARC</text>
-  <text class="t-title" x="262" y="20" style="font-family:system-ui,sans-serif;font-size:13px;letter-spacing:.03em;font-weight:740;fill:#192e2b">FIRE MISSION</text>
-  <text class="t-mute" x="262" y="33" style="font-family:system-ui,sans-serif;font-size:10.5px;letter-spacing:.03em;font-weight:670;fill:#48615a">TRAJECTORY SCHEMATIC</text>
-  <g fill="none" stroke="#805520" stroke-width="1.1" stroke-linejoin="round">
+  <text class="t-mute" x="146" y="84" style="font-family:system-ui,sans-serif;font-size:10.5px;letter-spacing:.03em;font-weight:670;fill:#4a4c40">RANGE ARC</text>
+  <text class="t-mute" x="146" y="16" style="font-family:system-ui,sans-serif;font-size:10.5px;letter-spacing:.03em;font-weight:670;fill:#4a4c40">RANGE ARC</text>
+  <text class="t-title" x="262" y="20" style="font-family:system-ui,sans-serif;font-size:13px;letter-spacing:.03em;font-weight:740;fill:#1e211b">FIRE MISSION</text>
+  <text class="t-mute" x="262" y="33" style="font-family:system-ui,sans-serif;font-size:10.5px;letter-spacing:.03em;font-weight:670;fill:#4a4c40">TRAJECTORY SCHEMATIC</text>
+  <g fill="none" stroke="#a8431a" stroke-width="1.1" stroke-linejoin="round">
     <path class="hill ink" d="M0 214C60 206 110 210 170 212C240 214 300 200 360 206C410 210 450 204 480 208" />
     <path class="thin faint" d="M0 226C80 220 160 228 240 224C320 220 400 230 480 224M0 238C90 234 170 242 260 238C340 234 410 242 480 238" />
     <path class="axis-line" d="M230 125Q319 -40 408 182" stroke-dasharray="3 4" />
   </g>
   <text x="12" y="246">FIRING POSITION</text>
-  <g id="objective" fill="none" stroke="#805520" stroke-width="1.2">
-    <path class="pf" style="fill:#f1e6cd" d="M376 150H440V214H376Z" />
+  <g id="objective" fill="none" stroke="#a8431a" stroke-width="1.2">
+    <path class="pf" style="fill:#f3e2da" d="M376 150H440V214H376Z" />
     <path class="thin faint" d="M392 150V214M408 150V214M424 150V214M376 166H440M376 182H440M376 198H440" />
     <circle cx="408" cy="182" r="9" />
     <path d="M408 166V177M408 187V198M392 182H403M413 182H424" />
     <circle class="impact-pulse" cx="408" cy="182" r="14" stroke-width="1.6" />
-    <text class="t-acc" x="376" y="143" style="font-family:system-ui,sans-serif;font-size:10.5px;letter-spacing:.03em;font-weight:670;fill:#805520">OBJECTIVE</text>
+    <text class="t-acc" x="376" y="143" style="font-family:system-ui,sans-serif;font-size:10.5px;letter-spacing:.03em;font-weight:670;fill:#a8431a">OBJECTIVE</text>
   </g>
-  <g id="tank" fill="none" stroke="#805520" stroke-width="1.1" stroke-linejoin="round">
+  <g id="tank" fill="none" stroke="#a8431a" stroke-width="1.1" stroke-linejoin="round">
     <g class="ink">
-      <path class="pf" style="fill:#e1e9dc" d="M134 188L58 207L52 214H66L142 198Z" />
-      <path class="pf" style="fill:#d2e1d1" d="M46 205H62L60 217H44Z" />
+      <path class="pf" style="fill:#e6ebd8" d="M134 188L58 207L52 214H66L142 198Z" />
+      <path class="pf" style="fill:#e6ebd8" d="M46 205H62L60 217H44Z" />
     </g>
     <g transform="translate(140 182) rotate(-32)">
       <g id="tank-gun" class="ink">
-        <path class="pf" style="fill:#f6eddb" d="M-4 -5H94V5H-4Z" />
+        <path class="pf" style="fill:#f3e2da" d="M-4 -5H94V5H-4Z" />
         <path class="thin" d="M8 0H86" />
-        <path class="pf" style="fill:#dce8da" d="M92 -7.5H105V7.5H92Z" />
+        <path class="pf" style="fill:#e6ebd8" d="M92 -7.5H105V7.5H92Z" />
         <path class="thin" d="M96 -7.5V7.5M101 -7.5V7.5" />
       </g>
-      <path class="ink pf" style="fill:#f1e6cd" d="M-20 -9H26V9H-20Z" />
+      <path class="ink pf" style="fill:#f3e2da" d="M-20 -9H26V9H-20Z" />
       <g id="muzzle-blast" class="acc">
         <path d="M107 0L123 -10M107 0L136 0M107 0L123 10M111 -5L117 -14M111 5L117 14" />
       </g>
     </g>
     <g class="ink">
-      <path class="pf" style="fill:#e1e9dc" d="M116 162L148 156L154 194L122 199Z" />
+      <path class="pf" style="fill:#e6ebd8" d="M116 162L148 156L154 194L122 199Z" />
       <path class="thin" d="M122 168L144 164M124 176L146 172" />
-      <circle class="pf" style="fill:#d2e1d1" cx="140" cy="198" r="17" />
+      <circle class="pf" style="fill:#e6ebd8" cx="140" cy="198" r="17" />
       <circle class="thin" cx="140" cy="198" r="11" />
       <path class="thin" d="M140 181V215M123 198H157M128 186L152 210M152 186L128 210" />
-      <circle class="pf" style="fill:#f6eddb" cx="140" cy="198" r="4" />
+      <circle class="pf" style="fill:#f3e2da" cx="140" cy="198" r="4" />
     </g>
   </g>
-  <g id="dust" fill="none" stroke="#805520" stroke-width="0.9">
+  <g id="dust" fill="none" stroke="#a8431a" stroke-width="0.9">
     <circle class="dust-puff" cx="232" cy="121" r="7" />
     <circle class="dust-puff" cx="241" cy="115" r="6" />
     <circle class="dust-puff" cx="228" cy="112" r="5" />
