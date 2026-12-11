@@ -44,6 +44,9 @@ Three independent sources, briefed identically (`D:\Antigravity\work\quiz-hub-re
 | Unit Organization: finder across every collection; stack view on phones; tap a box to read its symbol part by part | Gemini (#3) |
 | Class playlist snapshot: all 447 song names on the class page (LOS Radios release already kept in the page source) | Fable (harm 2) |
 | Sixty-second cards (`reviewer/cards/`): one answer-first card per lesson, each prints on one A4 page | Fable (#5), Gemini (#8); built by Claude Sonnet |
+| One visual system: the 43 lesson drawings on the base palette with 2px corners; `ui-polish.css` carries the field-manual values, the `html`-prefixed overrides in `study.css` are gone (11 December) | Gemini (#4) |
+| Where SOAC 52 went wrong: 17 reviewer pages list up to five most-missed questions (correct answer, explanation, "missed in M of A") from `data/item-analysis.json`, snapshot 11 December; refresh it after 16 December. Chosen wrong answers were never recorded, so none are shown | Fable (#3); built by Claude Fable |
+| MAJ WINTERS after-course Worker deployed (version `c3572740`, 11 December) | owner |
 
 ## Roadmap, ranked
 1. **Three doors and a colophon** (S). Home opens with "Built by SOAC 52-2026" and three entries: reference, refresher, class archive; a colophon says who built it, from which sources, as taught in 2026. The class letter itself needs a human author. Sources: Fable #6, Gemini #1 and harm 2.
@@ -63,4 +66,4 @@ Three independent sources, briefed identically (`D:\Antigravity\work\quiz-hub-re
 - Timetables after 22 November 2026 (only the owner holds the files).
 - Gallery captions: names and dates.
 - The class letter for the home page (human author).
-- Cloudflare access for the Worker change before 16 December 19:00.
+- After 16 December: refresh `data/item-analysis.json` from the score sheet (`?action=items&lesson=all`) and rebuild.
