@@ -306,10 +306,12 @@ test('after the course MAJ WINTERS posts only the Daily Stoic, and the Worker fe
   }
   const feed = JSON.parse(readFileSync(join(root, 'schedule', 'daily-stoic.json'), 'utf8'));
   assert.equal(feed.courseEnd, bank.courseEnd);
-  assert.equal(feed.entries.length, bank.entries.length);
-  assert.ok(JSON.stringify(feed).length < 1048576, 'within the Worker read limit (1 MiB)');
-  // The Worker picks entries[(days since epoch) mod n]; it must agree with stoicEntry.
-  for (const date of ['2026-12-17', '2027-01-01', '2029-02-28']) {
+  // The live Worker reads at most 262,144 bytes; a larger feed made it post nothing from 16 to 23 December 2026.
+  assert.ok(readFileSync(join(root, 'schedule', 'daily-stoic.json')).length < 262144, 'within the live Worker read limit');
+  assert.ok(feed.entries.length >= 170, 'nearly six months of nights before the feed repeats');
+  // The Worker picks entries[(days since epoch) mod n]; it must agree with stoicEntry on every night the feed holds.
+  for (let night = 0; night < feed.entries.length; night++) {
+    const date = new Date(Date.parse(feed.epoch + 'T00:00:00Z') + night * 864e5).toISOString().slice(0, 10);
     const n = feed.entries.length, days = Math.round((Date.parse(date + 'T00:00:00Z') - Date.parse(feed.epoch + 'T00:00:00Z')) / 864e5);
     assert.deepEqual(feed.entries[((days % n) + n) % n], dailyStoicBlocks(bank, stoicEntry(bank, date)));
   }

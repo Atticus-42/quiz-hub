@@ -47,9 +47,22 @@ export function stoicEntryFiles(bank) {
   return bank.entries.map(entry => ({ theme: entry.theme, quote: displayQuote(entry.quote), source: `${entry.author}, ${entry.ref}`, discussion: entry.discussion, tomorrow: entry.tomorrow, question: entry.question }));
 }
 
-// What the Telegram Worker reads after the course: one finished post body per entry, picked by date.
+// What the Telegram Worker reads after the course: one finished post body per night, picked by days since `epoch`.
+// The Worker refuses a feed over 262,144 bytes (and then posts nothing), so the feed starts at FEED_START and holds
+// as many nights as fit. After the last one the Worker starts again from the first; move FEED_START to renew it.
+export const FEED_START = '2026-12-24';
+export const FEED_LIMIT = 250000;
 export function dailyStoicFeed(bank) {
-  return { epoch: STOIC_EPOCH, courseEnd: bank.courseEnd, entries: bank.entries.map(entry => dailyStoicBlocks(bank, entry)) };
+  const feed = { epoch: FEED_START, courseEnd: bank.courseEnd, entries: [] };
+  let size = Buffer.byteLength(JSON.stringify(feed));
+  for (let night = 0; night < bank.entries.length; night++) {
+    const date = new Date(Date.parse(FEED_START + 'T00:00:00Z') + night * 86400000).toISOString().slice(0, 10);
+    const body = dailyStoicBlocks(bank, stoicEntry(bank, date));
+    size += Buffer.byteLength(JSON.stringify(body)) + 1;
+    if (size > FEED_LIMIT) break;
+    feed.entries.push(body);
+  }
+  return feed;
 }
 
 export function stoicBlocks(bank, date) {
