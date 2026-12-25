@@ -47,4 +47,4 @@ To stop posts, disable the workflow in GitHub Actions or remove its bot token se
 - Cipher answers come from the site's own `src/cipher/engine.mjs`, copied into the Worker. If that file changes, the Worker must be rebuilt.
 - Pictures come from Wikipedia and Wikimedia Commons (free licences only). A second check by Gemini must agree that the picture shows the subject, and the credit is in the caption. If anything fails, only the written answer is sent.
 - Limits: 20 questions per person and 100 in total each day, ten seconds apart. The last eight exchanges are kept for up to three days.
-- To undo the Worker change, roll back to version `c3572740` under Deployments. The nightly Daily Stoic code is the same in both.
+- Live since 25 December 2026 as Worker version `aede5f06`. To undo the Worker change, roll back to version `c3572740` under Deployments. The nightly Daily Stoic code is the same in both.
