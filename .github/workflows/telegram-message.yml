@@ -1,0 +1,43 @@
+name: One message to Telegram
+
+# Manual only: sends one message file from data/messages/ to the class group, once per run.
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: File name in data/messages/
+        type: string
+        required: true
+      preview_only:
+        description: Show the message without sending it
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telegram-message
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Preview
+        env:
+          MESSAGE_FILE: ${{ inputs.file }}
+        run: node scripts/telegram-message.mjs --preview
+      - name: Send
+        if: ${{ !inputs.preview_only }}
+        env:
+          MESSAGE_FILE: ${{ inputs.file }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_ID }}
+        run: node scripts/telegram-message.mjs
