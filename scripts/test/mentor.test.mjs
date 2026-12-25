@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { mentorPage, words, MENTOR_PAGE } from '../mentor.mjs';
+import { mentorPage, mentorPages, words, MENTOR_PAGE } from '../mentor.mjs';
 const root = join(import.meta.dirname, '..', '..');
 const read = file => readFileSync(join(root, 'mentor', file), 'utf8');
 const index = JSON.parse(read('index.json'));
@@ -34,10 +34,16 @@ test('people, scores, graded exams and unit organization never reach the bot', (
   for (const name of names) assert.ok(!all.includes(name), 'a class member is named in the bot text');
 });
 
+test('two pages can never write the same file', () => {
+  const html = '<h1>T</h1><main><p>Some lesson text here.</p></main>';
+  assert.throws(() => mentorPages(root, { 'reviewer/demo/index.html': html, 'how-to/demo/index.html': html }), /share a key/);
+});
+
 test('page text is plain: no tags, no entities, no page furniture', () => {
   const page = mentorPage('reviewer/x/index.html', '<h1>T &amp; U</h1><main><section id="a"><h2>One</h2><p>Fire &lt; manoeuvre and shock, in a sentence long enough.</p><script>var no=1</script></section></main>');
   assert.equal(page.title, 'T & U');
   assert.deepEqual(page.passages, [{ head: 'One', anchor: 'a', text: 'Fire < manoeuvre and shock, in a sentence long enough.' }]);
+  assert.deepEqual(mentorPage('reviewer/x/index.html', '<h1>D</h1><main><h2 id="antenna">Antenna</h2><p>Stop transmitting.</p></main>').passages, [{ head: 'Antenna', anchor: 'antenna', text: 'Stop transmitting.' }]);
   assert.deepEqual(words('The radio, and the RADIO horizon'), ['radio', 'horizon']);
   assert.doesNotMatch(read('armor.json'), /Your marks stay on this device|<\/?(?:p|div|a|span)\b|&(?:amp|nbsp|middot);/);
 });

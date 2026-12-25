@@ -44,9 +44,11 @@ export function mentorPage(path, html) {
   let anchor = '';
   const pieces = (lead + main).replace(/<(script|style|svg|nav|template)\b[\s\S]*?<\/\1>/g, ' ').split(/(?=<h[2-4]\b)/);
   for (const piece of pieces) {
+    const own = (piece.match(/^<h[2-4]\b[^>]*\bid="([a-z0-9-]+)"/) || [])[1];
+    if (own) anchor = own;
     const heading = piece.match(/^<h[2-4]\b[^>]*>([\s\S]*?)<\/h[2-4]>/);
     const head = heading ? plain(heading[1]).replace(/\s+/g, ' ') : title;
-    for (const text of split(plain(heading ? piece.slice(heading[0].length) : piece))) if (text.length > 40) passages.push({ head, anchor, text });
+    for (const text of split(plain(heading ? piece.slice(heading[0].length) : piece))) if (text.length > 12) passages.push({ head, anchor, text });
     const ids = [...piece.matchAll(/<section\b[^>]*\bid="([a-z0-9-]+)"/g)];
     if (ids.length) anchor = ids.at(-1)[1];
   }
@@ -56,9 +58,10 @@ export function mentorPage(path, html) {
 
 export function mentorPages(root, pages) {
   const sources = Object.keys(pages).filter(path => MENTOR_PAGE.test(path)).sort().map(path => mentorPage(path, pages[path]));
+  if (new Set(sources.map(source => source.key)).size !== sources.length) throw new Error('mentor: two pages share a key');
   // Extra notes the pages do not carry (data/mentor/<page key>.json: [{ head, text }]).
   const extra = join(root, 'data', 'mentor');
-  if (existsSync(extra)) for (const file of readdirSync(extra)) {
+  if (existsSync(extra)) for (const file of readdirSync(extra).filter(name => name.endsWith('.json'))) {
     const target = sources.find(source => source.key === file.replace(/\.json$/, ''));
     if (!target) throw new Error('data/mentor/' + file + ' matches no page');
     for (const { head, text } of JSON.parse(readFileSync(join(extra, file), 'utf8'))) for (const part of split(text)) target.passages.push({ head, anchor: '', text: part });
@@ -67,7 +70,7 @@ export function mentorPages(root, pages) {
   const seen = new Map();
   for (const source of sources) for (const line of new Set(source.passages.flatMap(p => p.text.split('\n')))) seen.set(line, (seen.get(line) || 0) + 1);
   for (const source of sources) source.passages = source.passages
-    .map(p => ({ ...p, text: p.text.split('\n').filter(line => seen.get(line) < 9 || line.startsWith('- ')).join('\n') })).filter(p => p.text.length > 40);
+    .map(p => ({ ...p, text: p.text.split('\n').filter(line => seen.get(line) < 9 || line.startsWith('- ')).join('\n') })).filter(p => p.text.length > 12);
   const terms = {};
   sources.forEach((source, i) => {
     if (!source.title || !source.passages.length) throw new Error('mentor: nothing to read on ' + source.path);
