@@ -44,7 +44,8 @@ To stop posts, disable the workflow in GitHub Actions or remove its bot token se
 - The class roster, gallery, scores, graded-exam questions and Unit Organization are never written there. `scripts/test/mentor.test.mjs` checks this.
 - For each question the Worker picks up to three pages, sends them to `gemini-4-hydrogen`, and falls back to the model in `GEMINI_MODEL` if that one is limited or unavailable. Both are on Google's free tier.
 - It reads photos and voice messages (5 MB) and PDF, Word, Excel, PowerPoint and text files (10 MB), sent with a question or in the message being replied to.
+- For a voice message, or a file whose question matches no page, the light model first says what is in it, so the right lesson can be found.
 - Cipher answers come from the site's own `src/cipher/engine.mjs`, copied into the Worker. If that file changes, the Worker must be rebuilt.
 - Pictures come from Wikipedia and Wikimedia Commons (free licences only). A second check by Gemini must agree that the picture shows the subject, and the credit is in the caption. If anything fails, only the written answer is sent.
 - Limits: 20 questions per person and 100 in total each day, ten seconds apart. The last eight exchanges are kept for up to three days.
-- Live since 25 December 2026 as Worker version `aede5f06`. To undo the Worker change, roll back to version `c3572740` under Deployments. The nightly Daily Stoic code is the same in both.
+- Live since 25 December 2026 as Worker version `551effaa`. To undo, roll back under Deployments to `aede5f06` (the first version of this upgrade) or `c3572740` (the bot before it). The nightly Daily Stoic code is the same in both.

@@ -45,7 +45,8 @@ export function mentorPage(path, html) {
   const pieces = (lead + main).replace(/<(script|style|svg|nav|template)\b[\s\S]*?<\/\1>/g, ' ').split(/(?=<h[2-4]\b)/);
   for (const piece of pieces) {
     const own = (piece.match(/^<h[2-4]\b[^>]*\bid="([a-z0-9-]+)"/) || [])[1];
-    if (own) anchor = own;
+    // "topic-1-title" labels the section "topic-1", which is the better place to land on.
+    if (own) anchor = html.includes(` id="${own.replace(/-title$/, '')}"`) ? own.replace(/-title$/, '') : own;
     const heading = piece.match(/^<h[2-4]\b[^>]*>([\s\S]*?)<\/h[2-4]>/);
     const head = heading ? plain(heading[1]).replace(/\s+/g, ' ') : title;
     for (const text of split(plain(heading ? piece.slice(heading[0].length) : piece))) if (text.length > 12) passages.push({ head, anchor, text });
