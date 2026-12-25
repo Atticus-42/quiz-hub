@@ -13,7 +13,7 @@ function visit({ blocked = false, fail = false } = {}) {
   const context = { URL, Math, sessionStorage: storage, Image: class {
     set src(url) { this.url = url; if (!fail) this.onload(); }
     get src() { return this.url; }
-  }, document: { currentScript: { src: 'https://example.test/quiz-hub/assets/identity.js' }, querySelectorAll: selector => selector === '[data-crest-label]' ? labels : images } };
+  }, document: { getElementById: () => null, currentScript: { src: 'https://example.test/quiz-hub/assets/identity.js' }, querySelectorAll: selector => selector === '[data-crest-label]' ? labels : images } };
   if (blocked) Object.defineProperty(context, 'sessionStorage', { get() { throw Error('disabled'); } });
   vm.runInNewContext(script, context);
   return { images, labels };

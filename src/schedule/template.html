@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Bandwidth Brothers, SOAC 52 - 2026: this week's training schedule.">
+  <meta name="description" content="Bandwidth Brothers, SOAC 52 - 2026: the training log, week by week.">
   <meta name="referrer" content="no-referrer">
-  <title>Weekly training schedule · SOAC 52 - 2026 · Bandwidth Brothers</title>
+  <title>Training log · SOAC 52 - 2026 · Bandwidth Brothers</title>
   {{FONT_PRELOAD}}
   <style>
 {{BASE_CSS}}
@@ -190,7 +190,7 @@
   <div class="strip" role="region" aria-label="Page context">
     <div class="wrap strip-inner">
       <p>For training purposes<span class="sep" aria-hidden="true">·</span>SOAC 52 - 2026<span class="sep" aria-hidden="true">·</span>Bandwidth Brothers</p>
-      <p class="strip-ref">Weekly training schedule</p>
+      <p class="strip-ref">Training log</p>
     </div>
   </div>
   <!-- SITE_TABS -->
@@ -201,16 +201,16 @@
         <a class="hub-link" href="../class/">Our class <span aria-hidden="true">&#8594;</span></a>
         <a class="hub-link" href="../schedule-2026-10-12/">12–18 Oct schedule <span aria-hidden="true">&#8594;</span></a>
       </p>
-      <p class="fig-line label" aria-hidden="true">Annex C — Weekly training schedule, SOAC 52 - 2026</p>
+      <p class="fig-line label" aria-hidden="true">Annex C — Training log, SOAC 52 - 2026</p>
     </div>
     <div class="wrap hero-inner">
       <div class="hero-rail">
-        <p class="rail-ref label">Annex C · Schedule</p>
+        <p class="rail-ref label">Annex C · Training log</p>
         <p class="label">{{COURSE}}</p>
       </div>
       <div class="hero-copy">
         <p class="eyebrow label">{{UNIT}}</p>
-        <h1 id="schedule-title">Weekly training schedule</h1>
+        <h1 id="schedule-title">Training log</h1>
         <p class="hero-subtitle" id="schedule-subtitle">SOAC 52 - 2026 · Bandwidth Brothers</p>
         <p class="hero-lede" id="schedule-week"><span class="week-label">{{WEEK_LABEL}}</span>, <span class="mono">{{WEEK_RANGE}}</span>. {{WEEK_DESCRIPTION}}</p>
       </div>
@@ -444,8 +444,6 @@
     // After the course the pages are SOAC 52's training log: no Now / Next, no jumping to "today".
     var archived = Boolean(config.courseEnd) && localDate(fixed && !isNaN(fixed.getTime()) ? fixed : new Date()) > config.courseEnd;
     if (archived) {
-      byId('schedule-title').textContent = 'Training log';
-      if (typeof document.title === 'string') document.title = document.title.replace('Weekly training schedule', 'Training log');
       var note = document.createElement('p');
       note.setAttribute('class', 'hero-lede archive-note');
       note.setAttribute('id', 'archive-note');
@@ -453,8 +451,6 @@
       var lede = byId('schedule-week');
       // The lede is the last line of the hero copy, so the note goes right after it.
       if (lede && lede.parentNode && typeof lede.parentNode.appendChild === 'function') lede.parentNode.appendChild(note);
-      var upcoming = byId('schedule-activities-title');
-      if (upcoming) upcoming.textContent = 'Course activities';
     }
     var current = update(fixed && !isNaN(fixed.getTime()) ? fixed : new Date());
     var hashDay = ((window.location && window.location.hash) || '').replace(/^#day-/, '');

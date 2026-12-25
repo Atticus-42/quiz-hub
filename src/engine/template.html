@@ -109,7 +109,7 @@
       grid-template-columns: var(--rail) minmax(0, 5fr) minmax(0, 4fr);
       column-gap: var(--col-gap);
       align-items: start;
-      padding-block: var(--space-7) var(--space-6);
+      padding-block: var(--space-5) var(--space-5);
     }
     .hero-rail { min-width: 0; padding-top: 0.5rem; }
     .rail-ref { margin: 0 0 var(--space-1); color: var(--color-signal-text); }
@@ -221,6 +221,7 @@
       padding: 0.125rem 0.5rem; background: var(--color-text); color: var(--color-paper);
       font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
     }
+    .mode-list ~ .study-warning { margin-top: var(--space-5); }
     .study-warning p { margin-top: 0; font-size: var(--text-body); line-height: 1.55; }
     .study-warning strong { font-weight: 600; }
     .study-confirm {
@@ -578,8 +579,7 @@
     @media (max-width: 760px) {
       .hero-inner { grid-template-columns: 1fr; padding-block: var(--space-5) var(--space-5); }
       .hero-bar .fig-line { display: none; }
-      .hero-art { margin-top: var(--space-5); }
-      .hero-art svg { max-height: 15rem; }
+      .hero-art, body[data-view="landing"] .hero-rail, .eyebrow, body.after-course .hero-meta, body.after-course .view-landing .sect:first-child .sect-head, body.after-course .view-landing .sect-num { display: none; }
       .hero-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-5); }
       .class-photo img { aspect-ratio: 16 / 10; }
       body:not([data-view="landing"]) .hero-inner { grid-template-columns: 1fr; padding-block: var(--space-3); }
@@ -699,12 +699,6 @@
   </div>
   <!-- SITE_TABS -->
 
-  <div class="banner">
-    <picture>
-      <source media="(max-width: 800px)" srcset="../assets/banner-800.jpg 1x, ../assets/banner-1600.jpg 2x">
-      <img src="../assets/banner-1600.jpg" srcset="../assets/banner-1600.jpg 1x" width="1600" height="900" fetchpriority="high" alt="Bandwidth Brothers banner">
-    </picture>
-  </div>
 
   <header class="site-header hero">
     <div class="wrap hero-bar">
@@ -747,7 +741,7 @@
       <div class="sect">
         <div class="sect-head"><span class="sect-num" aria-hidden="true">01</span><h2 id="landing-heading">Before you begin</h2></div>
         <div class="sect-body">
-          <div class="field">
+          <div class="field" id="name-field">
             <label class="field-label" for="student-name">Your name or username</label>
             <p id="student-name-help" class="field-help">2 to 40 characters. Shown on your results and in the class score history.</p>
             <input type="text" id="student-name" class="text-input" name="student-name" autocomplete="name" maxlength="40" spellcheck="false" required aria-describedby="student-name-help student-name-message">
@@ -755,14 +749,14 @@
           </div>
           <div id="study-warning" class="study-warning">
             <p><strong>{{STUDY_WARNING_LEAD}}</strong> {{STUDY_WARNING_BODY}}</p>
-            <label class="study-confirm" for="study-confirm">
+            <label class="study-confirm" for="study-confirm" id="confirm-wrap">
               <input type="checkbox" id="study-confirm" autocomplete="off">
               <span>{{STUDY_CONFIRM}}</span>
             </label>
           </div>
           <label class="study-confirm record-confirm" for="record-history" id="record-wrap" hidden>
             <input type="checkbox" id="record-history" autocomplete="off">
-            <span>Save this attempt to the SOAC 52 class history. Tick this only if you are one of the Bandwidth Brothers.</span>
+            <span>I am a Bandwidth Brother: save this attempt to the SOAC 52 class history.</span>
           </label>
         </div>
       </div>
@@ -1943,8 +1937,25 @@
 
     // ----- Start gate: a valid name and the study confirmation -----
 
+    // After the course a visitor starts in one tap: nothing is recorded, so no name or confirmation is asked.
+    // A Bandwidth Brother who ticks the class history box gives both, as during the course.
+    function visiting() {
+      return AFTER_COURSE && Boolean(byId('record-history')) && !byId('record-history').checked;
+    }
+
     function gateOpen() {
-      return state.available && state.studyConfirmed && state.nameValid;
+      return state.available && (visiting() || (state.studyConfirmed && state.nameValid));
+    }
+
+    function syncVisitor() {
+      if (!AFTER_COURSE || !byId('record-history')) return;
+      byId('name-field').hidden = visiting();
+      byId('confirm-wrap').hidden = visiting();
+      // A visitor reads the caution under the buttons; a Bandwidth Brother confirms it before them.
+      var caution = byId('study-warning');
+      if (visiting()) byId('mode-hint').parentNode.appendChild(caution);
+      else byId('name-field').parentNode.appendChild(caution);
+      updateGate();
     }
 
     function updateGate() {
@@ -1957,7 +1968,9 @@
         var missing = [];
         if (!state.nameValid) missing.push('enter your name');
         if (!state.studyConfirmed) missing.push('check the study confirmation');
-        ui.modeHint.textContent = ACTUAL_ONLY
+        ui.modeHint.textContent = visiting()
+          ? (ACTUAL_ONLY ? 'Choose an attempt to begin.' : 'Choose Easy, Medium or Hard to begin.') + ' Nothing is recorded.'
+          : ACTUAL_ONLY
           ? (open ? 'Buttons enabled. Choose an attempt to begin.' : 'To enable the buttons, ' + missing.join(' and ') + ' above.')
           : open
             ? 'Difficulty buttons enabled. Choose Easy, Medium, or Hard to begin.' + (ACTUAL_CONFIG ? ' The Actual Exam category is below them.' : '')
@@ -2002,7 +2015,7 @@
 
     function beginAttempt(attempt) {
       state.attempt = attempt;
-      state.attempt.studentName = state.studentName;
+      state.attempt.studentName = state.studentName || (visiting() ? 'Visiting officer' : '');
       state.results = null;
       state.submission = null;
       setTheme(attempt.mode);
@@ -2564,8 +2577,15 @@
       return false;
     }
 
+    // The Contents sheet covers the page on phones; quiz keys must not act behind it.
+    function contentsOpen() {
+      var sheet = byId('site-contents');
+      return Boolean(sheet && typeof sheet.hidePopover === 'function' && sheet.matches(':popover-open'));
+    }
+
     function handleKeydown(event) {
       if (!event || event.defaultPrevented || event.isComposing) return;
+      if (contentsOpen()) return;
       if (event.ctrlKey || event.altKey || event.metaKey) return;
       if (state.view !== 'quiz' && state.view !== 'results') return;
       if (isTypingTarget(event.target)) return;
@@ -2952,7 +2972,7 @@
       var scope = history.filter === 'all' ? '' : ' ' + MODE_LABELS[history.filter];
       var copy = {
         idle: ['dot', ''],
-        'not-configured': ['alert', 'Class history is not set up yet, so scores are not being collected. Instructors: follow apps-script/SETUP.md in the quiz repository to connect a Google Sheet, then set HISTORY_ENDPOINT.'],
+        'not-configured': ['alert', 'Class history is not connected, so scores are not being collected. Instructors: follow apps-script/SETUP.md in the quiz repository to connect a Google Sheet, then set HISTORY_ENDPOINT.'],
         loading: ['dot', 'Loading class history…'],
         empty: ['dot', 'No' + scope + ' attempts have been recorded yet.'],
         error: ['alert', 'Could not load the class history. Check your connection, then select Refresh to try again.'],
@@ -3018,7 +3038,12 @@
       if (AFTER_COURSE && byId('record-wrap')) {
         byId('record-wrap').hidden = false;
         var nameHelp = byId('student-name-help');
-        if (nameHelp) nameHelp.textContent = '2 to 40 characters. Shown on your results; it reaches the class score history only if you tick the box below.';
+        if (nameHelp) nameHelp.textContent = '2 to 40 characters. Shown on your results and in the class score history.';
+        byId('record-history').addEventListener('change', syncVisitor);
+        // The box comes first: ticking it opens the name field and the study confirmation below it.
+        byId('name-field').parentNode.insertBefore(byId('record-wrap'), byId('name-field'));
+        document.body.classList.add('after-course');
+        syncVisitor();
       }
       ui.nameInput.addEventListener('input', function () { setStudentName(ui.nameInput.value, false); });
       ui.nameInput.addEventListener('change', function () { setStudentName(ui.nameInput.value, true); });

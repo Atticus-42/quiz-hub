@@ -1,3 +1,12 @@
+/* Contents sheet: it covers the whole screen on phones, so close it when keyboard focus moves out of it. */
+(() => {
+  const sheet = document.getElementById('site-contents');
+  if (!sheet || typeof sheet.hidePopover !== 'function') return;
+  document.addEventListener('focusin', event => {
+    const invoker = event.target.closest?.('[popovertarget="site-contents"]');
+    if (sheet.matches(':popover-open') && !invoker && !sheet.contains(event.target)) sheet.hidePopover();
+  });
+})();
 /* One edition per page visit. The shuffled deck includes every rendition. */
 (() => {
   const script = document.currentScript;

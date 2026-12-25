@@ -28,6 +28,7 @@ const server=http.createServer((req,res)=>{
    const jobs=process.env.POI_HUB_ONLY?[]:process.env.POI_LEGACY_ONLY?legacy:[...names.flatMap(slug=>['easy','medium','hard'].map(mode=>[slug,mode])),...legacy];
    for(const [slug,mode] of jobs){
     await page.goto(`${origin}/${slug}/`);
+    if(await page.locator('#record-history').isVisible())await page.locator('#record-history').check();
     assert.ok(await page.locator('#mode-'+mode).isDisabled());
     await page.locator('#student-name').fill('Local Browser Test');await page.locator('#study-confirm').check();
     await page.locator('#mode-'+mode).click();

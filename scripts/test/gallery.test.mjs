@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { galleryMonths } from '../build.mjs';
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 const read = path => readFileSync(join(root, path), 'utf8');
 const data = JSON.parse(read('data/gallery.json'));
 const html = read('gallery/index.html');
+const ordered = galleryMonths(data.photos).flatMap(month => month.photos);
 const file = src => join(root, src.split('?')[0]);
 
 test('gallery data lists photos with files, alt, caption and real sizes', () => {
@@ -29,7 +31,7 @@ test('gallery data lists photos with files, alt, caption and real sizes', () => 
 });
 
 test('gallery page renders every photo as a lazy, sized, srcset image linking to the 1600 file', () => {
-  const photos = data.photos.filter(item => item.type !== 'video');
+  const photos = ordered.filter(item => item.type !== 'video');
   const imgs = [...html.matchAll(/<a class="gallery-open" href="([^"]+)"[^>]*>\s*<img ([^>]+)>/g)];
   assert.equal(imgs.length, photos.length);
   imgs.forEach(([, href, attrs], index) => {
@@ -51,7 +53,7 @@ test('gallery page renders every photo as a lazy, sized, srcset image linking to
 });
 
 test('gallery videos are listed with files, posters and muted inline controls', () => {
-  const videos = data.photos.filter(item => item.type === 'video');
+  const videos = ordered.filter(item => item.type === 'video');
   assert.ok(videos.length >= 1);
   const tags = [...html.matchAll(/<video ([^>]+)>/g)];
   assert.equal(tags.length, videos.length);
@@ -96,4 +98,21 @@ test('the gallery displays full photo frames at thumbnail size', () => {
     assert.ok(m && Number(m[1]) <= 100 && Number(m[2]) <= 100, `${item.id}: focus "${item.focus}" must be "X% Y%" within 0-100`);
   }
   assert.match(html, /\.gallery-open img \{[^}]*width: 100%; height: auto;[^}]*object-fit: contain/);
+});
+
+test('the gallery keeps one stable order: by date under month headings, undated last, nothing dropped', () => {
+  const months = galleryMonths(data.photos);
+  assert.deepEqual(months.map(month => month.title), ['September 2026', 'October 2026', 'November 2026', 'Undated']);
+  assert.deepEqual([...ordered].map(item => item.id).sort(), data.photos.map(item => item.id).sort());
+  const dates = months.slice(0, -1).flatMap(month => month.photos).map(item => item.id.slice(0, 8));
+  assert.deepEqual(dates, [...dates].sort());
+  assert.deepEqual([...html.matchAll(/<h2 id="month-[^"]+">([^<]+) <small>/g)].map(match => match[1]), months.map(month => month.title));
+  assert.doesNotMatch(html, /Math\.random/, 'no shuffle');
+});
+
+test('gallery videos play only when tapped, and captions do not repeat the class name', () => {
+  const script = html.slice(html.indexOf('var grid = document.getElementById'), html.indexOf('</script>', html.indexOf('var grid = document.getElementById')));
+  assert.doesNotMatch(script, /IntersectionObserver|\.play\(/);
+  assert.doesNotMatch(html, /<figcaption>SOAC 52 - 2026 · /);
+  assert.match(html, /@media screen and \(max-width: 759px\) \{ \.gallery-grid:not\(\.gallery-videos\) figcaption/, 'captions are hidden on phone screens only, never in print');
 });

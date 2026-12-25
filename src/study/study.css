@@ -23,7 +23,7 @@ main.study-wrap { padding-bottom:3rem; }
 .section-hero { position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr) minmax(15rem,26%); gap:3rem; padding:clamp(1.5rem,4vw,3.5rem) 0; color:var(--study-dark); border-bottom:1px solid var(--study-line); }
 .section-hero::before { content:none; }
 .study-hero-copy { min-width:0; }
-.study-hero h1 { font-size:clamp(3rem,7vw,6.25rem); font-family:var(--font-sans); font-weight:600; line-height:.95; margin:.12em 0 .3em; letter-spacing:-.03em; overflow-wrap:break-word; }
+.study-hero h1 { font-size:clamp(2.25rem,7vw,6.25rem); font-family:var(--font-sans); font-weight:600; line-height:.95; margin:.12em 0 .3em; letter-spacing:-.03em; overflow-wrap:break-word; }
 .study-deck { max-width:40ch; margin:.7rem 0 0; font-size:clamp(1.1rem,2vw,1.4rem); line-height:1.5; }
 .section-hero .study-eyebrow, .section-hero .hero-stats strong { color:var(--study-ink); }
 .study-eyebrow { margin:0 0 .35rem; font: .72rem/1.4 var(--font-mono); text-transform:uppercase; letter-spacing:.085em; }
@@ -262,3 +262,11 @@ html .lesson-next :focus-visible { outline-color:var(--color-signal-light); }
 .graded-notes li + li { margin-top:.5rem; }
 .graded-notes h2 { margin:0 0 .8rem; color:var(--study-dark); }
 @media (max-width:520px) { .graded-card { grid-template-columns:minmax(0,1fr); } .graded-num { font-size:.9rem; } .graded-start { width:100%; justify-content:center; } }
+.lesson-cue { max-width:48ch; margin:1rem 0 0; padding-left:.9rem; border-left:4px solid var(--color-signal); font-size:clamp(1.15rem,2.2vw,1.55rem); font-weight:600; line-height:1.35; }
+.lesson-cue .focus-label { display:block; margin:0 0 .2rem; }
+@media (max-width:840px) {
+  .study-rail > details > summary { min-height:44px; box-sizing:border-box; padding:.7rem .2rem; border-block:1px solid var(--study-line); color:var(--color-text); font-size:.85rem; }
+  .study-rail > details[open] > ul { padding-top:.6rem; }
+  .lesson-hero { padding-top:.75rem; gap:1rem; }
+  .lesson-hero .reviewer-figure { display:none; }
+}

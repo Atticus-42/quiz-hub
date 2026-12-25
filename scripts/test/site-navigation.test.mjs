@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { ROOT, build } from '../build.mjs';
 import { execFileSync } from 'node:child_process';
+const identity = readFileSync(resolve(ROOT, 'assets/identity.js'), 'utf8');
 
 // The build manifest covers every generated index, including nested reviewer pages,
 // without treating source templates or local preview copies as published pages.
@@ -19,7 +20,7 @@ for (const path of builtIndexes) {
     assert.equal((nav.match(/aria-current="page"/g) || []).length, 1);
     const section = path.split('/')[0];
     const expected = path.startsWith('library/unit-organization/') ? 'Unit Organization'
-      : section.startsWith('schedule') ? 'Weekly schedule'
+      : section.startsWith('schedule') ? 'Training log'
       : ({ reviewer: 'Reviewer', refresher: 'Reviewer', 'comprehensive-reviewer': 'Exam Reviewer', library: 'Library', 'how-to': 'How To', 'los-radios': 'LOS Radios', 'codes-ciphers': 'Codes &amp; Ciphers', class: 'Our class', instructor: 'Our class', gallery: 'Gallery' })[section] || 'Practice exams';
     const links = [...nav.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
     assert.equal(links.length, 11);
@@ -32,7 +33,16 @@ for (const path of builtIndexes) {
     }
     assert.ok(html.includes('assets/ui-polish.css'), 'shared navigation styles');
     const strip = html.match(/<div class="strip"[^>]*>[\s\S]*?<\/div>\s*<\/div>/);
-    if (strip) assert.ok(html.slice(strip.index + strip[0].length).trimStart().startsWith(navs[0][0]), 'tabs directly below header strip');
+    if (strip) assert.ok(html.slice(strip.index + strip[0].length).trimStart().startsWith('<div class="contents-sheet" id="site-contents" popover>'), 'tabs directly below header strip');
+    // Phones: one slim bar names the section and opens the same links as a native popover, so it works without scripts.
+    assert.equal((html.match(/<button type="button" class="contents-open" popovertarget="site-contents">Contents<\/button>/g) || []).length, 1, 'one Contents button');
+    assert.ok(html.indexOf('class="contents-open"') < html.indexOf('id="site-contents"'), 'the button comes before the sheet');
+    assert.match(identity, /addEventListener\('focusin'[\s\S]{0,260}sheet\.hidePopover\(\)/, 'keyboard focus cannot stay behind the open sheet');
+    assert.ok(html.includes('SOAC 52–26<span class="bar-here"> · ' + expected + '</span></small>'), 'the bar names the current section');
+    assert.equal((html.match(/data-crest-label/g) || []).length, 1, 'the crest collection label sits at the foot of the page');
+    assert.ok(html.indexOf('data-crest-label') > html.indexOf('</main>'));
+    assert.ok(html.slice(html.indexOf('</main>')).includes('For training purposes · SOAC 52 - 2026'), 'the training line stays in the footer');
+    assert.equal(html.includes('<div class="banner">'), path === 'index.html', 'the large banner is on the home page only');
   });
 }
 

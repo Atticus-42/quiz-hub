@@ -573,8 +573,8 @@ export function renderQuizPage(template, contours, lesson, { endpoint = HISTORY_
   });
 }
 
-const PRIVACY_NOTE = "No login and no tracking. Your answers stay in this browser tab and are cleared when you refresh or close it. When your instructor has set up the class history, finishing an attempt sends your name, difficulty, score, percentage, mastery band and finish time to the class history sheet, together with the reference codes of the questions you were asked and of those you missed (for the instructor's question analysis). The answers you chose are never sent, and practice retries of missed questions are not sent at all. To put questions you have not seen yet first, then those you missed, this browser remembers which questions it has shown you and which were missed (question codes only, no name); that record never leaves this device.";
-const ACTUAL_PRIVACY_NOTE = 'No login and no tracking. Your answers stay in this browser tab and are cleared when you refresh or close it. When your instructor has set up the class history, finishing an attempt sends your name, score, percentage, mastery band and finish time to the class history sheet, together with the reference codes of the questions you were asked and of those you missed (for the instructor’s question analysis). The answers you chose are never sent, and practice retries of missed questions are not sent at all. To put questions you have not seen yet first, then those you missed, this browser remembers which questions it has shown you and which were missed (question codes only, no name); that record never leaves this device.';
+const PRIVACY_NOTE = "No login and no tracking. Your answers stay in this browser tab and are cleared when you refresh or close it. Nothing is sent unless a Bandwidth Brother ticks the class history box; then finishing an attempt sends your name, difficulty, score, percentage, mastery band and finish time to the class history sheet, together with the reference codes of the questions you were asked and of those you missed (for the instructor's question analysis). The answers you chose are never sent, and practice retries of missed questions are not sent at all. To put questions you have not seen yet first, then those you missed, this browser remembers which questions it has shown you and which were missed (question codes only, no name); that record never leaves this device.";
+const ACTUAL_PRIVACY_NOTE = 'No login and no tracking. Your answers stay in this browser tab and are cleared when you refresh or close it. Nothing is sent unless a Bandwidth Brother ticks the class history box; then finishing an attempt sends your name, score, percentage, mastery band and finish time to the class history sheet, together with the reference codes of the questions you were asked and of those you missed (for the instructor’s question analysis). The answers you chose are never sent, and practice retries of missed questions are not sent at all. To put questions you have not seen yet first, then those you missed, this browser remembers which questions it has shown you and which were missed (question codes only, no name); that record never leaves this device.';
 
 // The Actual Exam category on a quiz page: set apart from Easy, Medium and Hard, with the graded exams it draws on.
 // `all` (the reviewer's mixed set) adds a second button for the full set.
@@ -837,12 +837,13 @@ export function hubClientData(config, modules, lessons, today) {
   };
 }
 
-export function renderHub(template, contours, modules, lessons, { endpoint = HISTORY_ENDPOINT, base = '', root = ROOT } = {}) {
+export function renderHub(template, contours, modules, lessons, { endpoint = HISTORY_ENDPOINT, base = '', root = ROOT, reviewers = 0 } = {}) {
   const config = hubModules(modules, lessons);
   const quizzes = lessons.filter(lesson => !lesson.pool);
   return fillTemplate(template, {
     BASE_CSS: baseCss(base, 'assets/'),
     FONT_PRELOAD: fontPreloads('assets/'),
+    WAYS_COUNTS: `${reviewers} lesson reviewers and ${lessons.length} practice exams`,
     HUB_META: [
       ['Modules', String(config.length)],
       ['Exams', String(lessons.length)],
@@ -1093,8 +1094,22 @@ export function loadGallery(root = ROOT) {
   return data;
 }
 
+// Dated items in date order under their month, then the undated ones in the order of data/gallery.json.
+export function galleryMonths(photos) {
+  const dateOf = photo => (/^(\d{4})(\d{2})\d{2}-/.exec(photo.id) || []).slice(1).join('-');
+  const dated = photos.filter(dateOf).map((photo, index) => ({ photo, index }))
+    .sort((a, b) => a.photo.id.slice(0, 8).localeCompare(b.photo.id.slice(0, 8)) || a.index - b.index).map(entry => entry.photo);
+  const months = [...new Set(dated.map(dateOf))].map(month => ({
+    id: month, title: new Date(month + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }),
+    photos: dated.filter(photo => dateOf(photo) === month),
+  }));
+  const undated = photos.filter(photo => !dateOf(photo));
+  return undated.length ? [...months, { id: 'undated', title: 'Undated', photos: undated }] : months;
+}
+
 export function renderGallery(template, contours, data, { base = '' } = {}) {
-  const items = data.photos.map(photo => {
+  const shortCaption = photo => photo.caption.replace(/^SOAC 52 - 2026 · /, '').replace(/ · VIDEO$/, '');
+  const card = photo => {
     const media = photo.type === 'video'
       ? `          <video class="gallery-video" controls muted${photo.loop ? ' loop' : ''} preload="none" playsinline poster="../${escapeHtml(photo.poster)}" width="${photo.width}" height="${photo.height}" style="--ratio: ${photo.width} / ${photo.height}; object-position: ${photo.focus}" aria-label="${escapeHtml(photo.alt)}">
             <source src="../${escapeHtml(photo.src)}" type="video/mp4">
@@ -1102,16 +1117,28 @@ export function renderGallery(template, contours, data, { base = '' } = {}) {
           </video>`
       : [
         `          <a class="gallery-open" href="../${escapeHtml(photo.src1600)}" data-caption="${escapeHtml(photo.caption)}">`,
-        `            <img src="../${escapeHtml(photo.src800)}" srcset="../${escapeHtml(photo.src800)} 800w, ../${escapeHtml(photo.src1600)} 1600w" sizes="(min-width: 760px) 48vw, 100vw" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async" alt="${escapeHtml(photo.alt)}">`,
+        `            <img src="../${escapeHtml(photo.src800)}" srcset="../${escapeHtml(photo.src800)} 800w, ../${escapeHtml(photo.src1600)} 1600w" sizes="(min-width: 1100px) 18vw, (min-width: 760px) 24vw, 33vw" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async" alt="${escapeHtml(photo.alt)}">`,
         '          </a>',
       ].join('\n');
     return [
       '      <li class="gallery-item">',
       `        <figure class="gallery-figure" id="photo-${photo.id}">`,
       media,
-      `          <figcaption>${escapeHtml(photo.caption)}</figcaption>`,
+      `          <figcaption>${escapeHtml(shortCaption(photo))}</figcaption>`,
       '        </figure>',
       '      </li>',
+    ].join('\n');
+  };
+  const plural = (count, noun) => count ? [count + ' ' + noun + (count === 1 ? '' : 's')] : [];
+  const items = galleryMonths(data.photos).map(month => {
+    const videos = month.photos.filter(photo => photo.type === 'video');
+    const stills = month.photos.filter(photo => photo.type !== 'video');
+    return [
+      `      <section class="gallery-month" aria-labelledby="month-${month.id}">`,
+      `      <h2 id="month-${month.id}">${month.title} <small>${[...plural(stills.length, 'photo'), ...plural(videos.length, 'video')].join(' · ')}</small></h2>`,
+      ...(stills.length ? ['      <ul class="gallery-grid">', ...stills.map(card), '      </ul>'] : []),
+      ...(videos.length ? ['      <ul class="gallery-grid gallery-videos">', ...videos.map(card), '      </ul>'] : []),
+      '      </section>',
     ].join('\n');
   }).join('\n');
   return fillTemplate(template, {
@@ -1294,7 +1321,7 @@ export function renderSchedule(template, contours, data, lessons, { base = '', a
   }).join('\n');
   const activitySection = activities.length ? [
     '<section class="schedule-activities" aria-labelledby="schedule-activities-title">',
-    '  <h2 id="schedule-activities-title">Upcoming activities</h2>',
+    '  <h2 id="schedule-activities-title">Course activities</h2>',
     `  <ul role="list">\n${renderActivities(activities, true)}\n  </ul>`,
     '</section>',
   ].join('\n    ') : '';
@@ -1376,7 +1403,7 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
   const pages = {};
   Object.assign(pages, renderActualPages(root, engine, contours, actual, lessons, { base, endpoint }));
   for (const lesson of lessons) pages[`${lesson.slug}/index.html`] = renderQuizPage(engine, contours, lesson, { endpoint, base, study: studyQuizLinks(root, lesson, study) });
-  pages['index.html'] = renderHub(readFileSync(join(root, 'src', 'hub', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), contours, modules, lessons, { endpoint, base, root });
+  pages['index.html'] = renderHub(readFileSync(join(root, 'src', 'hub', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), contours, modules, lessons, { endpoint, base, root, reviewers: study.byKey.size });
   pages['class/index.html'] = renderClass(readFileSync(join(root, 'src', 'class', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), contours, loadClass(root), { base, playlist: loadPlaylistTracks(root) });
   pages['gallery/index.html'] = renderGallery(readFileSync(join(root, 'src', 'gallery', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), contours, loadGallery(root), { base });
   const scheduleTemplate = readFileSync(join(root, 'src', 'schedule', 'template.html'), 'utf8').replace(/\r\n/g, '\n');
@@ -1395,7 +1422,7 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
     }).join('');
     const range = escapeHtml(scheduleRange(data.week));
     return renderSchedule(scheduleTemplate, contours, data, lessons, { base, activities, weeks })
-      .replace(/<title>[^<]*<\/title>/, `<title>Weekly training schedule · ${range} · SOAC 52 - 2026 · Bandwidth Brothers</title>`)
+      .replace(/<title>[^<]*<\/title>/, `<title>Training log · ${range} · SOAC 52 - 2026 · Bandwidth Brothers</title>`)
       .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="Bandwidth Brothers, SOAC 52 - 2026: training schedule for ${range}, with times, instructors, venues, uniforms and menus.">`)
       .replace('<nav class="week-nav"', `<nav class="schedule-weeks" aria-label="Available weeks">${links}</nav><nav class="week-nav"`);
   };
@@ -1426,18 +1453,25 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
   for (const [path, source] of Object.entries(pages)) {
     const up = '../'.repeat(path.split('/').length - 1);
     const favicon = ({reviewer:'anime',library:'bronze','how-to':'jungle','los-radios':'neon','codes-ciphers':'red',schedule:'philippines',class:'comic',gallery:'comic',instructor:'realistic'})[path.split('/')[0]] || 'colored';
-    let html = source.replace('<!-- SITE_TABS -->', () => renderSiteTabs(siteTabs, path));
+    const tabs = renderSiteTabs(siteTabs, path);
+    let html = source.replace('<!-- SITE_TABS -->', () => tabs);
+    // The slim bar names the current section on phones, where the sections open as a Contents sheet.
+    const here = (tabs.match(/aria-current="page"[^>]*>(?:<span>)?([^<]*)/) || [, ''])[1];
+    const contentsButton = '<button type="button" class="contents-open" popovertarget="site-contents">Contents</button>';
+    const hereLabel = '<span class="bar-here"> · ' + here + '</span>';
+    html = html.replace('SOAC 52–26</small>', 'SOAC 52–26' + hereLabel + '</small>').replace('<!-- CONTENTS_BUTTON -->', contentsButton);
     html = html.replace('</head>', '<link rel="stylesheet" href="' + up + 'assets/identity.css">\n</head>');
     html = html.replace('</head>', '<link rel="stylesheet" href="' + up + 'assets/ui-polish.css">\n</head>');
     html = html.replace('</head>', '<link rel="icon" type="image/png" href="' + up + 'assets/favicons/crest-' + favicon + '.png">\n</head>');
     if (!source.includes('class="study-masthead"')) {
-      const ribbon = '<div class="identity-ribbon" role="region" aria-label="Class identity"><a href="' + (up || './') + '" class="identity-home"><img data-class-crest src="' + up + 'assets/bandwidth-brothers-colored-400.webp" width="48" height="48" alt="Bandwidth Brothers crest"><span>Bandwidth Brothers<small>SOAC 52–26</small></span></a><span class="identity-edition">The crest collection <span data-crest-label>Original</span></span></div>';
+      const ribbon = '<div class="identity-ribbon" role="region" aria-label="Class identity"><a href="' + (up || './') + '" class="identity-home"><img data-class-crest src="' + up + 'assets/bandwidth-brothers-colored-400.webp" width="48" height="48" alt="Bandwidth Brothers crest"><span>Bandwidth Brothers<small>SOAC 52–26' + hereLabel + '</small></span></a>' + contentsButton + '</div>';
       const skip = /(<a class="skip-link"[^>]*>[^<]*<\/a>)/;
       html = skip.test(html) ? html.replace(skip, '$1' + ribbon) : html.replace(/(<body[^>]*>)/, '$1' + ribbon);
     }
     html = withShareMetadata(html, path, up);
     html = html.replace('</head>', '<link rel="stylesheet" href="' + up + 'assets/site-index.css">\n</head>');
     html = html.replace('</body>', () => siteIndex(up, path) + '\n</body>');
+    html = html.replace('</body>', '<div class="page-foot">' + (html.includes('For training purposes · SOAC 52 - 2026</span>') ? '' : '<p>For training purposes · SOAC 52 - 2026</p>') + '<span class="identity-edition">The crest collection <span data-crest-label>Original</span></span></div>\n</body>');
     html = html.replace('</body>', '<aside class="domain-seal" aria-label="Site signature"><img class="domain-sigil" src="' + up + 'assets/domain-void-hand-320.webp" width="160" height="221" alt="" loading="lazy" decoding="async"><span><small>WITHIN THE DOMAIN EXPANSION OF</small><strong>1LT INTOY, &#39;22</strong><em data-domain-quote>“You see, but you do not observe.”</em><cite data-domain-attribution>— Sherlock Holmes · A Scandal in Bohemia · Arthur Conan Doyle</cite></span></aside>\n</body>');
     pages[path] = html.replace('</body>', '<script src="' + up + 'assets/identity.js" defer></script>\n</body>');
   }
@@ -1533,7 +1567,7 @@ function renderReviewerIndex(render, actual, lessons) {
     '<li>Actual questions cite their graded exam; exam-style practice cites its lesson reference. Actual Exam attempts are saved to the class history as Actual Exam.</li>' +
     '<li>Left out (' + skipped.length + '): ' + skipped.map(item => e(item.exam.title + ', question ' + item.n + ': ' + item.reason)).join(' ') + '</li>' +
     '</ul></section></div>';
-  render(REVIEWER_SLUG + '/index.html', 1, 'exam-reviewer', REVIEWER_TITLE, 'Practise with the questions from our real, graded exams before the Comprehensive Exam.', body, {
+  render(REVIEWER_SLUG + '/index.html', 1, 'exam-reviewer', REVIEWER_TITLE, 'Questions from SOAC 52’s graded exams, September to November 2026.', body, {
     eyebrow: 'Actual Exam · SOAC 52-2026',
     meta: '<p class="hero-stats"><span><strong>' + actual.exams.length + '</strong> graded exams</span><span><strong>' + total + '</strong> questions</span></p>',
   });

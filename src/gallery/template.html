@@ -12,7 +12,7 @@
 
     /* =====================================================================
        GALLERY PAGE. Masthead, then the photos as captioned plates in a
-       responsive grid (one column on phones, two on wide screens). Each
+       contact sheet by month (three columns on phones, five on wide screens). Each
        plate links to the full-size image; scripts/build.mjs fills the
        grid from data/gallery.json. Every thumbnail preserves the frame
        so portrait and group photos keep their faces. Tokens: src/shared/base.css above.
@@ -28,7 +28,7 @@
     }
     .hub-link span { font-size: 1rem; letter-spacing: 0; color: var(--color-signal-text); }
     .hub-link:hover { text-decoration: underline; text-underline-offset: 0.3em; }
-    .hero-inner { display: grid; grid-template-columns: var(--rail) minmax(0, 6fr) minmax(0, 3fr); column-gap: var(--col-gap); align-items: end; padding-block: var(--space-7) var(--space-6); }
+    .hero-inner { display: grid; grid-template-columns: var(--rail) minmax(0, 6fr) minmax(0, 3fr); column-gap: var(--col-gap); align-items: end; padding-block: var(--space-5) var(--space-4); }
     .hero-rail { align-self: start; padding-top: 0.5rem; }
     .hero-rail p { margin: 0 0 var(--space-1); }
     .rail-ref { color: var(--color-signal-text); }
@@ -40,18 +40,22 @@
     .hero-meta dt { font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
     .hero-meta dd { margin: var(--space-1) 0 0; font-family: var(--font-mono); font-size: 1.5rem; font-weight: 500; font-variant-numeric: tabular-nums; }
 
-    .gallery-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6) var(--space-5); margin: 0; padding: 0; list-style: none; }
+    .gallery-month { padding-block: var(--space-4) var(--space-5); border-top: 1px solid var(--color-text); }
+    .gallery-month h2 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-4); margin: 0 0 var(--space-3); font-size: var(--text-h3); }
+    .gallery-month h2 small { color: var(--color-muted); font-family: var(--font-mono); font-size: var(--text-meta); font-weight: 500; letter-spacing: 0; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+    .gallery-videos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-3); }
     .gallery-item { margin: 0; padding: 0; break-inside: avoid; page-break-inside: avoid; }
     .gallery-figure { margin: 0; padding: 0; }
     .gallery-open { display: block; padding: 0; border: 0; background: none; color: inherit; text-decoration: none; cursor: zoom-in; }
-    .gallery-open img { display: block; width: 100%; height: auto; max-height: 44rem; object-fit: contain; filter: none; border-radius: 0; }
-    .gallery-video { display: block; width: 100%; height: auto; aspect-ratio: var(--ratio, 4 / 3); max-height: 36rem; object-fit: contain; background: #000; border-radius: 0; }
+    .gallery-open img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: var(--color-sunken); filter: none; border-radius: 0; }
+    .gallery-video { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: #000; border-radius: 0; }
     .gallery-open:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
     .gallery-figure figcaption { margin: 0; padding: var(--space-2) 0; border-top: 1px solid var(--color-text); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text); }
-    .gallery-more { margin: var(--space-6) 0 0; text-align: center; }
-    .gallery-more button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-5); border: 1px solid var(--color-text); background: var(--color-paper); color: var(--color-text); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
-    .gallery-more button:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
-    @media (min-width: 760px) { .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+    /* Phones show the sheet without captions under the small frames; the viewer and screen readers still give them. */
+    @media screen and (max-width: 759px) { .gallery-grid:not(.gallery-videos) figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .gallery-figure { position: relative; } }
+    @media (min-width: 760px) { .gallery-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); } .gallery-videos { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: var(--space-5); } }
+    @media (min-width: 1100px) { .gallery-grid, .gallery-videos { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 
     .lightbox { box-sizing: border-box; width: min(96vw, 1600px); max-width: none; max-height: 96dvh; margin: auto; padding: var(--space-3); border: 1px solid var(--color-text); background: var(--color-paper); color: var(--color-text); }
     .lightbox::backdrop { background: rgba(0, 0, 0, 0.82); }
@@ -65,8 +69,9 @@
     .lightbox-close { margin-inline-start: auto; }
 
     @media (max-width: 900px) {
-      .hero-inner { grid-template-columns: 1fr; row-gap: var(--space-4); padding-block: var(--space-5); }
-      .hero-rail { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
+      .hero-inner { grid-template-columns: 1fr; row-gap: var(--space-3); padding-block: var(--space-4) var(--space-3); }
+      .hero-rail, .hero .eyebrow, .hero-subtitle, .hero-meta { display: none; }
+      h1 { margin-bottom: var(--space-3); }
       .hero-bar .fig-line { display: none; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -90,12 +95,6 @@
     </div>
   </div>
   <!-- SITE_TABS -->
-  <div class="banner">
-    <picture>
-      <source media="(max-width: 800px)" srcset="../assets/banner-800.jpg 1x, ../assets/banner-1600.jpg 2x">
-      <img src="../assets/banner-1600.jpg" srcset="../assets/banner-1600.jpg 1x" width="1600" height="900" fetchpriority="high" alt="Bandwidth Brothers banner">
-    </picture>
-  </div>
   <header class="hero">
     <div class="wrap hero-bar">
       <p class="hero-links">
@@ -106,7 +105,7 @@
     </div>
     <div class="wrap hero-inner">
       <div class="hero-rail">
-        <p class="rail-ref label">Annex C</p>
+        <p class="rail-ref label">Annex D</p>
         <p class="label">Philippine Army</p>
       </div>
       <div class="hero-copy">
@@ -123,10 +122,9 @@
   </header>
 
   <main id="main" class="wrap">
-    <ul class="gallery-grid" id="gallery-grid">
+    <div id="gallery-grid">
 {{GALLERY_ITEMS}}
-    </ul>
-    <p class="gallery-more" id="gallery-more" hidden><button type="button" id="gallery-more-button">Show more</button></p>
+    </div>
   </main>
 
   <dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
@@ -149,68 +147,8 @@
   <script>
   (function () {
     'use strict';
-    // Show the first 12 photos; the rest wait behind a button (all are visible without scripts).
-    var PAGE = 12;
-    // Shuffle the order on every visit (Fisher-Yates); without scripts the data order is kept.
     var grid = document.getElementById('gallery-grid');
-    var list = Array.prototype.slice.call(grid.querySelectorAll('.gallery-item'));
-    for (var k = list.length - 1; k > 0; k--) {
-      var r = Math.floor(Math.random() * (k + 1));
-      var tmp = list[k]; list[k] = list[r]; list[r] = tmp;
-    }
-    for (var m = 0; m < list.length; m++) grid.appendChild(list[m]);
-    var items = document.querySelectorAll('.gallery-item');
-    var more = document.getElementById('gallery-more');
-    var shown = Math.min(PAGE, items.length);
-    function sync() {
-      for (var j = 0; j < items.length; j++) items[j].hidden = j >= shown;
-      more.hidden = shown >= items.length;
-    }
-    if (items.length > PAGE) {
-      sync();
-      document.getElementById('gallery-more-button').addEventListener('click', function () {
-        var first = shown;
-        shown = Math.min(shown + PAGE, items.length);
-        sync();
-        var link = items[first].querySelector('.gallery-open, .gallery-video');
-        if (link) link.focus();
-      });
-    }
     var box = document.getElementById('lightbox');
-    var videoStates = new Map();
-    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    function syncVideo(video, state) {
-      var eligible = state.visible && !document.hidden && !box.open && !reducedMotion.matches;
-      if (eligible === state.eligible) return;
-      state.eligible = eligible;
-      if (eligible) {
-        video.play().catch(function () { /* Native controls remain available if autoplay is blocked. */ });
-      } else if (!video.paused) {
-        video.pause();
-      }
-    }
-
-    function syncVideos() {
-      videoStates.forEach(function (state, video) { syncVideo(video, state); });
-    }
-
-    if ('IntersectionObserver' in window) {
-      var observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          var state = videoStates.get(entry.target);
-          state.visible = entry.isIntersecting && entry.intersectionRatio >= 0.25;
-          syncVideo(entry.target, state);
-        });
-      }, { threshold: 0.25 });
-      grid.querySelectorAll('.gallery-video').forEach(function (video) {
-        videoStates.set(video, { visible: false, eligible: false });
-        observer.observe(video);
-      });
-      document.addEventListener('visibilitychange', syncVideos);
-      reducedMotion.addEventListener('change', syncVideos);
-    }
-
     // The full-size image link still works without dialog support.
     if (typeof box.showModal !== 'function') return;
     var img = document.getElementById('lightbox-img');
@@ -272,7 +210,6 @@
         event.preventDefault();
         box.showModal();
         showPhoto(index);
-        syncVideos();
         close.focus();
       });
     });
@@ -297,7 +234,6 @@
       img.removeAttribute('src');
       img.removeAttribute('style');
       if (opener) opener.focus();
-      syncVideos();
     });
   })();
   </script>

@@ -297,7 +297,7 @@ test('Comprehensive Exam Reviewer: index lists all 14 exams and the mixed set; e
     assert.ok(html, path);
     assert.match(html, /var HISTORY_ENDPOINT = 'https:\/\/script\.google\.com\/macros\/s\/[^']+\/exec';/, `${path} carries the real history endpoint`);
     assert.doesNotMatch(html, /studentAnswer|Juan|PASSED/);
-    assert.match(html, /href="\.\.\/\.\.\/assets\/banner-1600\.jpg"|src="\.\.\/\.\.\/assets\/banner-1600\.jpg"/);
+    assert.match(html, /src="\.\.\/\.\.\/assets\/class-photo-800\.jpg"/);
     assert.doesNotMatch(html, /(?:src|href)="\.\.\/assets\//, `${path}: asset paths reach the site root`);
     assert.match(html, /<a id="hub-link" class="hub-link" href="\.\.\/">/);
   }

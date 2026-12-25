@@ -164,3 +164,39 @@
 
 .domain-seal cite { font:400 .7rem/1.6 var(--font-body, sans-serif); color:var(--color-muted); overflow-wrap:anywhere; }
 .domain-seal > span:last-child { min-width:0; }
+
+/* One slim bar on every page: crest, class name, current section. On phones the sections open as a Contents
+   sheet (a native popover: no script, Escape closes it, focus returns to the button). Browsers without popover
+   support keep the scrolling row of tabs. */
+.identity-ribbon, .study-header-inner { padding-block:.4rem; }
+.identity-home, .study-brand { min-height:48px; gap:.6rem; }
+.identity-home img, .brand-crest { width:44px; height:44px; }
+.identity-home > span { max-width:none; }
+.contents-open, .contents-close { display:none; min-height:44px; padding:0 .95rem; border:1px solid var(--color-text); border-radius:var(--radius); background:var(--color-paper); color:var(--color-text); font:600 .95rem/1 var(--font-sans); letter-spacing:0; text-transform:none; cursor:pointer; }
+.contents-open:hover:not(:disabled), .contents-close:hover:not(:disabled) { background:var(--color-sunken); border-color:var(--color-text); color:var(--color-text); }
+.bar-here { display:none; }
+.contents-head { display:none; }
+.contents-sheet { display:block; position:static; inset:auto; width:auto; height:auto; max-width:none; max-height:none; margin:0; padding:0; border:0; overflow:visible; background:none; color:inherit; }
+.page-foot { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.25rem 1.5rem; max-width:82rem; margin:2rem auto 0; padding:1rem; color:var(--color-muted); font:.75rem/1.6 var(--font-mono); }
+.page-foot p { margin:0; }
+.page-foot .identity-edition { max-width:none; font-size:.75rem; text-align:left; }
+.page-foot .identity-edition [data-crest-label] { display:inline; }
+.page-foot button.identity-edition { min-height:44px; }
+@media (max-width:760px) {
+  .strip { display:none; }
+  @supports selector(:popover-open) {
+    .contents-open { display:inline-flex; align-items:center; flex:none; }
+    .bar-here { display:inline; }
+    .contents-sheet { display:none; }
+    .contents-sheet:popover-open { display:block; position:fixed; inset:0; width:100%; height:100%; box-sizing:border-box; overflow-y:auto; overscroll-behavior:contain; padding:.4rem 1rem 2rem; background:var(--color-paper); color:var(--color-text); }
+    .contents-head { position:sticky; top:-.4rem; z-index:1; display:flex; align-items:center; justify-content:space-between; min-height:56px; background:var(--color-paper); border-bottom:1px solid var(--color-text); }
+    .contents-head p { margin:0; font-size:1.35rem; font-weight:600; }
+    .contents-close { display:inline-flex; align-items:center; }
+    .contents-sheet .site-tabs { display:block; width:auto; margin:0; padding:0; overflow:visible; border:0; }
+    .contents-sheet .nav-group { display:block; padding:1rem 0 0; border:0; }
+    .contents-sheet .nav-group::before { content:attr(aria-label); display:block; margin-bottom:.25rem; color:var(--color-muted); font:500 .75rem/1.4 var(--font-mono); letter-spacing:.1em; text-transform:uppercase; }
+    .contents-sheet .site-tabs a, .contents-sheet .site-tabs .cipher-tab { justify-content:flex-start; min-height:48px; padding:.4rem .75rem; border-bottom:1px solid var(--color-hairline); border-radius:0; font-size:1.0625rem; text-align:left; }
+    .contents-sheet .site-tabs a::after { left:0; right:auto; top:0; bottom:0; width:4px; height:auto; border-radius:0; }
+  }
+}
+@media print { .contents-sheet, .contents-open, .page-foot { display:none !important; } }

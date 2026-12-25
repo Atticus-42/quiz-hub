@@ -141,6 +141,15 @@ export class FakeElement {
     this.childNodes = [];
     this.append(...nodes);
   }
+  insertBefore(node, before) {
+    if (before === null || before === undefined) return this.appendChild(node);
+    if (before.parentNode !== this) throw new Error('insertBefore: the reference node is not a child of this node');
+    if (node === before) return node;
+    if (node.parentNode) node.parentNode.removeChild(node);
+    this.childNodes.splice(this.childNodes.indexOf(before), 0, node);
+    node.parentNode = this;
+    return node;
+  }
   remove() { if (this.parentNode) this.parentNode.removeChild(this); }
   addEventListener(type, listener) {
     if (!this.listeners.has(type)) this.listeners.set(type, []);

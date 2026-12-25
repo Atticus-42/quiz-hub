@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
    const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
    for(const lesson of loadLessons().lessons){
     for(const mode of ['easy','medium','hard']){
-     await page.goto(`${origin}/${lesson.slug}/`);await page.locator('#student-name').fill('Local Reference Layout');await page.locator('#study-confirm').check();await page.locator('#mode-'+mode).click();
+     await page.goto(`${origin}/${lesson.slug}/`);if(await page.locator('#record-history').isVisible())await page.locator('#record-history').check();await page.locator('#student-name').fill('Local Reference Layout');await page.locator('#study-confirm').check();await page.locator('#mode-'+mode).click();
      const state=await page.evaluate(()=>window.__quiz.getState());assert.equal(state.historyConfigured,false);
      await page.locator(`label[for="answer-option-${state.attempt.questions[0].answer}"]`).click();await page.locator('#btn-check').click();
      const group=page.locator('#answer-feedback .explanation-group');assert.ok(await group.locator('.explanation-note').isVisible());

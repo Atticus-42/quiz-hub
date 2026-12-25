@@ -12,7 +12,7 @@ export function buildSiteIndex({ modules, lessons, study, pages }) {
     const page = pages[path];
     return pages['schedule/index.html'].startsWith(page.slice(0, page.lastIndexOf('</body>')));
   });
-  const range = path => (pages[path].match(/<title>Weekly training schedule · (.*?) · SOAC/) || [, path.slice(9, 19)])[1];
+  const range = path => (pages[path].match(/<title>Training log · (.*?) · SOAC/) || [, path.slice(9, 19)])[1];
   const exams = lessons.filter(lesson => examRe.test(lesson.slug));
   const byModule = modules.map(module => ({ module, items: lessons.filter(lesson => lesson.module === module.id && !examRe.test(lesson.slug)) })).filter(group => group.items.length);
 
@@ -37,7 +37,7 @@ export function buildSiteIndex({ modules, lessons, study, pages }) {
     parts.push(col('Library', '<ul>' + li(a('library/', 'Library: lessons, manuals, sources', 'main')) + li(a('library/unit-organization/', 'Unit Organization', 'main')) + '</ul>'));
     parts.push(col('How To guides', '<ul>' + li(a('how-to/', 'All How To guides', 'main')) + howTo.map(path => li(a(path.replace(/index\.html$/, ''), titleOf(path), 'main'))).join('') + '</ul>'));
     parts.push(col('Radio and codes', '<ul>' + li(a('los-radios/', 'LOS Radios', 'main')) + li(a('codes-ciphers/', 'Codes & Ciphers', 'main')) + '</ul>'));
-    parts.push(col('Schedule, class, instructor', '<ul>' + li(a('schedule/?v=day-picker-2', 'Weekly schedule (current week)', 'main')) +
+    parts.push(col('Class and training log', '<ul>' + li(a('schedule/?v=day-picker-2', 'Training log', 'main')) +
       weeks.filter(path => path !== active).map(path => li(a(path.replace(/index\.html$/, ''), 'Week of ' + range(path), 'main'))).join('') +
       li(a('class/', 'Our class', 'main')) + li(a('gallery/', 'Gallery', 'main')) + li(a('instructor/', 'Instructor view', 'main')) + '</ul>'));
     return '<nav class="site-index" aria-label="Site index"><details><summary>Site index <small>Find anything</small></summary><div class="site-index-grid">' + parts.join('') + '</div></details></nav>';
@@ -59,7 +59,7 @@ export function siteSearchPages({ lessons, study, pages }) {
   out.push({ t: 'How To guides', d: 'All step-by-step radio and field guides', k: 'How To', u: 'how-to/' });
   out.push({ t: 'LOS Radios', d: 'Line-of-sight radio planning and link tools', k: 'Tool', u: 'los-radios/' });
   out.push({ t: 'Codes & Ciphers', d: 'Cipher desk: encode, decode and practise handout ciphers', k: 'Tool', u: 'codes-ciphers/' });
-  out.push({ t: 'Weekly schedule', d: 'Training timetable, venues, uniforms and menus by week', k: 'Class', u: 'schedule/?v=day-picker-2' });
+  out.push({ t: 'Training log', d: 'What SOAC 52 did, week by week: timetables, venues, uniforms and menus', k: 'Class', u: 'schedule/?v=day-picker-2' });
   out.push({ t: 'Our class', d: 'Class organization and roster', k: 'Class', u: 'class/' });
   out.push({ t: 'Gallery', d: 'Class photos and videos: training, PT, meals and class events', k: 'Class', u: 'gallery/' });
   out.push({ t: 'Instructor view', d: 'Question analysis for instructors', k: 'Class', u: 'instructor/' });

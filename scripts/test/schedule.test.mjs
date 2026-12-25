@@ -36,14 +36,14 @@ export async function scheduleSuite({ lessons }) {
     assert.equal(doc.getElementById('schedule-week').textContent.split('.')[0], '6th week of 12, 26 Oct – 01 Nov 2026');
   });
 
-  await T('after 16 December 2026 every schedule page reads as the class training log; before it, nothing changes', () => {
+  await T('after 16 December 2026 every schedule page reads as the class training log; before it, today and Now / Next still work', () => {
     const page = readFileSync(join(ROOT, 'schedule-2026-11-30', 'index.html'), 'utf8');
     const after = runPage(page, { globals: { __SCHEDULE_NOW: '2026-12-20T09:00' } }).document;
     assert.equal(after.getElementById('schedule-title').textContent, 'Training log');
     assert.equal(after.getElementById('now-next').hidden, true, 'no Now / Next once the course is over');
     assert.match(after.getElementById('archive-note')?.textContent ?? '', /SOAC 52 ran from 5 October to 16 December 2026/, 'a note explains the record');
     const before = runPage(page, { globals: { __SCHEDULE_NOW: '2026-12-01T09:00' } }).document;
-    assert.equal(before.getElementById('schedule-title').textContent, 'Weekly training schedule');
+    assert.equal(before.getElementById('schedule-title').textContent, 'Training log');
     assert.equal(before.getElementById('archive-note'), null);
     assert.match(readFileSync(join(ROOT, 'schedule', 'index.html'), 'utf8'), /if\(today>'2026-12-16'\)return;/, 'the landing page stops sending visitors to a current week');
     assert.equal(JSON.parse(readFileSync(join(ROOT, 'data', 'stoic.json'), 'utf8')).courseEnd, '2026-12-16', 'the bot and the schedule agree on the last day');
@@ -183,9 +183,9 @@ export async function scheduleSuite({ lessons }) {
   });
 
   await T('renders the week header, seven day sections in order and every block (time, activity, instructor, venue, uniform)', () => {
-    assert.match(html, /<title>Weekly training schedule · SOAC 52 - 2026 · Bandwidth Brothers<\/title>/);
+    assert.match(html, /<title>Training log · SOAC 52 - 2026 · Bandwidth Brothers<\/title>/);
     const doc = load('2026-10-01T08:00').document;
-    assert.equal(doc.getElementById('schedule-title').textContent, 'Weekly training schedule');
+    assert.equal(doc.getElementById('schedule-title').textContent, 'Training log');
     assert.equal(doc.getElementById('schedule-subtitle').textContent, 'SOAC 52 - 2026 · Bandwidth Brothers');
     assert.equal(doc.getElementById('schedule-week').textContent.split('.')[0], '3rd week of 12, 05–11 Oct 2026');
     assert.match(html, /<dt>Week<\/dt><dd>3 of 12<\/dd>/);
@@ -315,7 +315,8 @@ export async function scheduleSuite({ lessons }) {
     // Without an injected clock the page uses the real date and still renders without errors.
     const live = runPage(html);
     assert.deepEqual(live.consoleErrors, []);
-    assert.equal(live.document.getElementById('now-next').hidden, false);
+    // After the course the page is the training log, so the Now / Next panel stays away.
+    assert.equal(live.document.getElementById('now-next').hidden, api.localDate(new Date()) > '2026-12-16');
   });
 
   await T('quiz links: a subject that names a quiz lesson links to that quiz; Coalition Operations links to the coalition quiz; look-alikes (C4ISTAR) do not', () => {

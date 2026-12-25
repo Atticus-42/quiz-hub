@@ -734,7 +734,7 @@ export async function engineSuite(lesson) {
     assert.equal(plain(app.api.getState()).historyConfigured, false);
     assert.ok(isShown(byId(app, 'history-panel')), 'the history section is on the landing view');
     const status = byId(app, 'history-status').textContent;
-    assert.match(status, /not set up/i);
+    assert.match(status, /not connected/i);
     assert.match(status, /apps-script\/SETUP\.md/);
     assert.equal(isShown(byId(app, 'history-table-wrap')), false);
     assert.ok(MODES.every(mode => byId(app, `history-filter-${mode}`).disabled));
@@ -940,8 +940,31 @@ export async function engineSuite(lesson) {
       assert.equal(fetch.calls.filter(call => call.method === 'POST').length, expected, record ? 'ticked: saved' : 'not ticked: nothing sent');
       if (!record) assert.match(byId(app, 'history-save-message').textContent, /Not saved to the SOAC 52 class history/);
     }
+    // One tap for a visitor: no name, no confirmation, nothing sent.
+    const visitorFetch = fakeFetch(call => (call.method === 'POST' ? { body: { ok: true } } : okHistory([])));
+    const visitor = loadApp(configuredHtml, { fetch: visitorFetch, globals: { __QUIZ_NOW: '2026-12-20' } });
+    await settle(visitor);
+    assert.ok(!isShown(byId(visitor, 'name-field')) && !isShown(byId(visitor, 'confirm-wrap')), 'nothing to fill in');
+    assert.ok(isShown(byId(visitor, 'study-warning')), 'the caution stays visible');
+    assert.match(byId(visitor, 'mode-hint').textContent, /Choose Easy, Medium or Hard to begin\. Nothing is recorded\./);
+    byId(visitor, 'mode-easy').click();
+    assert.equal(visitor.document.body.getAttribute('data-view'), 'quiz', 'the first tap starts the quiz');
+    completeAttempt(visitor);
+    byId(visitor, 'btn-finish').click();
+    await settle(visitor);
+    assert.equal(visitorFetch.calls.filter(call => call.method === 'POST').length, 0);
+    assert.match(byId(visitor, 'history-save-message').textContent, /Not saved to the SOAC 52 class history/);
+    // A Bandwidth Brother who ticks the box gives both the name and the confirmation first.
+    const brother = loadApp(configuredHtml, { fetch: fakeFetch(() => okHistory([])), globals: { __QUIZ_NOW: '2026-12-20' } });
+    await settle(brother);
+    byId(brother, 'record-history').click();
+    assert.ok(isShown(byId(brother, 'name-field')) && isShown(byId(brother, 'confirm-wrap')));
+    assert.equal(byId(brother, 'mode-easy').disabled, true, 'gated until both are given');
+    byId(brother, 'record-history').click();
+    assert.equal(byId(brother, 'mode-easy').disabled, false, 'unticking returns to the visitor start');
     const before = loadApp(configuredHtml, { fetch: fakeFetch(() => okHistory([])) });
     await settle(before);
+    assert.equal(byId(before, 'mode-easy').disabled, true, 'during the course the name and confirmation are still required');
     assert.ok(!isShown(byId(before, 'record-wrap')), 'during the course the box stays hidden and every attempt is saved');
   });
 
@@ -1296,16 +1319,8 @@ export async function engineSuite(lesson) {
     assert.ok(existsSync(join(resolve(dirname(pagePath), '..'), 'index.html')), 'the hub page exists one folder up');
   });
 
-  await T('Bandwidth Brothers banner and the class photo use the shared ../assets images (on disk), landing view only, hidden in print', () => {
-    const m = builtHtml.match(/<div class="banner">\s*<picture>([\s\S]*?)<\/picture>\s*<\/div>/);
-    assert.ok(m, 'banner picture markup');
-    assert.ok(builtHtml.indexOf('<div class="banner">') < builtHtml.indexOf('<header'), 'banner precedes the hero');
-    assert.match(m[1], /<source media="\(max-width: 800px\)" srcset="\.\.\/assets\/banner-800\.jpg 1x, \.\.\/assets\/banner-1600\.jpg 2x">/);
-    const img = m[1].match(/<img\b[^>]*>/)[0];
-    assert.match(img, /\bsrcset="\.\.\/assets\/banner-1600\.jpg 1x"/);
-    assert.match(img, /\bwidth="1600"/); assert.match(img, /\bheight="900"/);
-    assert.match(img, /\bfetchpriority="high"/);
-    assert.match(img, /\balt="Bandwidth Brothers banner"/);
+  await T('the class photo uses the shared ../assets images (on disk), landing view only, hidden in print; the large banner stays on the home page', () => {
+    assert.ok(!builtHtml.includes('<div class="banner">'), 'no banner on a quiz page');
     const photo = builtHtml.match(/<figure class="class-photo">([\s\S]*?)<\/figure>/);
     assert.ok(photo, 'class photo figure');
     const photoImg = photo[1].match(/<img\b[^>]*>/)[0];
@@ -1315,11 +1330,9 @@ export async function engineSuite(lesson) {
     assert.match(photoImg, /\balt="SOAC 52 - 2026 class group photo"/);
     assert.equal(photo[1].match(/<figcaption>([\s\S]*?)<\/figcaption>/)[1], 'SOAC 52 - 2026');
     const found = new Set([...builtHtml.matchAll(/\b(?:src|srcset)="([^"]*)"/g)].flatMap(x => x[1].split(',').map(p => p.trim().split(/\s+/)[0])).filter(p => /\.jpg$/.test(p)));
-    assert.deepEqual([...found].sort(), ['../assets/banner-1600.jpg', '../assets/banner-800.jpg', '../assets/class-photo-1600.jpg', '../assets/class-photo-800.jpg']);
+    assert.deepEqual([...found].sort(), ['../assets/class-photo-1600.jpg', '../assets/class-photo-800.jpg']);
     for (const file of found) assert.ok(existsSync(resolve(dirname(pagePath), file)), `${file} must exist`);
     const css = builtHtml.match(/<style>([\s\S]*?)<\/style>/)[1];
-    // Plate I keeps the approved title-and-soldiers frame on all screen sizes.
-    assert.match(css, /\.banner img \{[^}]*height: auto;[^}]*aspect-ratio: 1127 \/ 291; object-fit: cover; object-position: 50% 62%; max-height: none;/);
     assert.match(css, /\.class-photo \{[^}]*max-width: var\(--page-max\);/);
     assert.match(css, /@media print \{[\s\S]*\.banner, \.class-photo[^{]*\{ display: none !important; \}/);
     assert.match(css, /body:not\(\[data-view="landing"\]\) \.banner, body:not\(\[data-view="landing"\]\) \.class-photo \{ display: none; \}/);
@@ -2078,6 +2091,20 @@ export async function engineSuite(lesson) {
     assert.equal(app.document.activeElement?.id, 'difficulty-heading');
     assert.equal(isShown(help), false);
     assert.equal(press(app, 's').defaultPrevented, false, 'S is off in the landing view so the name field can be typed in');
+  });
+
+  await T('keyboard: quiz keys do nothing while the Contents sheet is open', () => {
+    const app = loadApp(baseHtml);
+    startConfirmed(app, 'easy');
+    const sheet = byId(app, 'site-contents');
+    let open = true;
+    sheet.hidePopover = () => { open = false; };
+    sheet.matches = selector => selector === ':popover-open' && open;
+    for (const key of ['ArrowRight', 'a', '1', 'Enter']) assert.equal(press(app, key).defaultPrevented, false, key + ' is left alone');
+    assert.equal(attemptOf(app).responses[0].selected, null, 'nothing is selected behind the sheet');
+    sheet.hidePopover();
+    press(app, 'a');
+    assert.equal(attemptOf(app).responses[0].selected, 0, 'the keys work again once it closes');
   });
 
   await T('keyboard: exactly one keydown listener, never re-registered by retakes, practice retries or resets', () => {

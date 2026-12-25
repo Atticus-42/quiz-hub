@@ -491,8 +491,7 @@ test('markup: landmarks, headings, labelled filter group, viewport, lang', () =>
   for (const tag of ['<header', '<main id="main"', 'aria-labelledby="modules-heading"', 'aria-labelledby="exams-heading-module-2"', 'aria-labelledby="exams-heading-module-4"', 'aria-labelledby="history-heading"']) assert.ok(html.includes(tag), tag);
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
   assert.match(html, /role="group" aria-label="Filter history by mode"/);
-  assert.match(html, /<p class="eyebrow">Philippine Army · Mastery Quizzes<\/p>/);
-  assert.match(html, /<h1>Choose your module, then your exam<\/h1>/);
+  assert.match(html, /<h1>What SOAC 52 learned, kept for the next signal officer<\/h1>/);
   assert.match(html, /<h2 id="modules-heading" tabindex="-1">.*Choose your module<\/h2>/);
   for (const id of ['module-2', 'module-4']) {
     assert.match(html, new RegExp(`<a class="module-card" id="pick-${id}" href="#${id}" aria-labelledby="pick-title-${id}" aria-describedby="[^"]*overview-${id}"`), `module card ${id}`);
@@ -715,8 +714,12 @@ test('"unknown lesson" for a whole module shows Not available yet, never a page 
 });
 
 test('footer and header link discreetly to the class page and the instructor view; an empty endpoint never fetches', async () => {
-  assert.match(html, /<a class="hero-link" id="class-link" href="class\/">Our class: Bandwidth Brothers<\/a>/);
-    assert.match(html, /<p class="hero-nav"><a class="hero-link" id="schedule-link" href="schedule\/\?v=day-picker-2">This week's schedule<\/a>/, 'the header links to this week\'s schedule first');
+  // Home order: whose site it is, three ways in, the finder and modules, the exams, Daily Stoic, then class scores.
+  const order = ['<h1>', 'id="ways"', 'id="choose-module"', 'id="finder"', 'class="module-grid"', 'id="module-2"', 'id="brief"', 'id="history-section"'].map(mark => html.indexOf(mark));
+  assert.ok(order.every(at => at > 0), order.join());
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.doesNotMatch(html, /This week's schedule|Forty-four lessons|Reviewer 101/);
+  assert.match(html, /<p>\d+ lesson reviewers and \d+ practice exams, a reference library/);
   const footer = html.match(/<footer class="site-footer">([\s\S]*?)<\/footer>/);
   assert.ok(footer, 'a footer follows the class photo');
   assert.ok(html.indexOf('<figure class="class-photo">') < html.indexOf('<footer class="site-footer">'), 'the footer links sit right below the class photo');
