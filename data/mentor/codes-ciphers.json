@@ -1,0 +1,10 @@
+[
+ {
+  "head": "The eight cipher systems in the lesson",
+  "text": "Direct standard (DSACS, Substitution, lesson pages 1–2): Slide the alphabet left or right. The lesson counts the starting position as 1.\nReverse standard (RSACS, Substitution, lesson pages 2): Reverse the alphabet, beginning with the letter at the indicated position.\nKeyword mixed (KEYWORD, Substitution, lesson pages 4): Keep each key letter once, then append the unused alphabet.\nDecimation (DECIMATION, Substitution, lesson pages 3): Count around the keyed alphabet, removing every selected letter as you go.\nNumerical key mixed (NUMERICAL, Substitution, lesson pages 5–6): Rank the unique key letters alphabetically, then read their columns in rank order.\nPlayfair (PLAYFAIR, Digraph, lesson pages 6–7): Use a 5 × 5 square and work in pairs. I and J share one cell.\nSingle transposition (SINGLE, Transposition, lesson pages 8–10): Write across the grid, then read down columns in numbered order.\nDouble transposition (DOUBLE, Transposition, lesson pages 10–12): Apply two column orders. Decipher in the reverse order: key 2, then key 1."
+ },
+ {
+  "head": "What each cipher needs",
+  "text": "Direct standard: indicator count 1 to 26 and a shift direction (right is ROMEO, left is LIMA). Reverse standard: indicator count. Keyword mixed: the key phrase. Decimation: the key phrase and the interval. Numerical key mixed: the key phrase. Playfair: the key phrase. Single transposition: key 1, the column order. Double transposition: key 1 and key 2, each a column order. These are classroom ciphers for exercises; they do not protect real messages."
+ }
+]

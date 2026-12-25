@@ -1,4 +1,5 @@
 // The build: template filling, validators, lesson loading, generated pages, and every question bank.
+import { MENTOR_PAGE, mentorPage } from '../mentor.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -102,7 +103,8 @@ export async function buildSuite({ lessons, modules }) {
     const howtoPages = JSON.parse(readFileSync(join(ROOT, 'data/howto.json'), 'utf8')).map(guide => `how-to/${guide.id}/index.html`);
     const actualPages = ['comprehensive-reviewer/all/index.html', ...JSON.parse(readFileSync(join(ROOT, 'data/actual-exams.json'), 'utf8')).exams.map(exam => `comprehensive-reviewer/${exam.slug}/index.html`)];
     const studyPages = ['comprehensive-reviewer/index.html', ...howtoPages, 'how-to/index.html', 'los-radios/index.html', 'library/index.html', 'library/unit-organization/index.html', 'library/unit-organization/search.json', ...JSON.parse(readFileSync(join(ROOT, 'data/unit-organization-pages.json'), 'utf8')).map(page => `library/unit-organization/${page.key}/index.html`), 'reviewer/index.html', 'reviewer/cards/index.html', ...lessons.filter(lesson => !lesson.pool && !(lesson.prominent && lesson.order === 0)).map(lesson => `reviewer/${lesson.key}/index.html`)];
-    assert.deepEqual(Object.keys(pages).sort(), [...expectedPages, ...studyPages, ...actualPages].sort());
+    const mentorFiles = ['mentor/index.json', ...[...expectedPages, ...studyPages].filter(path => MENTOR_PAGE.test(path)).map(path => `mentor/${mentorPage(path, '').key}.json`)];
+    assert.deepEqual(Object.keys(pages).sort(), [...expectedPages, ...studyPages, ...actualPages, ...mentorFiles].sort());
     for (const slug of ['isr', 'armor', 'field-artillery', 'army-operations', 'signal-support', 'joint-signal', 'coalition-signal', 'combined']) assert.ok(expectedPages.includes(`${slug}/index.html`), slug);
     for (const [path, html] of Object.entries(pages)) {
       assert.equal(readFileSync(join(ROOT, path), 'utf8'), html, `${path} is stale: run node scripts/build.mjs`);

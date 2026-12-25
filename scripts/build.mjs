@@ -16,6 +16,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadStudy, renderStudyPages, studyQuizLinks } from './study.mjs';
 import { ACTUAL_LABEL, ACTUAL_NOTE, REVIEWER_SLUG, REVIEWER_TITLE, actualExamData, displayDate, examCitation } from './actual-exams.mjs';
+import { mentorPages } from './mentor.mjs';
 import { loadStoic, noTimetableFeed, dailyStoicFeed, stoicEntryFiles, STOIC_EPOCH } from './stoic.mjs';
 
 export const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -1480,6 +1481,8 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
   if (existsSync(join(root, 'data', 'stoic.json'))) pages['schedule/no-timetable.json'] = JSON.stringify(noTimetableFeed(loadStoic(root), activities, loadSchedule(root, undefined, { allDays: true }).days.at(-1).date), null, 1) + '\n';
   if (existsSync(join(root, 'data', 'stoic.json'))) pages['schedule/daily-stoic.json'] = JSON.stringify(dailyStoicFeed(loadStoic(root))) + '\n';
   if (existsSync(join(root, 'data', 'stoic.json'))) stoicEntryFiles(loadStoic(root)).forEach((entry, i) => { pages[`schedule/stoic/${i}.json`] = JSON.stringify(entry) + '\n'; });
+  // What the Telegram bot reads to answer questions: the text of the reviewer, How To, LOS Radios and cipher pages.
+  Object.assign(pages, mentorPages(root, pages));
   pages['instructor/items.json'] = JSON.stringify(instructorData(modules, lessons, actual)) + '\n';
   pages['refresher/questions.json'] = JSON.stringify(refresherData(modules, lessons)) + '\n';
   if (write) {

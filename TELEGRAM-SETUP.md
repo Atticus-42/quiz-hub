@@ -37,3 +37,14 @@ Local preview: `node scripts/telegram-schedule.mjs --preview` (prints the struct
 Tests: `node --test scripts/test/telegram-schedule.test.mjs`
 
 To stop posts, disable the workflow in GitHub Actions or remove its bot token secret.
+
+## Asking MAJ WINTERS (December 2026)
+
+- The build writes what the bot knows to `mentor/`: `mentor/index.json` (which page uses which words) and one `mentor/<page>.json` per page. The text comes from the reviewer lessons, the How To guides, LOS Radios and Codes & Ciphers (`scripts/mentor.mjs`), plus the extra notes in `data/mentor/` (LOS Radios verdicts and radio catalog, cipher systems). The Worker reads these files from `main`, so a lesson change reaches the bot within about an hour of a push. No Worker change is needed.
+- The class roster, gallery, scores, graded-exam questions and Unit Organization are never written there. `scripts/test/mentor.test.mjs` checks this.
+- For each question the Worker picks up to three pages, sends them to `gemini-4-hydrogen`, and falls back to the model in `GEMINI_MODEL` if that one is limited or unavailable. Both are on Google's free tier.
+- It reads photos and voice messages (5 MB) and PDF, Word, Excel, PowerPoint and text files (10 MB), sent with a question or in the message being replied to.
+- Cipher answers come from the site's own `src/cipher/engine.mjs`, copied into the Worker. If that file changes, the Worker must be rebuilt.
+- Pictures come from Wikipedia and Wikimedia Commons (free licences only). A second check by Gemini must agree that the picture shows the subject, and the credit is in the caption. If anything fails, only the written answer is sent.
+- Limits: 20 questions per person and 100 in total each day, ten seconds apart. The last eight exchanges are kept for up to three days.
+- To undo the Worker change, roll back to version `c3572740` under Deployments. The nightly Daily Stoic code is the same in both.

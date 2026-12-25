@@ -1,0 +1,90 @@
+[
+ {
+  "head": "What LOS Radios does",
+  "text": "LOS Radios checks radio line of sight and link budgets for VHF and UHF radios over Philippine terrain. It checks a link between two points, finds relay hills, draws coverage maps and shows terrain profiles. It uses the Longley-Rice (ITM) propagation model with land cover and a forest correction. It has no HF prediction yet. It runs on Android 11 or later, in a browser, and as a command-line tool for AI agents. Results are planning estimates and do not replace a field test."
+ },
+ {
+  "head": "What the LOS Radios verdicts mean",
+  "text": "GOOD: the weaker direction has 10 dB or more to spare.\nMARGINAL: 0 to under 10 dB to spare; expect drop-outs.\nNO LINK: below 0 dB, or a radio cannot tune the link frequency at one end.\nNO DATA: the terrain for the path is not installed; it is never reported as GOOD.\nPROVISIONAL: ground data is still loading.\nAnything left out (radio, power, antenna, height, foliage, frequency) takes the app default."
+ },
+ {
+  "head": "LOS Radios relays, positions and towers",
+  "text": "Relay hills are listed only when they beat the direct link, least climb first. Positions can be a 10-digit MGRS grid or latitude and longitude. Phone tower positions from OpenCelliD are crowd estimates; Smart and Globe site lists and OpenStreetMap masts are surveyed positions (Luzon site lists only). The app calculates on the device, so positions stay there. Do not send real unit positions to this chat; check them in the app."
+ },
+ {
+  "head": "Improving a weak link",
+  "text": "When LOS Radios shows MARGINAL or NO LINK: raise the antenna, move to higher ground or away from the obstruction shown in the terrain profile, use a better antenna, raise the power, try a lower frequency within the radio band when foliage or terrain blocks the path, or add a relay. Check the change again in the app, then confirm on the ground."
+ },
+ {
+  "head": "Radios in the LOS Radios catalog: L3Harris",
+  "text": "Falcon III RF-7800V-HH: handheld, 30-108 MHz, power 0.25, 1, 2, 5, 10 W\nFalcon III RF-7800V-V51X: vehicle, 30-108 MHz, power 5, 20, 50 W\nFalcon III RF-7800M-MP: manpack, 30-2000 MHz, power 20 W (some values estimated)\nRetransmission pair (two RF-7800V-HH): handheld, 30-108 MHz, power 0.25, 1, 2, 5, 10 W (some values estimated)\nFalcon III AN/PRC-152A  30: handheld, 30-152 MHz, power 0.25, 5 W\nFalcon III AN/PRC-152A  152: handheld, 152-243 and 270-291 and 318-512 MHz, power 0.25, 5 W\nFalcon III AN/PRC-117G(V)1  30: manpack, 30-152 MHz, power 10 W (some values estimated)\nFalcon III AN/PRC-117G(V)1  152: manpack, 152-243 and 270-292 and 320-360 and 380-512 MHz, power 10 W (some values estimated)"
+ },
+ {
+  "head": "Radios in the LOS Radios catalog: Harris",
+  "text": "Falcon II RF-5800V-HH: handheld, 30-108 MHz, power 0.25, 2, 5 W\nSMVRS (two RF-5800V-HH): handheld, 30-108 MHz, power 0.25, 2, 5 W (some values estimated)\nRF-5800-RU Tactical Retransmission Unit: repeater, 30-50 and 65-108 MHz, power 0.2, 1.5, 4 W"
+ },
+ {
+  "head": "Radios in the LOS Radios catalog: Elbit Systems",
+  "text": "E-LynX HH (handheld): handheld, 30-512 MHz, power 0.25, 1, 5 W\nE-LynX PNR-1000: handheld, 225-512 MHz, power 0.5, 1, 2 W\nE-LynX MP / MP-D (manpack): manpack, 30-512 MHz, power 0.25, 5, 10 W\nE-LynX VS-50H (vehicular): vehicle, 30-512 and 960-1800 MHz, power 0.25, 5, 50 W"
+ },
+ {
+  "head": "Radios in the LOS Radios catalog: US Army (Magnavox/Motorola etc.)",
+  "text": "AN/PRC-77: manpack, 30-75.95 MHz, power 1.3 W (some values estimated)"
+ },
+ {
+  "head": "Radios in the LOS Radios catalog: US Army (Motorola)",
+  "text": "AN/PRC-126: handheld, 30-87.975 MHz, power 1 W"
+ },
+ {
+  "head": "Radios in the LOS Radios catalog: Motorola",
+  "text": "GP328 LB 29.7: handheld, 29.7-42 MHz, power 6 W\nGP328 LB 35: handheld, 35-50 MHz, power 6 W\nGP328 VHF: handheld, 136-174 MHz, power 5 W\nGP328 UHF 330: handheld, 330-400 MHz, power 4 W\nGP328 UHF 403: handheld, 403-470 MHz, power 4 W\nGP328 UHF 450: handheld, 450-527 MHz, power 4 W\nGP338 LB 29.7: handheld, 29.7-42 MHz, power 6 W\nGP338 LB 35: handheld, 35-50 MHz, power 6 W\nGP338 VHF: handheld, 136-174 MHz, power 5 W\nGP338 UHF 330: handheld, 330-400 MHz, power 4 W\nGP338 UHF 403: handheld, 403-470 MHz, power 4 W\nGP338 UHF 450: handheld, 450-527 MHz, power 4 W\nGM338 VHF 136: base, 136-174 MHz, power 1, 5, 10, 25 W\nGM338 VHF 136: base, 136-174 MHz, power 25, 45 W\nGM338 UHF 403: base, 403-470 MHz, power 1, 5, 10, 25 W\nGM338 UHF 403: base, 403-470 MHz, power 25, 40 W\nCP1660 VHF: handheld, 136-174 MHz, power 1, 5 W\nCP1660 UHF 350: handheld, 350-390 MHz, power 1, 4 W\nCP1660 UHF 403: handheld, 403-438 MHz, power 1, 4 W\nCP1660 UHF 435: handheld, 435-480 MHz, power 1, 4 W\nMOTOTRBO XiR P3688 VHF: handheld, 136-174 MHz, power 1, 5 W\nMOTOTRBO XiR P3688 UHF 350: handheld, 350-400 MHz, power 1, 4 W\nMOTOTRBO XiR P3688 UHF 403: handheld, 403-470 MHz, power 1, 4 W\nMOTOTRBO XiR P8668i VHF: handheld, 136-174 MHz, power 1, 5 W\nMOTOTRBO XiR P8668i UHF: handheld, 403-527 MHz, power 1, 4 W\nMOTOTRBO SLR 5500 VHF: repeater, 136-174 MHz, power 1, 50 W\nMOTOTRBO SLR 5500 UHF 300: repeater, 300-360 MHz, power 1, 50 W\nMOTOTRBO SLR 5500 UHF 350: repeater, 350-400 MHz, power 1, 50 W\nMOTOTRBO SLR 5500 UHF 403: repeater, 403-470 MHz, power 1, 5, 10, 25, 50 W\nMOTOTRBO SLR 5500 UHF 450: repeater, 450-527 MHz, power 1, 5, 10, 25, 50 W\nAPX 900 VHF: handheld, 136-174 MHz, power 1, 5 W\nAPX 900 UHF 380: handheld, 380-480 MHz, power 1, 5 W\nAPX 900 UHF 450: handheld, 450-520 MHz, power 1, 5 W\nSRX 2200 VHF: handheld, 136-174 MHz, power 1, 2, 4, 6 W\nSRX 2200 UHF R: handheld, 380-470 MHz, power 0.25, 1, 2, 4, 5 W\nSRX 2200 (P25 portable): handheld, 763-776 and 851-870 MHz, power 0.25, 1, 2, 2.5 W\nGTR 8000 UHF R 380: repeater, 380-435 MHz, power 2, 10, 25, 50, 110 W (some values estimated)\nGTR 8000 UHF R 435: repeater, 435-524 MHz, power 2, 10, 25, 50, 110 W (some values estimated)\nAPX 6000 VHF: handheld, 136-174 MHz, power 1, 2, 5, 6 W\nAPX 6000 UHF R 380: handheld, 380-470 MHz, power 1, 2, 3, 5 W\nAPX 6000 UHF R 450: handheld, 450-520 MHz, power 1, 2, 3, 5 W\nAPX 6000 (P25 portable): handheld, 763-776 and 851-870 MHz, power 1, 2, 3 W\nAPX 6500 VHF 136: vehicle, 136-174 MHz, power 10, 25, 50 W\nAPX 6500 VHF 136: vehicle, 136-174 MHz, power 25, 50, 110 W\nAPX 6500 UHF R 380: vehicle, 380-470 MHz, power 10, 25, 40 W\nAPX 6500 UHF R 380: vehicle, 380-470 MHz, power 25, 50, 110 W\nAPX 6500 UHF R 450: vehicle, 450-520 MHz, power 10, 25, 45 W\nAPX 6500 (P25 mobile): vehicle, 764-776 and 851-870 MHz, power 10, 25, 30 W\nMOTOTRBO XiR M8668i VHF 136: base, 136-174 MHz, power 1, 25 W\nMOTOTRBO XiR M8668i VHF 136: base, 136-174 MHz, power 25, 45 W\nMOTOTRBO XiR M8668i UHF Band 403: base, 403-470 MHz, power 1, 25 W\nMOTOTRBO XiR M8668i UHF Band 403: base, 403-470 MHz, power 25, 40 W\nMOTOTRBO XiR M8668i UHF Band 450: base, 450-527 MHz, power 1, 40 W\nMOTOTRBO XiR M8668i: base, 350-400 MHz, power 1, 40 W\nMOTOTRBO XiR M3688 VHF 136: base, 136-174 MHz, power 1, 25 W\nMOTOTRBO XiR M3688 VHF 136: base, 136-174 MHz, power 25, 45 W\nMOTOTRBO XiR M3688 UHF 403: base, 403-470 MHz, power 1, 25 W\nMOTOTRBO XiR M3688 UHF 403: base, 403-470 MHz, power 25, 40 W\nMOTOTRBO SLR 1000 VHF: repeater, 136-174 MHz, power 1, 5, 10 W\nMOTOTRBO SLR 1000 UHF: repeater, 400-527 MHz, power 1, 5, 10 W\nMOTOTRBO SLR 8000 VHF: repeater, 136-174 MHz, power 1, 10, 25, 50, 100 W\nMOTOTRBO SLR 8000 UHF: repeater, 400-470 MHz, power 1, 10, 25, 50, 100 W\nMTR3000 VHF: repeater, 136-174 MHz, power 8, 25, 50, 100 W\nMTR3000 UHF R 403: repeater, 403-470 MHz, power 8, 25, 50, 100 W\nMTR3000 UHF R 470: repeater, 470-524 MHz, power 8, 25, 50, 100 W\nGTR 8000 VHF: repeater, 136-174 MHz, power 2, 10, 25, 50, 100 W"
+ },
+ {
+  "head": "Radios in the LOS Radios catalog: Kenwood",
+  "text": "TK-2000: handheld, 144-174 MHz, power 1, 5 W\nTK-3000 Type 1: handheld, 440-480 MHz, power 1, 4 W\nTK-3000 Type 2: handheld, 400-430 MHz, power 1, 4 W\nTK-2207: handheld, 136-174 MHz, power 1, 5 W\nTK-3207: handheld, 450-490 MHz, power 1, 4 W\nNX-1200: handheld, 136-174 MHz, power 1, 4, 5 W\nNX-1300: handheld, 400-470 MHz, power 0.25, 1, 4, 5 W\nTM-281A: vehicle, 144-148 MHz, power 25, 65 W\nNX-3720 VHF: base, 136-174 MHz, power 5, 30, 50 W\nNX-3820 UHF: base, 400-470 MHz, power 5, 30, 45 W\nTK-7302 VHF 136: base, 136-174 MHz, power 5, 25 W\nTK-7302H VHF 136: base, 136-174 MHz, power 5, 50 W\nTK-8302 UHF Type 400: base, 400-470 MHz, power 5, 25 W\nTK-8302H UHF Type 400: base, 400-470 MHz, power 5, 45 W\nTK-8302 UHF Type 450: base, 450-520 MHz, power 5, 25 W\nTK-8302H UHF Type 450: base, 450-520 MHz, power 5, 45 W\nNXR-710 VHF: repeater, 136-174 MHz, power 25, 50 W\nNXR-810 UHF: repeater, 400-470 MHz, power 25, 40 W\nTKR-750 VHF Type 146: repeater, 146-174 MHz, power 25, 50 W\nTKR-750 VHF Type 136: repeater, 136-150 MHz, power 25, 50 W\nTKR-850 UHF Type 450: repeater, 450-480 MHz, power 25, 40 W\nTKR-850 UHF Type 480: repeater, 480-512 MHz, power 25, 40 W"
+ },
+ {
+  "head": "Radios in the LOS Radios catalog: Icom",
+  "text": "IC-V82: handheld, 144-148 MHz, power 0.5, 4, 7 W\nIC-F1000 (VHF): handheld, 136-174 MHz, power 1, 2, 5 W\nIC-F2000 UHF 335: handheld, 335-380 MHz, power 1, 2, 4 W\nIC-F2000 UHF 400: handheld, 400-470 MHz, power 1, 2, 4 W\nIC-F2000 UHF 450: handheld, 450-512 MHz, power 1, 2, 4 W\nIC-V3500: vehicle, 144-148 MHz, power 5, 10, 25, 65 W\nIC-F5061 VHF: base, 136-174 MHz, power 50 W\nIC-F6061 UHF 400: base, 400-470 MHz, power 45 W\nIC-F6061 UHF 450: base, 450-512 MHz, power 45 W\nIC-FR5000 VHF: repeater, 136-174 MHz, power 5, 10, 25, 50 W\nIC-FR6000 UHF 400: repeater, 400-470 MHz, power 5, 10, 25, 50 W\nIC-FR6000 UHF 450: repeater, 450-512 MHz, power 5, 10, 25, 50 W\nIC-FR6000 UHF 450: repeater, 450-520 MHz, power 5, 10, 25, 50 W\nIC-FR6000 UHF 350: repeater, 350-400 MHz, power 5, 10, 25, 50 W"
+ },
+ {
+  "head": "Radios in the LOS Radios catalog: Hytera",
+  "text": "BD502i VHF: handheld, 136-174 MHz, power 1, 5 W\nBD502i UHF: handheld, 400-470 MHz, power 1, 4 W\nPD562i VHF: handheld, 136-174 MHz, power 1, 5 W (some values estimated)\nPD562i UHF: handheld, 400-470 MHz, power 1, 4 W (some values estimated)\nRD982 / RD982i VHF: repeater, 136-174 MHz, power 5, 50 W\nRD982 / RD982i UHF 350: repeater, 350-400 MHz, power 5, 50 W\nRD982 / RD982i UHF 400: repeater, 400-470 MHz, power 5, 50 W\nRD982 / RD982i UHF 450: repeater, 450-520 MHz, power 5, 50 W\nMD785i VHF 136: base, 136-174 MHz, power 1, 25 W\nMD785i VHF 136: base, 136-174 MHz, power 1, 50 W\nMD785i UHF 400: base, 400-470 MHz, power 1, 25 W\nMD785i UHF 400: base, 400-470 MHz, power 1, 45 W\nRD625 VHF: repeater, 136-174 MHz, power 1, 10, 25 W\nRD625 UHF: repeater, 400-470 MHz, power 1, 10, 25 W\nRD985 VHF: repeater, 136-174 MHz, power 5, 10, 25, 50 W\nRD985 UHF 350: repeater, 350-400 MHz, power 5, 10, 25, 50 W\nRD985 UHF 400: repeater, 400-470 MHz, power 5, 10, 25, 50 W\nRD985 UHF 450: repeater, 450-520 MHz, power 5, 10, 25, 50 W"
+ },
+ {
+  "head": "Radios in the LOS Radios catalog: Baofeng",
+  "text": "UV-5R: handheld, 136-174 and 400-520 MHz, power 1, 5 W\nUV-82: handheld, 136-174 and 400-520 MHz, power 1, 5 W\nBF-888S: handheld, 400-470 MHz, power 5 W (some values estimated)\nUV-9R Plus: handheld, 136-174 and 400-520 MHz, power 1, 4, 8 W (some values estimated)\nUV-5RM (Plus): handheld, 136-174 and 220-260 and 400-480 MHz, power 1, 5, 10 W (some values estimated)"
+ },
+ {
+  "head": "Radios in the LOS Radios catalog: Cignus (PH brand, rebadged)",
+  "text": "V85: handheld, 136-174 and 400-470 MHz, power 5 W (some values estimated)\nUV-85: handheld, 136-174 and 400-470 MHz, power 5 W (some values estimated)"
+ },
+ {
+  "head": "Radios in the LOS Radios catalog: Quansheng",
+  "text": "UV-K5: handheld, 136-174 and 400-470 MHz, power 5 W\nUV-K6: handheld, 136-174 and 400-470 MHz, power 5 W (some values estimated)\nTG-UV2 Plus: handheld, 136-174 and 350-390 and 400-470 MHz, power 10 W (some values estimated)"
+ },
+ {
+  "head": "Radios in the LOS Radios catalog: Radtel",
+  "text": "RT-470 (several variants): handheld, 136-180 and 200-260 and 350-400 and 400-520 MHz, power 10 W (some values estimated)"
+ },
+ {
+  "head": "Radios in the LOS Radios catalog: Retevis",
+  "text": "RT22: handheld, 400-480 MHz, power 1, 2 W (some values estimated)"
+ },
+ {
+  "head": "Radios in the LOS Radios catalog: TYT (Tytera)",
+  "text": "MD-380 VHF: handheld, 136-174 MHz, power 1, 5 W (some values estimated)\nMD-380 UHF: handheld, 400-480 MHz, power 1, 5 W (some values estimated)"
+ },
+ {
+  "head": "Radios in the LOS Radios catalog: AnyTone",
+  "text": "AT-D878UV: handheld, 136-174 and 400-480 MHz, power 1, 2.5, 5, 7 W (some values estimated)"
+ },
+ {
+  "head": "Radios in the LOS Radios catalog: Wouxun",
+  "text": "KG-UV9D (data for KG-UV9D Plus): handheld, 136-174 and 400-512 MHz, power 1, 2, 5 W"
+ },
+ {
+  "head": "Radios in the LOS Radios catalog: Thales",
+  "text": "AN/PRC-148 MBITR  30: handheld, 30-152 MHz, power 0.1, 0.5, 1, 3, 5 W\nAN/PRC-148 MBITR  152: handheld, 152-512 MHz, power 0.1, 0.5, 1, 3, 5 W"
+ }
+]
