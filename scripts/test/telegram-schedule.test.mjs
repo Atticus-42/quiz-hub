@@ -299,6 +299,8 @@ test('after the course MAJ WINTERS posts only the Daily Stoic, and the Worker fe
     const rich = formatRichSchedule({ days: [] }, date, undefined, bank, [{ when: 'x', title: 'Return To Unit', start: '2026-12-17', end: '2031-12-31' }]);
     const text = richText(rich);
     assert.equal(rich.blocks[1].text, 'Daily Stoic Reflection');
+    // The target date is the day after the post; the group must see the day it is sent.
+    assert.equal(rich.blocks[2].text[0], { '2026-12-17': '16 December 2026', '2027-03-01': '28 February 2027', '2031-08-15': '14 August 2031' }[date] + '\n');
     assert.doesNotMatch(text, /schedule|timetable|Training Directorate|Return To Unit/i, date + ': no schedule talk');
     assert.ok(text.includes(stoicEntry(bank, date).question));
     assert.equal(typeof rich.blocks[4].text, 'object', 'never an array, so the sender does not split it');

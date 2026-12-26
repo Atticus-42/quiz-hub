@@ -73,8 +73,12 @@ export function formatRichSchedule(data, date, title = 'Tomorrow’s Schedule', 
     { type: 'paragraph', text: [`${day ? `${day.day}, ` : ''}${label}\n`, { type: 'italic', text: 'Philippine time · Asia/Manila' }] },
     { type: 'divider' },
   ];
-  // After the course: no schedule talk, only the reflection under its own heading.
-  if (!day && afterCourse(stoic, date)) return { blocks: [header[0], { type: 'heading', size: 2, text: 'Daily Stoic Reflection' }, header[2], header[3], ...dailyStoicBlocks(stoic, stoicEntry(stoic, date))], skip_entity_detection: true };
+  // After the course: no schedule talk, only the reflection under its own heading. `date` is the day after the post
+  // and picks the reflection; the post shows the day it is sent.
+  const sentOn = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: '2-digit', month: 'long', year: 'numeric' })
+    .format(new Date(Date.parse(`${date}T00:00:00Z`) - 86400000));
+  if (!day && afterCourse(stoic, date)) return { blocks: [header[0], { type: 'heading', size: 2, text: 'Daily Stoic Reflection' },
+    { type: 'paragraph', text: [`${sentOn}\n`, header[2].text[1]] }, header[3], ...dailyStoicBlocks(stoic, stoicEntry(stoic, date))], skip_entity_detection: true };
   // No schedule: MAJ WINTERS keeps the slot with a short notice and the night's Stoic reflection.
   if (!day) return { blocks: [...header, ...noTimetableBlocks(stoic, activities, date)], skip_entity_detection: true };
   // Stable sort retains source order for simultaneous activities; never alter source data.
