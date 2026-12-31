@@ -302,13 +302,36 @@ export async function classSuite() {
     for (const word of ['Camarines', 'Pangasinan', 'Taguig', 'Isabela', 'Cabagan', 'Previous']) assert.doesNotMatch(text, new RegExp(word, 'i'), word);
   });
 
+  await T('graduation and honors match the general orders, by roster number, and show without a script', () => {
+    const honors = data.honors;
+    assert.deepEqual([honors.started, honors.graduated, honors.weeks], ['2026-09-21', '2026-12-16', 12]);
+    assert.deepEqual(honors.awards.map(award => award.members.length), [7, 1, 11, 3, 15, 26]);
+    const last = award => award.members.map(nr => data.roster[nr - 1].name.replace(/^.* [A-Z]\. /, ''));
+    assert.deepEqual(last(honors.awards[0]), ['Diolata', 'Paquiz', 'Marzan', 'Abdulhalim', 'Paasa', 'Trompeta', 'Salon']);
+    assert.deepEqual(last(honors.awards[1]), ['Aldamia']);
+    assert.deepEqual(last(honors.awards[2]), ['Gad-icon', 'Pabiania', 'Francisco', 'Vales', 'Guia', 'Toniza', 'Intoy', 'Raqueño', 'Ballaso', 'Yagyagan', 'Galasinao']);
+    assert.deepEqual(last(honors.awards[3]), ['Anub', 'Paasa', 'Intoy']);
+    assert.deepEqual(last(honors.awards[4]), ['Diolata', 'Gad-icon', 'Beduya', 'Aldamia', 'Vales', 'Guia', 'Regalario', 'Paquiz', 'Cosadio', 'Trompeta', 'Raqueño', 'Ballaso', 'Galasinao', 'Salon', 'Zamora']);
+    const still = html.replace(/<script[\s\S]*?<\/script>/g, '');
+    assert.match(still, /All 26 graduated on 16 December 2026\./);
+    assert.equal((still.match(/<div class="award">/g) || []).length, 6);
+    assert.match(still, /<p class="award-all">All 26 officers<\/p>/);
+    for (const [, href] of still.match(/<dl class="grading">[\s\S]*?<\/dl>/)[0].matchAll(/href="\.\.\/([^"]+)"/g)) assert.ok(existsSync(join(ROOT, href, 'index.html')), href);
+  });
+
+  await T('no individual rating, class standing, unit, address or number of a member is published', () => {
+    assert.deepEqual(html.match(/\b\d{2}\.\d{2}\b(?=%)/g), ['94.30'], 'only the class average');
+    assert.doesNotMatch(html, /\b0?9\d{9}\b|\b\d{1,2}ID\b|order of merit|class standing/i);
+    for (const member of data.roster) assert.deepEqual(Object.keys(member).sort(), ['commission', 'name', 'nr', 'rank']);
+  });
+
   await T('the class comes first: roster, positions, training directorate, then the school leadership of the time', () => {
     const doc = runPage(html).document;
     assert.match(html, /<h2 id="lead-heading">School leadership<\/h2>/);
     assert.match(html, /<h2 id="dir-heading">Training directorate<\/h2>/);
     assert.match(html, /<h2 id="org-heading">/);
     assert.match(html, /<h2 id="roster-heading">/);
-    const at = ['class="class-photo"', 'id="class-title"', 'id="roster-heading"', 'id="org-heading"', 'id="dir-heading"', 'id="lead-heading"'].map(mark => html.indexOf(mark));
+    const at = ['class="class-photo"', 'id="class-title"', 'id="roster-heading"', 'id="honors-heading"', 'id="org-heading"', 'id="dir-heading"', 'id="lead-heading"', 'id="grading-heading"'].map(mark => html.indexOf(mark));
     assert.deepEqual(at, [...at].sort((a, b) => a - b));
     assert.match(html, /<body class="night">/, 'the class page sits on night ground');
     assert.match(html, /As of the course, 2026\./);
@@ -447,7 +470,7 @@ export async function classSuite() {
     assert.match(html, /grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, 14rem\), 1fr\)\)/, 'cards reflow to one column on phones');
     assert.match(html, /\.table-wrap \{ max-width: 100%; overflow-x: auto; \}/);
     assert.match(html, /body \{[^}]*overflow-wrap: anywhere;/);
-      assert.deepEqual([...withoutFontPreloads(html.replace(/<nav class="(?:site-tabs wrap|bar-links)"[^>]*>[\s\S]*?<\/nav>/g, '')).matchAll(/\bhref="([^"]*)"/g)].map(m => m[1]), ['../assets/identity.css', '../', '../gallery/', '../schedule/?v=day-picker-2', '../gallery/']);
+      assert.deepEqual([...withoutFontPreloads(html.replace(/<nav class="(?:site-tabs wrap|bar-links)"[^>]*>[\s\S]*?<\/nav>/g, '')).matchAll(/\bhref="([^"]*)"/g)].map(m => m[1]), ['../assets/identity.css', '../', '../gallery/', '../schedule/?v=day-picker-2', ...['reviewer/tlp', 'reviewer/mdmp', 'reviewer/effectivecommunication', 'how-to/how-to-transfer-cpa-radio-plan', 'reviewer/manet', 'reviewer/propagation', 'reviewer/ceoicesi', 'reviewer/signalestimate', 'reviewer/signalplanning'].map(path => `../${path}/`), '../gallery/']);
       assert.doesNotMatch(html, /This week's schedule/);
     assert.doesNotMatch(withoutShareMeta(html), /https?:\/\//);
   });

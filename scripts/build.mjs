@@ -980,7 +980,7 @@ export function loadClass(root = ROOT) {
   const fail = message => { throw new Error(`${path}: ${message}`); };
   const text = value => typeof value === 'string' && value.trim() !== '';
   const allowed = (object, keys) => Object.keys(object).every(key => keys.includes(key));
-  if (!data || typeof data !== 'object' || !allowed(data, ['class', 'name', 'note', 'leadership', 'directorate', 'organization', 'roster'])) fail('only class, name, note, leadership, directorate, organization and roster are allowed');
+  if (!data || typeof data !== 'object' || !allowed(data, ['class', 'name', 'note', 'leadership', 'directorate', 'organization', 'honors', 'roster'])) fail('only class, name, note, leadership, directorate, organization, honors and roster are allowed');
   if (!text(data.class) || (data.name !== undefined && !text(data.name)) || (data.note !== undefined && typeof data.note !== 'string')) fail('class (and name, note) must be text');
   if (!Array.isArray(data.roster) || !data.roster.length) fail('roster must list the members');
   data.roster.forEach((member, index) => {
@@ -1025,6 +1025,14 @@ export function loadClass(root = ROOT) {
     if (positions.has(entry.position)) fail(`position ${entry.position} is listed twice`);
     positions.add(entry.position);
   });
+  const honors = data.honors;
+  const day = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+  if (honors !== undefined) {
+    if (!honors || !allowed(honors, ['started', 'graduated', 'weeks', 'average', 'from', 'awards']) || !day(honors.started) || !day(honors.graduated) || !Number.isInteger(honors.weeks) || !/^\d{2}\.\d{2}$/.test(honors.average || '') || !text(honors.from) || !Array.isArray(honors.awards) || !honors.awards.length) fail('honors must be { started, graduated, weeks, average, from, awards: [...] }');
+    for (const award of honors.awards) {
+      if (!award || !allowed(award, ['title', 'reason', 'members']) || !text(award.title) || !text(award.reason) || !Array.isArray(award.members) || !award.members.length || new Set(award.members).size !== award.members.length || !award.members.every(nr => Number.isInteger(nr) && nr >= 1 && nr <= data.roster.length)) fail('every award must be { title, reason, members } with members roster Nrs, each once');
+    }
+  }
   const serialized = JSON.stringify(data);
   for (const pattern of CLASS_FORBIDDEN) if (pattern.test(serialized)) fail(`contains text that looks like private data (${pattern})`);
   return data;
@@ -1066,9 +1074,33 @@ ${items}
     </section>`;
 }
 
+// Graduation and awards, in the page itself so they show without a script. An award given to everyone says so instead of
+// repeating the roster above it.
+export function renderHonors(data) {
+  const honors = data.honors;
+  if (!honors) return '';
+  const date = value => new Date(value + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const count = data.roster.length;
+  const rows = honors.awards.map(award => {
+    const people = award.members.length === count
+      ? `<p class="award-all">All ${count} officers</p>`
+      : `<ul class="award-names">${award.members.map(nr => data.roster[nr - 1]).map(member => `<li>${escapeHtml(member.name)}</li>`).join('')}</ul>`;
+    return `<div class="award"><div><h3>${escapeHtml(award.title)}</h3><p>${escapeHtml(award.reason)}</p></div>${people}</div>`;
+  }).join('\n        ');
+  return `<section class="sect honors" aria-labelledby="honors-heading">
+      <div class="sect-head"><h2 id="honors-heading">Graduation and honors</h2></div>
+      <div class="sect-body">
+        <p class="honors-lead">All ${count} graduated on ${date(honors.graduated)}.</p>
+        <p class="section-intro">They came from ${escapeHtml(honors.from)}. The course ran ${honors.weeks} weeks from ${date(honors.started)}, and the class finished with an average of ${escapeHtml(honors.average)}%.</p>
+        ${rows}
+      </div>
+    </section>`;
+}
+
 export function renderClass(template, data, { base = '', playlist = null } = {}) {
   return fillTemplate(template, {
     PLAYLIST: renderPlaylistTracks(playlist),
+    HONORS: renderHonors(data),
     BASE_CSS: baseCss(base, '../assets/'),
     FONT_PRELOAD: fontPreloads('../assets/'),
     CLASS_COUNT: String(data.roster.length),

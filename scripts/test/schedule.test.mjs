@@ -41,7 +41,7 @@ export async function scheduleSuite({ lessons }) {
     const after = runPage(page, { globals: { __SCHEDULE_NOW: '2026-12-20T09:00' } }).document;
     assert.equal(after.getElementById('schedule-title').textContent, 'Training log');
     assert.equal(after.getElementById('now-next').hidden, true, 'no Now / Next once the course is over');
-    assert.match(after.getElementById('archive-note')?.textContent ?? '', /SOAC 52 ran from 5 October to 16 December 2026/, 'a note explains the record');
+    assert.match(after.getElementById('archive-note')?.textContent ?? '', /SOAC 52 ran from 21 September to 16 December 2026/, 'a note explains the record');
     const before = runPage(page, { globals: { __SCHEDULE_NOW: '2026-12-01T09:00' } }).document;
     assert.equal(before.getElementById('schedule-title').textContent, 'Training log');
     assert.equal(before.getElementById('archive-note'), null);
