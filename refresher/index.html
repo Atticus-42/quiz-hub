@@ -486,10 +486,15 @@
           <button type="button" class="chip" id="length-30" aria-pressed="true">30 minutes<small>25 questions</small></button>
           <button type="button" class="chip" id="length-60" aria-pressed="false">60 minutes<small>45 questions</small></button>
         </fieldset>
+        <fieldset class="control-group" id="source-group">
+          <legend class="control-label">Which questions?</legend>
+          <button type="button" class="chip" id="source-lessons" aria-pressed="true">Lesson questions<small>Practice banks</small></button>
+          <button type="button" class="chip" id="source-graded" aria-pressed="false">Past exam questions<small>Our 15 graded exams</small></button>
+        </fieldset>
         <div class="actions"><button type="button" id="start" disabled>Start the check</button></div>
         <noscript><p class="status">JavaScript is needed to run the check.</p></noscript>
         <p id="status" class="status" role="status" aria-live="polite">Loading the questions…</p>
-        <p class="privacy">Every module is represented. Questions the class missed most often come up more often when that information can be reached; otherwise they are drawn evenly. Nothing you answer is sent anywhere or added to the class history. This device keeps a short record of your past rust checks (date and score per module) so you can see your trend; it never leaves this browser.</p>
+        <p class="privacy">Every module with questions is represented. Lesson questions the class missed most often come up more often when that information can be reached; otherwise, and for past exam questions, the draw is even. Nothing you answer is sent anywhere or added to the class history. This device keeps a short record of your past rust checks (date and score per module) so you can see your trend; it never leaves this browser.</p>
         <div id="past" hidden>
           <h3 id="past-heading">Your past rust checks</h3>
           <div class="table-wrap">
@@ -538,7 +543,7 @@
         </div>
         <div id="review-block" hidden>
           <h3 id="review-heading">Review what faded</h3>
-          <p class="section-intro">Open the reviewer for key points, then take the lesson quiz.</p>
+          <p class="section-intro" id="review-intro">Open the reviewer for key points, then take the lesson quiz.</p>
           <ul class="review-list" id="review-list"></ul>
         </div>
         <div id="missed-block" hidden>
@@ -561,7 +566,7 @@
     // Only read here (GET ?action=items): the most-missed counts that weight the draw. This page never posts.
     var HISTORY_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwTNNYOiebIGo46PzM3fUA9VT6XnS740D72prOPg-0OJ5Kvg4W8LVl-xJEo_gxImxqnmg/exec';
     var ENDPOINT = String(HISTORY_ENDPOINT || '').trim();
-    var DATA_URL = 'questions.json';
+    var DATA_URLS = { lessons: 'questions.json', graded: 'graded.json' };
     var LENGTHS = { 10: 10, 30: 25, 60: 45 };   // minutes -> questions
     var HELD_PERCENT = 70;                      // a module is held at this share correct or better
     var PRIOR_WEIGHT = 5;                       // attempts' worth of the class-wide miss rate added to every question
@@ -781,14 +786,16 @@
       if (!entry.m || typeof entry.m !== 'object' || Array.isArray(entry.m)) return null;
       var modules = {};
       var ids = Object.keys(entry.m);
-      if (!ids.length || ids.length > 9) return null;
+      if (!ids.length || ids.length > 10) return null;
       for (var i = 0; i < ids.length; i++) {
         var pair = entry.m[ids[i]];
-        if (!/^(?:module-[1-8]|supplemental)$/.test(ids[i]) || !Array.isArray(pair) || pair.length !== 2) return null;
+        if (!/^(?:module-[1-8]|supplemental|mixed)$/.test(ids[i]) || !Array.isArray(pair) || pair.length !== 2) return null;
         if (!wholeNumber(pair[1], 100) || pair[1] < 1 || !wholeNumber(pair[0], pair[1])) return null;
         modules[ids[i]] = [pair[0], pair[1]];
       }
-      return { d: entry.d, n: entry.n, c: entry.c, m: modules };
+      var clean = { d: entry.d, n: entry.n, c: entry.c, m: modules };
+      if (entry.s === 'graded') clean.s = 'graded';   // records without it are lesson questions
+      return clean;
     }
     function readHistory() {
       var storage = deviceStorage();
@@ -837,7 +844,9 @@
     // ----- Page state -----
 
     var state = {
-      data: null,            // questions.json once loaded
+      source: 'lessons',     // lessons | graded
+      loaded: {},            // each question file once read
+      data: null,            // the chosen question file once loaded
       dataStatus: 'loading', // loading | ready | error
       weights: null,
       itemsStatus: ENDPOINT ? 'loading' : 'off', // loading | ready | none | off
@@ -863,9 +872,11 @@
     }
     function renderSetup() {
       [10, 30, 60].forEach(function (minutes) { byId('length-' + minutes).setAttribute('aria-pressed', state.minutes === minutes ? 'true' : 'false'); });
+      ['lessons', 'graded'].forEach(function (source) { byId('source-' + source).setAttribute('aria-pressed', state.source === source ? 'true' : 'false'); });
       byId('start').disabled = state.dataStatus !== 'ready';
       if (state.dataStatus === 'loading') setStatus('Loading the questions…');
       else if (state.dataStatus === 'error') setStatus('The questions could not be loaded. Check your connection and refresh the page.', true);
+      else if (state.source === 'graded') setStatus(LENGTHS[state.minutes] + ' of ' + state.data.questions.length + ' past exam questions, drawn evenly across the modules we were examined on.');
       else setStatus(LENGTHS[state.minutes] + ' questions from every module' + (state.itemsStatus === 'ready' ? ', leaning toward what the class missed most.' : '.'));
       var history = readHistory();
       byId('past').hidden = history.length === 0;
@@ -874,7 +885,7 @@
         var held = ids.filter(function (id) { return isHeld(entry.m[id][0], entry.m[id][1]); }).length;
         var row = make('tr');
         row.appendChild(make('th', null, entry.d)).setAttribute('scope', 'row');
-        row.appendChild(make('td', 'num', entry.n));
+        row.appendChild(make('td', 'num', entry.n + (entry.s === 'graded' ? ' past exam' : '')));
         row.appendChild(make('td', 'num', entry.c + ' (' + Math.round(entry.c * 100 / entry.n) + '%)'));
         row.appendChild(make('td', 'num', held + ' of ' + ids.length));
         return row;
@@ -1047,7 +1058,7 @@
     function start(minutes, rng) {
       if (!state.data || !LENGTHS[minutes]) return false;
       state.minutes = minutes;
-      var questions = sample(state.data, LENGTHS[minutes], state.weights, rng || Math.random);
+      var questions = sample(state.data, LENGTHS[minutes], state.source === 'graded' ? null : state.weights, rng || Math.random);
       state.attempt = { questions: questions, answers: questions.map(function () { return { selected: null, checked: false }; }), index: 0 };
       state.results = null;
       show('quiz');
@@ -1060,7 +1071,7 @@
       if (state.dataStatus !== 'ready') return Promise.resolve(false);
       byId('start').disabled = true;
       setStatus('Choosing your questions…');
-      var wait = itemsPromise ? withTimeout(itemsPromise, ITEMS_WAIT_MS) : Promise.resolve(null);
+      var wait = itemsPromise && state.source === 'lessons' ? withTimeout(itemsPromise, ITEMS_WAIT_MS) : Promise.resolve(null);
       return track(wait.then(function () {
         byId('start').disabled = false;
         return start(state.minutes);
@@ -1077,8 +1088,10 @@
       var total = answers.length;
       var entry = { d: today(), n: total, c: correct, m: {} };
       modules.forEach(function (module) { entry.m[module.id] = [module.correct, module.total]; });
+      if (state.source === 'graded') entry.s = 'graded';
       var history = readHistory();
-      var previous = history.length ? history[history.length - 1] : null;
+      // Compare like with like: the last check of the same kind of question.
+      var previous = history.filter(function (past) { return past.s === entry.s; }).pop() || null;
       var saved = writeHistory(history.concat([entry]));
       state.results = { correct: correct, total: total, modules: modules, saved: saved };
 
@@ -1109,14 +1122,18 @@
 
       var faded = modules.filter(function (module) { return !module.held; });
       byId('review-block').hidden = faded.length === 0;
+      byId('review-intro').textContent = state.source === 'graded' ? 'Take the exam these questions came from; it explains every answer.' : 'Open the reviewer for key points, then take the lesson quiz.';
       setChildren(byId('review-list'), faded.map(function (module) {
         var item = make('li');
         item.appendChild(make('h3', null, module.title + (module.note && module.id !== 'supplemental' ? ' · ' + module.note : '')));
         module.lessons.forEach(function (lesson) {
           var line = make('p', 'lesson-links');
           line.appendChild(make('span', 'lesson-name', lesson.name + ' (' + lesson.missed + ' missed)'));
-          line.appendChild(link('../reviewer/' + lesson.key + '/', 'Reviewer', lesson.name + ' reviewer'));
-          line.appendChild(link('../' + lesson.slug + '/', 'Lesson quiz', lesson.name + ' quiz'));
+          if (state.source === 'graded') line.appendChild(link('../' + lesson.slug + '/', 'Take this exam', lesson.name));
+          else {
+            line.appendChild(link('../reviewer/' + lesson.key + '/', 'Reviewer', lesson.name + ' reviewer'));
+            line.appendChild(link('../' + lesson.slug + '/', 'Lesson quiz', lesson.name + ' quiz'));
+          }
           item.appendChild(line);
         });
         return item;
@@ -1163,13 +1180,21 @@
 
     // ----- Boot -----
 
+    // Reads the chosen question file once; a late answer for a file no longer chosen is kept but not shown.
     function loadData() {
-      return track(getJson(DATA_URL, 'default').then(function (body) {
+      var source = state.source;
+      state.data = state.loaded[source] || null;
+      state.dataStatus = state.data ? 'ready' : 'loading';
+      renderSetup();
+      if (state.data) return Promise.resolve();
+      return track(getJson(DATA_URLS[source], 'default').then(function (body) {
         if (!body || !Array.isArray(body.modules) || !Array.isArray(body.questions) || !body.questions.length) throw new Error('bad data');
+        state.loaded[source] = body;
+        if (state.source !== source) return;
         state.data = body;
         state.dataStatus = 'ready';
       }).catch(function () {
-        state.dataStatus = 'error';
+        if (state.source === source) state.dataStatus = 'error';
       }).then(renderSetup));
     }
     function loadItems() {
@@ -1188,6 +1213,9 @@
     function init() {
       [10, 30, 60].forEach(function (minutes) {
         byId('length-' + minutes).addEventListener('click', function () { state.minutes = minutes; renderSetup(); });
+      });
+      ['lessons', 'graded'].forEach(function (source) {
+        byId('source-' + source).addEventListener('click', function () { if (state.source !== source || state.dataStatus === 'error') { state.source = source; loadData(); } });
       });
       byId('start').addEventListener('click', function () { launch(); });
       byId('check').addEventListener('click', check);

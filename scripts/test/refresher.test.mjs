@@ -10,6 +10,7 @@ import { runPage, findAll, hasClass, withEndpoint, fakeFetch, TEST_ENDPOINT, Fak
 const html = readFileSync(join(ROOT, 'refresher', 'index.html'), 'utf8');
 const questionsText = readFileSync(join(ROOT, 'refresher', 'questions.json'), 'utf8');
 const data = JSON.parse(questionsText);
+const graded = JSON.parse(readFileSync(join(ROOT, 'refresher', 'graded.json'), 'utf8'));
 const { lessons } = loadLessons();
 const publicLessons = lessons.filter(lesson => !lesson.pool && !(lesson.prominent && lesson.order === 0));
 const MODULE_IDS = ['module-1', 'module-2', 'module-3', 'module-4', 'module-5', 'module-6', 'module-7', 'module-8', 'supplemental'];
@@ -19,6 +20,7 @@ const itemKey = question => `${question.l}:${{ e: 'easy', m: 'medium', h: 'hard'
 function load({ items = null, endpoint = TEST_ENDPOINT, globals = {}, setup } = {}) {
   const fetch = fakeFetch(call => {
     if (call.url === 'questions.json') return { body: data };
+    if (call.url === 'graded.json') return { body: graded };
     if (items === 'fail') throw new Error('offline');
     return { body: typeof items === 'function' ? items(call) : items ?? { ok: false, error: 'unknown lesson' } };
   });
@@ -323,4 +325,54 @@ test('accessible structure: labelled controls, live status, one h1, headings in 
   assert.match(html, /<table id="map-table">\s*<caption>/);
   assert.match(html, /name="viewport" content="width=device-width, initial-scale=1"/);
   assert.match(html, /<h2 class="question-heading" id="question-heading" tabindex="-1">/);
+});
+
+test('graded.json: every graded exam, each repeated question once, with an exam page to go to', () => {
+  const exams = JSON.parse(readFileSync(join(ROOT, 'data', 'actual-exams.json'), 'utf8')).exams;
+  const listed = graded.modules.flatMap(module => module.lessons);
+  assert.deepEqual(listed.map(exam => exam.key).sort(), exams.map(exam => exam.key).sort());
+  for (const exam of listed) assert.ok(statSync(join(ROOT, exam.slug, 'index.html')).isFile(), exam.slug);
+  assert.equal(new Set(graded.questions.map(question => question.q)).size, graded.questions.length);
+  assert.equal(new Set(graded.questions.map(question => (question.s + '|' + question.o[question.a]).toLowerCase())).size, graded.questions.length, 'no question is asked twice');
+  const source = new Map(exams.flatMap(exam => exam.questions.map(question => [exam.key + '-a-' + String(question.n).padStart(2, '0'), question])));
+  for (const question of graded.questions) {
+    assert.equal(question.o[question.a], source.get(question.q).key, question.q + ' keeps the exam key');
+    assert.equal(question.s, source.get(question.q).stem);
+    assert.ok(question.e && listed.some(exam => exam.key === question.l), question.q);
+  }
+});
+
+test('past exam questions: read only when chosen, even draw, exam links, and compared only with past exam checks', async () => {
+  const page = load({ items: rows([{ qid: 'armyops:easy:armyops-e-01', asked: 9, missed: 9 }]), globals: { localStorage: new FakeStorage() } });
+  await page.api.whenSettled();
+  assert.ok(!page.fetch.calls.some(call => call.url === 'graded.json'), 'not read before it is chosen');
+  page.api.start(10, seededRandom(1)); playThrough(page); page.byId('again').click();
+  page.byId('source-graded').click();
+  assert.equal(page.byId('start').disabled, true, 'the start waits for the exam file');
+  await page.api.whenSettled();
+  assert.equal(page.byId('source-graded').getAttribute('aria-pressed'), 'true');
+  assert.equal(page.byId('source-lessons').getAttribute('aria-pressed'), 'false');
+  assert.match(page.text('status'), new RegExp('^25 of ' + graded.questions.length + ' past exam questions|^10 of ' + graded.questions.length));
+  for (const minutes of [10, 30, 60]) {
+    page.api.start(minutes, seededRandom(minutes));
+    const asked = page.api.getState().attempt.questions;
+    assert.equal(asked.length, { 10: 10, 30: 25, 60: 45 }[minutes]);
+    assert.ok(asked.every(question => /^graded[a-z0-9]+-a-\d+$/.test(question.q)), 'only past exam questions');
+    assert.equal(new Set(asked.map(question => question.q)).size, asked.length);
+    const groups = new Set(asked.map(question => graded.modules.find(module => module.lessons.some(exam => exam.key === question.l)).id));
+    assert.equal(groups.size, graded.modules.length, 'every examined module is represented');
+  }
+  playThrough(page, () => true);
+  assert.doesNotMatch(page.text('score-sub'), /Last time/, 'a lesson check is not its yardstick');
+  const links = findAll(page.byId('review-list'), node => node.localName === 'a').map(node => node.getAttribute('href'));
+  assert.ok(links.length && links.every(href => /^\.\.\/comprehensive-reviewer\/[a-z0-9-]+\/$/.test(href)), links.join(' '));
+  assert.deepEqual(plain(page.api.readHistory().map(entry => entry.s || 'lessons')), ['lessons', 'graded']);
+  page.api.start(10, seededRandom(2)); playThrough(page);
+  assert.match(page.text('score-sub'), /Last time: 0 of 45/);
+  page.byId('again').click();
+  assert.match(page.text('past-body'), /45 past exam/);
+  page.byId('source-lessons').click();
+  await page.api.whenSettled();
+  assert.equal(page.fetch.calls.filter(call => call.url === 'questions.json').length, 1, 'a file already read is not read again');
+  assert.ok(page.fetch.calls.every(call => ['questions.json', 'graded.json', TEST_ENDPOINT + '?action=items&lesson=all'].includes(call.url)), 'nothing is sent');
 });

@@ -942,6 +942,7 @@ export function renderInstructor(template, modules, lessons, { endpoint = HISTOR
 // Patterns that must never appear on the class page: e-mail, Philippine phone numbers, AFP serial numbers.
 // The Rust check refresher. Its questions come from the public lesson banks only (never a module exam bank, a pool
 // exam or the graded exams), written to refresher/questions.json so the page itself stays small.
+// The graded exams go in a second file, refresher/graded.json (gradedData), read only when the reader picks them.
 // Each question is { q: qid, l: lesson key, s: stem, o: options, a: answer index, e: explanation, c: category }.
 export function refresherData(modules, lessons) {
   const eligible = lessons.filter(lesson => !lesson.pool && !(lesson.prominent && lesson.order === 0));
@@ -961,6 +962,18 @@ export function refresherData(modules, lessons) {
       lessons: eligible.filter(lesson => lesson.module === module.id).sort((a, b) => a.order - b.order).map(lesson => ({ key: lesson.key, slug: lesson.slug, name: lesson.name })),
     })).filter(module => module.lessons.length),
     questions,
+  };
+}
+
+// The class's graded exams for the Rust check, in the same shape: an exam stands where a lesson does. A question that
+// came back in a later exam is asked once, as in the mixed set. Diagnostic questions span the course: module "mixed".
+export function gradedData(modules, actual) {
+  const used = new Set(actual.all.bank.map(question => question.examKey));
+  const examsOf = id => actual.exams.filter(exam => exam.module === id && used.has(exam.key)).map(exam => ({ key: exam.key, slug: `${REVIEWER_SLUG}/${exam.slug}`, name: exam.title }));
+  return {
+    modules: [...modules.map(({ id, title, note }) => ({ id, title, note })), { id: 'mixed', title: 'Whole course', note: '' }]
+      .map(module => ({ ...module, lessons: examsOf(module.id) })).filter(module => module.lessons.length),
+    questions: actual.all.bank.map(question => ({ q: question.qid, l: question.examKey, s: question.prompt, o: question.options, a: question.answer, e: question.explanation, c: '' })),
   };
 }
 
@@ -1134,9 +1147,11 @@ export function loadGallery(root = ROOT) {
   data.photos.forEach((photo, index) => {
     const where = `photo ${index + 1}`;
     const video = photo && photo.type === 'video';
-    if (!photo || !allowed(photo, video ? ['id', 'type', 'src', 'poster', 'width', 'height', 'alt', 'caption', 'focus', 'muted', 'loop'] : ['id', 'src800', 'src1600', 'width', 'height', 'alt', 'caption', 'focus', 'section'])) fail(`${where}: photos allow id, src800, src1600, width, height, alt, caption, focus, section; videos (type "video") allow id, src, poster, width, height, alt, caption, focus, muted, loop`);
+    if (!photo || !allowed(photo, video ? ['id', 'date', 'type', 'src', 'poster', 'width', 'height', 'alt', 'caption', 'focus', 'muted', 'loop'] : ['id', 'date', 'src800', 'src1600', 'width', 'height', 'alt', 'caption', 'focus', 'section'])) fail(`${where}: photos allow id, src800, src1600, width, height, alt, caption, focus, section; videos (type "video") allow id, src, poster, width, height, alt, caption, focus, muted, loop`);
     if (!text(photo.id) || !/^[a-z0-9-]+$/.test(photo.id) || ids.has(photo.id)) fail(`${where}: id must be a unique lowercase slug`);
     ids.add(photo.id);
+    // date: the day the camera recorded, for a photo whose id does not start with one.
+    if (photo.date !== undefined && (!/^\d{4}-\d{2}-\d{2}$/.test(photo.date) || Number.isNaN(Date.parse(photo.date)) || /^\d{8}-/.test(photo.id))) fail(`${where}: date must be YYYY-MM-DD, and only on a photo whose id has no date`);
     if (photo.section !== undefined && photo.section !== 'in-memory') fail(`${where}: section may only be "in-memory"`);
     if (video) {
       if (!text(photo.src) || !/^assets\/[\w./-]+\.mp4(\?v=\w+)?$/.test(photo.src)) fail(`${where}: src must be an assets/ mp4 path`);
@@ -1159,9 +1174,10 @@ export function loadGallery(root = ROOT) {
 export function galleryMonths(all) {
   const memory = all.filter(photo => photo.section === 'in-memory');
   const photos = all.filter(photo => photo.section !== 'in-memory');
-  const dateOf = photo => (/^(\d{4})(\d{2})\d{2}-/.exec(photo.id) || []).slice(1).join('-');
+  const dayOf = photo => photo.date || (/^(\d{4})(\d{2})(\d{2})-/.exec(photo.id) || []).slice(1).join('-');
+  const dateOf = photo => dayOf(photo).slice(0, 7);
   const dated = photos.filter(dateOf).map((photo, index) => ({ photo, index }))
-    .sort((a, b) => a.photo.id.slice(0, 8).localeCompare(b.photo.id.slice(0, 8)) || a.index - b.index).map(entry => entry.photo);
+    .sort((a, b) => dayOf(a.photo).localeCompare(dayOf(b.photo)) || a.index - b.index).map(entry => entry.photo);
   const months = [...new Set(dated.map(dateOf))].map(month => ({
     id: month, title: new Date(month + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }),
     photos: dated.filter(photo => dateOf(photo) === month),
@@ -1549,6 +1565,7 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
   Object.assign(pages, mentorPages(root, pages));
   pages['instructor/items.json'] = JSON.stringify(instructorData(modules, lessons, actual)) + '\n';
   pages['refresher/questions.json'] = JSON.stringify(refresherData(modules, lessons)) + '\n';
+  pages['refresher/graded.json'] = JSON.stringify(gradedData(modules, actual)) + '\n';
   if (write) {
     for (const [path, html] of Object.entries(pages)) {
       mkdirSync(dirname(join(out, path)), { recursive: true });

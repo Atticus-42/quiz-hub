@@ -136,3 +136,17 @@ test('the wake photographs sit apart from the wall and the viewer never runs int
   for (const id of memory) { assert.ok(section.includes('id="photo-' + id + '"'), id); assert.equal(html.split('id="photo-' + id + '"').length, 2, id + ' appears once'); }
   assert.match(html, /photos = memory\.indexOf\(link\) < 0 \? wall : memory;/);
 });
+
+test('captions say what the picture shows: dated ones agree with their day, and bare labels are gone', () => {
+  const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  const { photos } = JSON.parse(readFileSync(join(root, 'data', 'gallery.json'), 'utf8'));
+  for (const photo of photos) {
+    const day = photo.date || (/^(\d{4})(\d{2})(\d{2})-/.exec(photo.id) || []).slice(1).join('-');
+    const printed = /^SOAC 52 - 2026 · (?:(\d{2}) ([A-Z]{3}) (\d{4}) · )?(.+)$/.exec(photo.caption);
+    assert.ok(printed, photo.id);
+    assert.equal(printed[1] ? `${printed[3]}-${String(months.indexOf(printed[2]) + 1).padStart(2, '0')}-${printed[1]}` : '', day, photo.id + ' date');
+    if (photo.section !== 'in-memory') assert.notEqual(printed[4], printed[4].toUpperCase(), photo.id + ' needs a real caption');
+    if (/^edited /i.test(photo.alt)) assert.match(printed[4], /\(edited(?: clip)?\)$/, photo.id + ' is labelled as edited');
+  }
+});
+
