@@ -1578,12 +1578,12 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
 // One authored partial for every section, with URLs relative to the generated page.
 // A voluntary thank-you: one plain link, no widget or script from outside. scripts/test/support-link.test.mjs pins the
 // address, so nobody can point it at another account unnoticed. The app pages give it a section, the rest one line.
-export const SUPPORT_URL = 'https://buymeacoffee.com/jan2nt0y99a';
+export const SUPPORT_URL = 'https://ko-fi.com/atticus2022';
 const SUPPORT_OPEN = new Set(['los-radios/index.html', 'codes-ciphers/index.html']);
 function supportBlock(open) {
-  const link = '<a class="support-link" href="' + SUPPORT_URL + '" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>';
+  const link = '<a class="support-link" href="' + SUPPORT_URL + '" target="_blank" rel="noopener noreferrer">Support me on Ko-fi</a>';
   return open
-    ? '<section class="support is-open" aria-labelledby="support-title"><h2 id="support-title">Found this useful?</h2><p>' + link + '</p><p class="support-note">Entirely optional. Everything here stays free. The link opens Buy Me a Coffee in a new tab.</p></section>'
+    ? '<section class="support is-open" aria-labelledby="support-title"><h2 id="support-title">Found this useful?</h2><p>' + link + '</p><p class="support-note">Entirely optional. Everything here stays free. The link opens Ko-fi in a new tab.</p></section>'
     : '<p class="support">Found this useful? ' + link + '</p>';
 }
 

@@ -511,7 +511,7 @@ export function keyEvent(document, key, options = {}) {
 // The font preloads the build writes into each page's <head> (scripts/build.mjs PRELOADED_FONTS).
 // Share-preview tags carry the site's own absolute URLs for chat link cards; they are not page requests.
 // The thank-you link is the one outside address every page may carry; scripts/test/support-link.test.mjs pins it.
-export const withoutSupport = html => html.replace(/<a class="support-link" href="https:\/\/buymeacoffee\.com\/jan2nt0y99a" target="_blank" rel="noopener noreferrer">/g, '');
+export const withoutSupport = html => html.replace(/<a class="support-link" href="https:\/\/ko-fi\.com\/atticus2022" target="_blank" rel="noopener noreferrer">/g, '');
 export const withoutShareMeta = html => withoutSupport(html).replace(/\n?\s*<meta (?:property="og:[^"]*"|name="(?:twitter:card|theme-color)") content="[^"]*">/g, '');
 export const FONT_PRELOAD = /<link rel="preload" href="((?:\.\.\/)?assets\/fonts\/[\w-]+\.woff2)" as="font" type="font\/woff2" crossorigin>/g;
 export const withoutFontPreloads = html => withoutSupport(html).replace(/<nav class="site-index"[\s\S]*?<\/nav>/, '').replace(FONT_PRELOAD, '').replace(/<link rel="icon" type="image\/png" href="(?:\.\.\/)*assets\/favicons\/crest-[a-z]+\.png">/g, '').replace(/<link rel="stylesheet" href="(?:\.\.\/)*assets\/(?:ui-polish|site-index)\.css">|<link rel="icon" type="image\/png" href="(?:\.\.\/)*assets\/bandwidth-brothers-colored\.png">/g, '');
