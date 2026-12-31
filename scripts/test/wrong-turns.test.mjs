@@ -166,7 +166,7 @@ test('class totals only: no names, no external URLs, and bank text is escaped', 
 test('the section is styled with shared tokens and prints', () => {
   const css = readFileSync(join(ROOT, 'assets', 'reviewer-focus.css'), 'utf8');
   const rules = css.slice(css.indexOf('/* Where SOAC 52 went wrong'));
-  assert.ok(rules.includes('.wrong-turns {') && rules.includes('border-radius:var(--radius)') && rules.includes('var(--color-signal)') && rules.includes('var(--color-olive-dark)'));
+  assert.ok(rules.includes('.wrong-turns {') && rules.includes('var(--color-hairline)') && rules.includes('var(--color-signal-text)'));
   const screen = rules.slice(0, rules.indexOf('@media print'));
   assert.ok(!/#[0-9a-f]{3,8}\b|https?:|url\(/i.test(screen), 'tokens only, no literal colours or URLs');
   assert.match(rules, /@media print\s*\{[\s\S]*\.wrong-turns-list > li \{[^}]*break-inside:avoid/);

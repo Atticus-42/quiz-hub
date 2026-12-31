@@ -58,7 +58,7 @@ async function main() {
         if ([375, 1440].includes(width) && /program-rf5800v-net|configure-rf5800v-scan|check-repeater-channel-pair/.test(route)) {
           await page.locator('.signal-diagram').screenshot({path: path.join(root, 'tmp', route.split('/')[2] + '-' + width + '.png')});
         }
-        assert.equal(await page.locator('.identity-ribbon').count(), 0, 'Duplicate identity header');
+        assert.equal(await page.locator('.identity-ribbon').count(), 1, 'One identity header');
       }
     }
 

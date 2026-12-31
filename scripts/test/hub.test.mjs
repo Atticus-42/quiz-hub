@@ -4,8 +4,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
-import { ROOT as root, HISTORY_ENDPOINT as ENDPOINT } from '../build.mjs';
-import { test as runTest, withoutShareMeta, withoutFontPreloads, cssUrls, isLocalAsset, parseHtml, findAll } from './harness.mjs';
+import { ROOT as root, HISTORY_ENDPOINT as ENDPOINT, fitName } from '../build.mjs';
+import { test as runTest, withoutShareMeta, withoutFontPreloads, cssUrls, isLocalAsset, parseHtml, findAll, parseCss } from './harness.mjs';
 
 export async function hubSuite({ lessons }) {
 const html = withoutShareMeta(readFileSync(join(root, 'index.html'), 'utf8'));
@@ -196,9 +196,9 @@ test('no external URLs except the history endpoint; quiz, class and instructor l
   assert.ok(!/@import/i.test(css), 'no CSS imports');
   for (const target of cssUrls(css)) assert.ok(isLocalAsset(target) && !target.startsWith('../') && existsSync(join(root, target)), `url(${target}) must be a same-origin assets/ file on disk`);
   const hrefs = [...withoutFontPreloads(html).matchAll(/\bhref="([^"]*)"/g)].map((m) => m[1]);
-  const allowedHref = new Set(['assets/identity.css', ...Object.values(EXPECTED), './', 'class/', 'gallery/', 'schedule/?v=day-picker-2', 'instructor/', 'codes-ciphers/', 'reviewer/', 'comprehensive-reviewer/', 'refresher/', 'library/', 'library/unit-organization/', 'how-to/', 'los-radios/', '#main', '#choose-module', ...Object.keys(MODULE_EXAMS).map((id) => `#${id}`)]);
+  const allowedHref = new Set(['assets/identity.css', ...Object.values(EXPECTED), './', 'class/', 'gallery/', 'schedule/?v=day-picker-2', 'instructor/', 'codes-ciphers/', 'reviewer/', 'comprehensive-reviewer/', 'refresher/', 'library/', 'library/unit-organization/', 'how-to/', 'los-radios/', '#main', '#choose-module', '#our-class', ...[...html.matchAll(/href="(gallery\/#photo-[\w-]+)"/g)].map((m) => m[1]), ...Object.keys(MODULE_EXAMS).map((id) => `#${id}`)]);
   assert.deepEqual(hrefs.filter((href) => !allowedHref.has(href)), [], 'every link is a quiz folder, the class or instructor page, or an in-page fragment');
-  const nonAsset = html.replace(/<(?:img|source)\b[^>]*>/gi, (tag) => (/\b(?:src|srcset)="(?:assets\/[\w-]+\.(?:jpg|png|webp)(?: [\w.]+)?(?:, )?)+"/.test(tag) && !/\/\/|https?:/i.test(tag) ? '' : tag));
+  const nonAsset = html.replace(/<(?:img|source)\b[^>]*>/gi, (tag) => (/\b(?:src|srcset)="(?:assets\/(?:gallery\/)?[\w-]+\.(?:jpg|png|webp)(?: [\w.]+)?(?:, )?)+"/.test(tag) && !/\/\/|https?:/i.test(tag) ? '' : tag));
   assert.ok(!/<(img|iframe|video|audio|source|object|embed)\b/i.test(nonAsset), 'no embedded media except same-origin assets/ images');
 });
 
@@ -491,7 +491,7 @@ test('markup: landmarks, headings, labelled filter group, viewport, lang', () =>
   for (const tag of ['<header', '<main id="main"', 'aria-labelledby="modules-heading"', 'aria-labelledby="exams-heading-module-2"', 'aria-labelledby="exams-heading-module-4"', 'aria-labelledby="history-heading"']) assert.ok(html.includes(tag), tag);
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
   assert.match(html, /role="group" aria-label="Filter history by mode"/);
-  assert.match(html, /<h1>What SOAC 52 learned, kept for the next signal officer<\/h1>/);
+  assert.match(html, /<h1>What twenty-six signal officers learned, kept for the next one\.<\/h1>/);
   assert.match(html, /<h2 id="modules-heading" tabindex="-1">.*Choose your module<\/h2>/);
   for (const id of ['module-2', 'module-4']) {
     assert.match(html, new RegExp(`<a class="module-card" id="pick-${id}" href="#${id}" aria-labelledby="pick-title-${id}" aria-describedby="[^"]*overview-${id}"`), `module card ${id}`);
@@ -507,32 +507,15 @@ test('markup: landmarks, headings, labelled filter group, viewport, lang', () =>
   assert.match(html, /Class score history summary/);
 });
 
-test('topographic contours: decorative, fixed, sliced, quiet, in the margins only, themed by CSS variables, hidden in print', () => {
-  const layer = html.match(/<div class="topo" aria-hidden="true">\s*<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g class="contours"[^>]*>([\s\S]*?)<\/g><\/svg>\s*<\/div>/);
-  assert.ok(layer, 'inline contour layer');
-  const paths = layer[1].match(/<path\b/g) || [];
-  assert.ok(paths.length >= 10, 'contour paths inlined');
-  assert.ok(/<path\b[^>]*class="major"/.test(layer[1]), 'index contours present');
-  assert.ok(!/<(script|a|foreignObject|image|use)\b|\son\w+=/i.test(layer[1]), 'only plain paths in the fragment');
+test('cards and tables keep solid surfaces', () => {
   const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
-  assert.match(css, /\.topo \{[^}]*position: fixed;[^}]*pointer-events: none;/);
-  for (const name of ['--topo-minor-opacity', '--topo-major-opacity']) {
-    const value = Number(css.match(new RegExp(`${name}: ([0-9.]+);`))?.[1]);
-    assert.ok(value > 0 && value <= 0.2, `${name} is quiet (${value})`);
-  }
-  assert.match(css, /\.topo \{[^}]*mask-image: linear-gradient\(90deg/, 'masked to the margins');
-  assert.match(css, /stroke: var\(--topo-line\); stroke-opacity: var\(--topo-minor-opacity\)/);
-  assert.match(css, /path\.major \{ stroke: var\(--topo-line-major\); stroke-opacity: var\(--topo-major-opacity\)/);
-  assert.match(css, /@media print \{[\s\S]*\.topo[^{]*\{ display: none !important; \}/);
-  assert.match(css, /\.hero, main \{ position: relative; z-index: 1; \}/);
-  // Cards and tables keep solid surfaces over the map.
   for (const sel of ['.exam-card {', '.module-card {', '.history-card {']) assert.match(css.slice(css.indexOf(sel)), /^[^}]*background: var\(--color-surface\)/, sel);
 });
 
-test('hub masthead presents the accessible class crest from a local, dimensioned image', () => {
+test('the home page presents the accessible class crest from a local, dimensioned image', () => {
   const doc = parseHtml(html);
   const crest = doc.getElementById('class-crest');
-  assert.ok(crest, 'the masthead must display the supplied class crest');
+  assert.ok(crest, 'the home page must display the supplied class crest');
   const image = findAll(crest, node => node.localName === 'img')[0];
   assert.ok(image, 'the crest must use the real logo image');
   assert.match(image.getAttribute('alt'), /Bandwidth Brothers/);
@@ -553,42 +536,72 @@ test('hub masthead presents the accessible class crest from a local, dimensioned
   }
 });
 
-test('Bandwidth Brothers banner sits above the hero with srcset, dimensions, priority and alt text', () => {
+test('the artwork opens the page whole, in its own colours, above the headline', () => {
   const m = html.match(/<div class="banner">\s*<picture>([\s\S]*?)<\/picture>\s*<\/div>/);
   assert.ok(m, 'banner picture markup');
-  assert.ok(html.indexOf('<div class="banner">') < html.indexOf('<header'), 'banner precedes the hero');
-  assert.match(m[1], /<source media="\(max-width: 800px\)" srcset="assets\/banner-800\.jpg 1x, assets\/banner-1600\.jpg 2x">/);
+  assert.ok(html.indexOf('<div class="banner">') < html.indexOf('<header'), 'the artwork precedes the headline');
   const img = m[1].match(/<img\b[^>]*>/)[0];
-  assert.match(img, /\bsrcset="assets\/banner-1600\.jpg 1x"/);
+  assert.match(img, /\bsrc="assets\/banner-1600\.jpg"/);
   assert.match(img, /\bwidth="1600"/); assert.match(img, /\bheight="900"/);
   assert.match(img, /\bfetchpriority="high"/);
-  assert.match(img, /\balt="Bandwidth Brothers banner"/);
-  const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
-  assert.match(css, /\.banner img \{[^}]*height: auto;[^}]*aspect-ratio: 1127 \/ 291; object-fit: cover; object-position: 50% 62%; max-height: none;/, 'the approved banner frame preserves the title and soldiers on desktop and phones');
+  assert.match(img, /\balt="Bandwidth Brothers: [^"]+"/);
+  const { rules } = parseCss(html.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/\/\*[\s\S]*?\*\//g, ''));
+  const rule = selector => rules.find(entry => !entry.media && entry.selectors.includes(selector)).declarations;
+  assert.equal(rule('.banner').get('aspect-ratio'), '16 / 9', 'the full frame: every figure and the whole lettering');
+  for (const entry of rules) if (entry.selectors.some(selector => /banner|same-light|photo-row/.test(selector))) assert.ok(!entry.declarations.has('filter') && !entry.declarations.has('mix-blend-mode'), 'pictures keep their own colours');
 });
 
-test('Class photo is a lazy, captioned figure with exact caption and alt text', () => {
-  const m = html.match(/<figure class="class-photo">([\s\S]*?)<\/figure>/);
-  assert.ok(m, 'class photo figure');
-  const img = m[1].match(/<img\b[^>]*>/)[0];
-  assert.match(img, /\bsrcset="assets\/class-photo-800\.jpg 800w, assets\/class-photo-1600\.jpg 1600w"/);
-  assert.match(img, /\bwidth="1600"/); assert.match(img, /\bheight="1200"/);
-  assert.match(img, /\bloading="lazy"/); assert.match(img, /\bdecoding="async"/);
-  assert.match(img, /\balt="SOAC 52 - 2026 class group photo"/);
-  assert.equal(m[1].match(/<figcaption>([\s\S]*?)<\/figcaption>/)[1], 'SOAC 52 - 2026');
-  const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
-  assert.match(css, /\.class-photo \{[^}]*max-width: var\(--page-max\);/);
+test('the opening light is an extra: the finished frame is the default and motion needs no-preference', () => {
+  const { rules } = parseCss(html.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/\/\*[\s\S]*?\*\//g, ''));
+  for (const selector of ['.dawn::before', '.dawn::after']) assert.equal(rules.find(rule => !rule.media && rule.selectors.includes(selector)).declarations.get('opacity'), '0', selector);
+  const moving = rules.filter(rule => rule.declarations.has('animation') && !/^none/.test(rule.declarations.get('animation')));
+  assert.equal(moving.length, 2, 'the light and the horizon');
+  for (const entry of rules) if (entry.selectors.includes('.banner')) assert.ok(!entry.declarations.has('width') && !entry.declarations.has('transform'), 'phones see the whole artwork too');
+  for (const rule of moving) assert.match(rule.media ?? '', /prefers-reduced-motion: no-preference/, rule.selectors.join());
 });
 
-test('Photo srcsets reference the four asset files, and they exist on disk', () => {
-  const found = new Set([...html.matchAll(/\b(?:src|srcset)="([^"]*)"/g)].flatMap(x => x[1].split(',').map(p => p.trim().split(/\s+/)[0])).filter(p => /\.jpg$/.test(p)));
-  assert.deepEqual([...found].sort(), ['assets/banner-1600.jpg', 'assets/banner-800.jpg', 'assets/class-photo-1600.jpg', 'assets/class-photo-800.jpg']);
-  for (const f of found) assert.ok(existsSync(join(root, f)), f + ' must exist');
+test('the 26 names are in the page without a script, each fitted to the same measure', () => {
+  const roster = JSON.parse(readFileSync(join(root, 'data', 'class.json'), 'utf8')).roster;
+  const list = html.match(/<ol class="names">([\s\S]*?)<\/ol>/)[1];
+  const names = [...list.matchAll(/<li><span style="--size: ([\d.]+); --width: ([\d.]+); --gap: ([\d.]+)">([^<]+)<\/span><\/li>/g)];
+  assert.deepEqual(names.map(match => match[4]), roster.map(member => member.name));
+  const advances = JSON.parse(readFileSync(join(root, 'data', 'archivo-advances.json'), 'utf8'));
+  for (const [, size, width, gap, name] of names) {
+    const w = Number(width);
+    assert.ok(w >= 62 && w <= 125, name + ' stays on the width axis');
+    const [lo, hi] = w <= 100 ? [62, 100] : [100, 125];
+    const em = [...name].reduce((sum, char) => sum + advances.widths[lo][char] + (advances.widths[hi][char] - advances.widths[lo][char]) * (w - lo) / (hi - lo), 0) / advances.unitsPerEm + Number(gap) * [...name].length;
+    const share = em * Number(size);
+    assert.ok(share > 98.8 && share <= 100, `${name} fills ${share.toFixed(2)}% of its row`);
+  }
 });
 
-test('Banner and photo are hidden in print', () => {
+test('fitName: short names open up, long names narrow and then shrink, unknown letters stop the build', () => {
+  const advances = { unitsPerEm: 1000, widths: { 62: { a: 400 }, 100: { a: 600 }, 125: { a: 800 } } };
+  assert.deepEqual(fitName('a'.repeat(5), advances).width, 125);
+  assert.ok(fitName('a'.repeat(5), advances).gap > 0);
+  const middle = fitName('a'.repeat(15), advances);
+  assert.ok(Math.abs(middle.width - (62 + 38 * (8.955 - 6) / 3)) < 1e-9 && middle.gap === 0);
+  const long = fitName('a'.repeat(40), advances);
+  assert.equal(long.width, 62);
+  assert.ok(Math.abs(long.size * 16 - 99.5) < 1e-9, 'a very long name shrinks to its row');
+  assert.throws(() => fitName('z', advances), /no width for "z"/);
+});
+
+test('every picture on the home page is a sized file on disk; only the artwork loads eagerly', () => {
+  const imgs = [...html.matchAll(/<img\b[^>]*>/g)].map(match => match[0]).filter(tag => /\.jpg/.test(tag));
+  assert.equal(imgs.length, 6, 'artwork, field photograph, four from the gallery');
+  for (const tag of imgs) {
+    for (const [, list] of tag.matchAll(/\b(?:src|srcset)="([^"]*)"/g)) for (const part of list.split(',')) assert.ok(existsSync(join(root, part.trim().split(/\s+/)[0])), part);
+    assert.match(tag, /\bwidth="\d+" height="\d+"/);
+    assert.match(tag, /\balt="[^"]{12,}"/);
+    if (!tag.includes('banner-')) assert.match(tag, /loading="lazy"/);
+  }
+});
+
+test('pictures are left out of print', () => {
   const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
-  assert.match(css, /@media print \{[\s\S]*\.banner, \.class-photo[^{]*\{ display: none !important; \}/);
+  assert.match(css, /@media print \{[\s\S]*\.dawn, \.same-light, \.roll, \.photo-strip[^{]*\{ display: none !important; \}/);
 });
 
 test('no hash: only the module chooser, with per-module overviews from all six lessons', async () => {
@@ -721,8 +734,8 @@ test('footer and header link discreetly to the class page and the instructor vie
   assert.doesNotMatch(html, /This week's schedule|Forty-four lessons|Reviewer 101/);
   assert.match(html, /<p>\d+ lesson reviewers and \d+ practice exams, a reference library/);
   const footer = html.match(/<footer class="site-footer">([\s\S]*?)<\/footer>/);
-  assert.ok(footer, 'a footer follows the class photo');
-  assert.ok(html.indexOf('<figure class="class-photo">') < html.indexOf('<footer class="site-footer">'), 'the footer links sit right below the class photo');
+  assert.ok(footer, 'a footer closes the page');
+  assert.ok(html.indexOf('class="photo-strip') < html.indexOf('<footer class="site-footer">'), 'the footer links sit below the gallery photographs');
   assert.match(footer[1], /<a class="footer-link footer-class" id="class-photo-link" href="class\/">Meet the class: Bandwidth Brothers/);
   assert.match(footer[1], /<a class="footer-link" id="instructor-link" href="instructor\/">Instructor view<\/a>/);
   assert.match(html, /@media print \{[\s\S]*\.site-footer \{ display: none !important; \}|\.site-footer[^{]*\{ display: none !important; \}/);

@@ -103,7 +103,7 @@ export function loadOrganizationPages(root, groups = loadOrganizations(root)) {
 }
 
 const editionLabel = group => group.sources.some(source => source.toe && /2025/.test(source.edition)) ? 'TOE 2025 required' : 'TO 2019 required';
-const SEAL = '<div class="org-seal" aria-hidden="true"><span>FORMATION ATLAS</span><b>UNIT<br>BY UNIT</b><span>COMPOSITION · PEOPLE · PURPOSE</span></div>';
+const SEAL = '';
 
 // The atlas finder's index: every formation and every element in it, with the link that opens its detail panel.
 export function organizationSearchIndex(allGroups, pages, pageOf) {

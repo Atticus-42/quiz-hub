@@ -102,9 +102,9 @@ test('the gallery displays full photo frames at thumbnail size', () => {
 
 test('the gallery keeps one stable order: by date under month headings, undated last, nothing dropped', () => {
   const months = galleryMonths(data.photos);
-  assert.deepEqual(months.map(month => month.title), ['September 2026', 'October 2026', 'November 2026', 'Undated']);
+  assert.deepEqual(months.map(month => month.title), ['September 2026', 'October 2026', 'November 2026', 'Undated', 'Paying respects']);
   assert.deepEqual([...ordered].map(item => item.id).sort(), data.photos.map(item => item.id).sort());
-  const dates = months.slice(0, -1).flatMap(month => month.photos).map(item => item.id.slice(0, 8));
+  const dates = months.filter(month => /^\d/.test(month.id)).flatMap(month => month.photos).map(item => item.id.slice(0, 8));
   assert.deepEqual(dates, [...dates].sort());
   assert.deepEqual([...html.matchAll(/<h2 id="month-[^"]+">([^<]+) <small>/g)].map(match => match[1]), months.map(month => month.title));
   assert.doesNotMatch(html, /Math\.random/, 'no shuffle');
@@ -114,5 +114,25 @@ test('gallery videos play only when tapped, and captions do not repeat the class
   const script = html.slice(html.indexOf('var grid = document.getElementById'), html.indexOf('</script>', html.indexOf('var grid = document.getElementById')));
   assert.doesNotMatch(script, /IntersectionObserver|\.play\(/);
   assert.doesNotMatch(html, /<figcaption>SOAC 52 - 2026 · /);
-  assert.match(html, /@media screen and \(max-width: 759px\) \{ \.gallery-grid:not\(\.gallery-videos\) figcaption/, 'captions are hidden on phone screens only, never in print');
+  assert.match(html, /@media screen \{ \.gallery-grid:not\(\.gallery-videos, \.memory-grid\) figcaption \{[^}]*opacity: 0/, 'wall captions wait for hover or focus on screen only, never in print');
+  assert.match(html, /\.gallery-open:focus-visible \+ figcaption \{ opacity: 1/, 'and the keyboard shows them too');
+});
+
+test('the wall keeps each photograph\'s own shape, and the month links reach their sections', () => {
+  const ratios = [...html.matchAll(/<li class="gallery-item" style="--r: ([\d.]+)">/g)].map(match => Number(match[1]));
+  assert.equal(ratios.length, ordered.length);
+  const shown = [...html.matchAll(/id="photo-([a-z0-9-]+)"/g)].map(match => match[1]);
+  shown.forEach((id, index) => { const photo = data.photos.find(item => item.id === id); assert.ok(Math.abs(ratios[index] - photo.width / photo.height) < 0.001, id); });
+  assert.match(html, /\.gallery-item \{ flex: var\(--r\) 1 calc\(var\(--r\) \* var\(--row\)\)/);
+  const links = [...html.match(/<nav class="when"[^>]*>(.*?)<\/nav>/)[1].matchAll(/<a href="#([^"]+)">([^<]+)<\/a>/g)];
+  assert.deepEqual(links.map(match => match[2]), ['September', 'October', 'November', 'Undated', 'Paying respects']);
+  for (const [, id] of links) assert.ok(html.includes(`id="${id}" aria-labelledby`), id);
+});
+
+test('the wake photographs sit apart from the wall and the viewer never runs into them', () => {
+  const memory = data.photos.filter(photo => photo.section === 'in-memory').map(photo => photo.id);
+  assert.deepEqual(memory.sort(), ['20261004-respects', '20261004-respects-2']);
+  const section = html.slice(html.indexOf('id="in-memory"'), html.indexOf('</section>', html.indexOf('id="in-memory"')));
+  for (const id of memory) { assert.ok(section.includes('id="photo-' + id + '"'), id); assert.equal(html.split('id="photo-' + id + '"').length, 2, id + ' appears once'); }
+  assert.match(html, /photos = memory\.indexOf\(link\) < 0 \? wall : memory;/);
 });

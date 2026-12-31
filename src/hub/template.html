@@ -11,11 +11,11 @@
 {{BASE_CSS}}
 
     /* =====================================================================
-       HUB. Two module "volumes", then the chosen module's exams as a table of
-       contents, then the class record. Shared tokens and components come from
-       src/shared/base.css above; only the hub's own layout lives here.
+       HOME. Night: the artwork at first light, a field photograph and the 26
+       names. Day: three ways in, the finder, eight modules and their exams.
+       Then Daily Stoic on gold, class scores and a few gallery photographs.
+       Shared tokens and components come from src/shared/base.css above.
        ===================================================================== */
-    :root { --fig-photo: "Fig. 2"; }
     .skip-link {
       position: absolute; left: var(--space-2); top: -4rem; z-index: 10;
       padding: var(--space-2) var(--space-4); background: var(--color-paper); color: var(--color-text);
@@ -24,111 +24,95 @@
     .skip-link:focus { top: var(--space-2); }
     .hero, main { position: relative; z-index: 1; }
 
-    /* Masthead */
-    .hero { color: var(--color-text); }
-    .hero-inner {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 15rem;
-      column-gap: var(--col-gap);
-      align-items: center;
-      padding-block: var(--space-5) var(--space-5);
+    /* The bar lies over the sky of the artwork. */
+    body > .identity-ribbon {
+      --color-paper: #0b0f18; --color-text: #f6f1e6; --color-muted: #c3cad8; --color-rule: #8790a6; --color-signal: #f0b35c; --color-focus: #f0b35c;
+      position: absolute; inset: 0 0 auto;
     }
-    .hero-rail { min-width: 0; padding-top: 0.5rem; }
-    .hero-rail p { margin: 0 0 var(--space-1); }
-    .rail-ref { color: var(--color-signal-text); }
-    .rail-ed { color: var(--color-muted); }
-    .hero-copy { min-width: 0; }
-    .eyebrow { margin: 0 0 var(--space-3); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
-    h1 { margin: 0 0 var(--space-4); max-width: 21ch; font-size: clamp(2rem, 1.35rem + 2.6vw, 3.6rem); line-height: 1.02; letter-spacing: -0.024em; }
-    .hero-lede { max-width: 38rem; margin: 0; font-size: var(--text-body); line-height: 1.55; text-wrap: pretty; }
-    .hero-meta { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-7); margin: var(--space-5) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--color-text); }
-    .hero-meta dt { font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
-    .hero-meta dd { margin: var(--space-1) 0 0; font-family: var(--font-mono); font-size: 0.9375rem; font-weight: 500; font-variant-numeric: tabular-nums; }
-    .hero-nav { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); margin: var(--space-5) 0 0; }
-    .site-tabs { position:relative; z-index:2; }
-    .hero-link {
-      display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px;
-      color: var(--color-text); font-size: var(--text-ui); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em;
-    }
-    .hero-link::after { content: "\2192"; font-family: var(--font-mono); color: var(--color-signal-text); text-decoration: none; }
-    .hero-link:hover { color: var(--color-accent); text-decoration-thickness: 2px; }
-    /* The class patch, presented as an insignia plate rather than a diagram. */
-    .hero-art { min-width: 0; margin: 0; align-self: center; }
-    .crest-edition { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: 0; padding-block: .65rem; border-block: 1px solid var(--color-rule); color: var(--color-muted); }
-    .crest-bars { display: flex; align-items: end; gap: 3px; height: 14px; }
-    .crest-bars i { display: block; width: 3px; background: #c6a452; }
-    .crest-bars i:nth-child(1) { height: 5px; }
-    .crest-bars i:nth-child(2) { height: 9px; }
-    .crest-bars i:nth-child(3) { height: 14px; }
-    .crest-mount { position: relative; display: grid; place-items: center; padding: 1.25rem .75rem; }
-    .crest-mount img { position: relative; display: block; width: 100%; max-width: 14rem; height: auto; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 6px 5px #1e211b26); }
-    .crest-caption { position: relative; text-align: center; border-top: 1px solid var(--color-rule); padding-top: .8rem; }
-    .crest-name { display: block; font-size: clamp(1.2rem, 1rem + .6vw, 1.6rem); font-weight: 600; line-height: 1.1; }
-    .crest-motto { display: block; margin-top: .5rem; color: var(--color-muted); font-family: var(--font-mono); font-size: .625rem; letter-spacing: .09em; text-transform: uppercase; line-height: 1.7; }
 
-    main { padding-bottom: var(--space-4); }
+    /* Opening. The finished frame is the default; the light is only ever an extra. */
+    .dawn {
+      position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: max(100vh, 34rem); min-height: max(100svh, 34rem); overflow: hidden;
+      background: linear-gradient(#0c1019 0, #0f1420 45%, #060707 60%);
+    }
+    .banner { position: absolute; inset: auto 0 0; aspect-ratio: 16 / 9; -webkit-mask-image: linear-gradient(transparent, #000 16%); mask-image: linear-gradient(transparent, #000 16%); }
+    .banner picture, .banner img { display: block; width: 100%; height: 100%; }
+    .banner img { object-fit: cover; }
+    .dawn::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(120% 70% at 50% 74%, rgba(6, 7, 9, 0.35) 0, rgba(6, 7, 12, 0.93) 55%); opacity: 0; pointer-events: none; }
+    .dawn::after { content: ""; position: absolute; left: 0; right: 0; bottom: 14.5vw; z-index: 1; height: 2px; background: linear-gradient(90deg, transparent, #f0b35c 20%, #fff2d2 50%, #f0b35c 80%, transparent); opacity: 0; pointer-events: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .dawn::before { animation: first-light 2.4s 0.25s cubic-bezier(0.3, 0.1, 0.2, 1) backwards; }
+      .dawn::after { animation: horizon 2.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    }
+    @keyframes first-light { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes horizon { from { opacity: 1; transform: scaleX(0); } 50% { opacity: 1; transform: scaleX(1); } to { opacity: 0; transform: scaleX(1); } }
+    .hero { z-index: 2; display: grid; gap: clamp(1rem, 2.6vh, 1.5rem); padding: 0 var(--gutter) clamp(1.5rem, 4vh, 2.5rem); color: #f6f1e6; }
+    .hero h1 { font-size: clamp(1.75rem, 3.15vw, 3.5rem); line-height: 1.08; text-wrap: balance; }
+    .hero-go { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; }
+    .hero-go a { display: inline-flex; align-items: center; min-height: 52px; padding: 0 1.4rem; border: 1px solid #8790a6; color: #f6f1e6; background: rgba(6, 7, 7, 0.55); font-weight: 600; text-decoration: none; }
+    .hero-go a:hover { border-color: #f6f1e6; }
+    .hero-go a:first-child { background: #f0b35c; border-color: #f0b35c; color: #14181f; }
+    .hero-go a:first-child:hover { background: #ffd089; border-color: #ffd089; }
+    .hero-go a:focus-visible { outline-color: #f6f1e6; }
+
+    /* The same people, by daylight. */
+    .same-light { position: relative; margin: 0; }
+    .same-light img { display: block; width: 100%; height: min(92vh, 75vw); object-fit: cover; object-position: 50% 70%; }
+    .same-light figcaption { position: absolute; inset: auto 0 0; padding: 5rem var(--gutter) var(--space-5); background: linear-gradient(transparent, rgba(6, 7, 7, 0.9)); color: #f6f1e6; font-size: var(--text-body); }
+
+    /* 26 names, one measure: the font's width axis takes up the difference (widths from scripts/build.mjs). */
+    .roll { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-6); align-items: end; padding: clamp(4rem, 11vh, 8rem) var(--gutter) clamp(3rem, 8vh, 6rem); }
+    .roll h2, .brief h2, .strip-head h2 { font-size: clamp(1.5rem, 2.4vw, 2.1rem); }
+    .roll-intro { max-width: 34em; margin: var(--space-2) 0 0; color: var(--color-muted); font-size: var(--text-body); }
+    .crest { margin: 0; }
+    .crest img { display: block; width: clamp(5.5rem, 11vw, 10rem); height: auto; aspect-ratio: 1; object-fit: contain; }
+    .names { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(1.5rem, 4vw, 4rem); margin: clamp(2rem, 5vh, 3.5rem) 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--color-hairline); }
+    .names li { container-type: inline-size; overflow: hidden; border-top: 1px solid var(--color-hairline); }
+    .names span { display: flex; align-items: center; height: 13cqw; font-family: var(--font-display); font-weight: 600; font-size: calc(var(--size) * 1cqw); font-stretch: calc(var(--width) * 1%); letter-spacing: calc(var(--gap) * 1em); font-kerning: none; line-height: 1; white-space: nowrap; transition: color var(--speed) var(--ease); }
+    .names span:hover { color: var(--color-signal); }
+
+    .day { width: 100%; padding-inline: var(--gutter); }
+    .day > * { max-width: var(--page-max); margin-inline: auto; }
     h2 { font-size: var(--text-h3); }
     h3 { font-size: var(--text-h4); }
     .section-head { min-width: 0; }
+    .hub-count { margin: var(--space-4) 0 0; color: var(--color-muted); }
     .section-intro { max-width: 42rem; margin: 0 0 var(--space-5); color: var(--color-muted); }
-    /* "Step 1": the manual's section number, set in the rail. */
-    .step-num { display: block; margin-bottom: var(--space-2); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-signal-text); }
     .heading-module { display: block; margin-top: var(--space-1); color: var(--color-muted); font-weight: 500; }
     .heading-subject { display: block; margin-top: var(--space-1); color: var(--color-text); font-size: var(--text-ui); font-weight: 500; }
     .exam-panel, .history-panel { display: grid; grid-template-columns: var(--rail) var(--body); column-gap: var(--col-gap); padding-block: var(--space-7); border-top: 1px solid var(--color-text); }
     .exam-panel[hidden], .history-panel[hidden] { display: none; }
 
-    /* Step 1: the module index. A ruled 3-up grid of index tabs (links to #module-N, so they also work without
-       JavaScript): a Mono numeral, the subject, the lesson count, the lesson list (two lines), class attempts,
-       and a 3px device-progress rule on the bottom edge. Hairlines divide the cells; nothing is boxed. */
-    .module-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-text); }
-    .module-grid > li { display: flex; min-width: 0; border-bottom: 1px solid var(--color-hairline); }
-    .module-grid > li:not(:nth-child(3n + 1)) { border-left: 1px solid var(--color-hairline); }
+    /* The module index: eight rows. The subject is set in the display face and widens under the pointer. Links to
+       #module-N, so they also work without JavaScript. */
+    .module-grid { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--color-hairline); }
+    #choose-module { display: block; }
+    #choose-module .sect-head { margin-bottom: var(--space-3); }
+    .module-grid > li { border-top: 1px solid var(--color-hairline); }
     .module-card {
-      --module-colour: var(--color-olive-dark);
       position: relative;
-      display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; column-gap: var(--space-4); align-content: start;
-      width: 100%; min-height: 44px;
-      padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+      display: grid; grid-template-columns: 3rem minmax(0, 1fr) 15rem; column-gap: var(--space-4); align-items: baseline;
+      min-height: 44px; padding: var(--space-3) 0;
       background: var(--color-surface); color: var(--color-text); text-decoration: none;
-      transition: background-color var(--speed) var(--ease), color var(--speed) var(--ease);
     }
-    /* The spine: the module's filing colour (a graphic, >= 3:1 on paper), orange on hover and when chosen. */
-    .module-card::before { content: ""; position: absolute; top: var(--space-4); bottom: var(--space-4); left: 0; width: 3px; background: var(--module-colour); transition: background-color var(--speed) var(--ease), top var(--speed) var(--ease), bottom var(--speed) var(--ease); }
-    .module-card:hover { background: var(--color-sunken); color: var(--color-text); }
-    .module-card:hover::before { top: 0; bottom: 0; background: var(--color-signal); }
-    .module-card:active { background: var(--color-selected); }
-    .vol-num { grid-row: 1 / span 2; align-self: start; font-family: var(--font-mono); font-size: 2.75rem; font-weight: 500; line-height: 0.86; letter-spacing: -0.05em; color: var(--module-colour); font-variant-numeric: tabular-nums; min-width: 2ch; }
-    .module-title { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; }
-    .module-label { font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
-    .module-subject { font-size: var(--text-h4); font-weight: 600; line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; }
-    .module-card .card-kicker { margin: var(--space-1) 0 0; font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-signal-text); }
-    .module-card .card-desc {
-      grid-column: 1 / -1; margin: var(--space-3) 0 0; max-width: none;
-      font-size: var(--text-meta); line-height: 1.45; color: var(--color-muted);
-      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
-    }
-    .module-foot { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-3); padding-top: var(--space-2); border-top: 1px dotted var(--color-rule); }
-    .module-overview { min-width: 0; min-height: 1.4em; font-family: var(--font-mono); font-size: var(--text-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); }
-    .module-overview.stat-error { color: var(--color-muted); }
-    .module-cta { flex: none; display: inline-flex; align-items: baseline; gap: var(--space-2); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
-    .module-cta .arrow::before { content: "\2192"; font-size: 1rem; letter-spacing: 0; display: inline-block; transition: transform var(--speed) var(--ease); }
-    .module-card:hover .module-cta .arrow::before { transform: translateX(3px); }
-    .module-cta .cta-selected { display: none; }
+    .module-card:hover { color: var(--color-text); }
+    .vol-num { grid-row: 1 / span 2; font-size: var(--text-h4); color: var(--color-signal-text); font-variant-numeric: tabular-nums; }
+    .module-title { grid-column: 2; min-width: 0; }
+    .module-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .module-subject { display: block; font-family: var(--font-display); font-weight: 600; font-stretch: 80%; font-size: clamp(1.7rem, 4.2vw, 3.6rem); line-height: 1.06; letter-spacing: -0.015em; transition: font-stretch 350ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+    [data-module="supplemental"] .module-subject { font-size: clamp(1.3rem, 2.4vw, 2rem); }
+    .module-card:hover .module-subject, .module-card:focus-visible .module-subject { font-stretch: 100%; }
+    .module-card .card-kicker { grid-column: 3; grid-row: 1; margin: 0; color: var(--color-text); }
+    .module-card .card-desc { grid-column: 2; margin: var(--space-1) 0 0; max-width: 62ch; font-size: var(--text-ui); color: var(--color-muted); }
+    .module-foot { grid-column: 3; grid-row: 2; }
+    .module-overview { color: var(--color-muted); font-size: var(--text-meta); }
+    .module-cta { display: none; }
     /* Device progress: share of the module's questions seen in this browser (set by the enhancement script). */
     .module-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; pointer-events: none; }
     .module-progress span { display: block; width: var(--seen, 0%); height: 100%; background: var(--color-signal); }
-    .module-card[aria-current="true"] { background: var(--color-olive-dark); color: var(--color-paper); }
-    .module-card[aria-current="true"]::before { top: 0; bottom: 0; background: var(--color-signal); }
-    .module-card[aria-current="true"] .vol-num { color: var(--color-paper); }
-    .module-card[aria-current="true"] .card-desc, .module-card[aria-current="true"] .module-overview, .module-card[aria-current="true"] .module-label { color: var(--color-khaki); }
-    .module-card[aria-current="true"] .card-kicker { color: var(--color-signal-light); }
-    .module-card[aria-current="true"] .module-foot { border-top-color: var(--color-khaki); }
-    .module-card[aria-current="true"] .cta-choose { display: none; }
-    .module-card[aria-current="true"] .cta-selected { display: inline; color: var(--color-signal-light); }
-    .module-card[aria-current="true"] .cta-selected::before { content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.5rem; background: var(--color-signal-light); }
-    .module-card[aria-current="true"] .arrow { display: none; }
-    .module-card[aria-current="true"]:focus-visible { outline-color: var(--color-signal); }
+    .module-card[aria-current="true"] .module-subject { font-stretch: 100%; text-decoration: underline; text-decoration-color: var(--color-signal); text-decoration-thickness: 0.07em; text-underline-offset: 0.14em; }
+    .module-card[aria-current="true"] .module-cta { display: block; color: var(--color-signal-text); font-weight: 600; }
+    .module-card[aria-current="true"] .cta-choose, .module-card .arrow { display: none; }
     .module-card:focus-visible { z-index: 1; outline-offset: -3px; }
 
     /* Quick finder: type a topic ("radar") to list matching exams across every module. Hidden without JavaScript. */
@@ -161,48 +145,41 @@
     .finder-mod { font-family: var(--font-mono); font-size: var(--text-meta); font-weight: 500; color: var(--color-signal-text); text-align: right; }
     .finder-title { font-weight: 600; }
     .finder-why { grid-column: 2; display: block; font-size: var(--text-meta); color: var(--color-muted); }
-    .finder-go { grid-row: 1; grid-column: 3; font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+    .finder-go { grid-row: 1; grid-column: 3; font-family: var(--font-sans); font-size: var(--text-label); font-weight: 600; white-space: nowrap; }
     .finder-go::after { content: "\00a0\2192"; }
     .finder mark { background: transparent; color: inherit; text-decoration: underline; text-decoration-color: var(--color-signal); text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
     .finder-empty { margin: var(--space-3) 0 0; color: var(--color-muted); font-size: var(--text-meta); }
 
-    /* Briefing band: today on the schedule (from data/schedule.json at build time, Manila date in the browser)
-       and the lessons this browser has started (read-only from the quiz's own device progress). */
-    /* Three ways in: whose site this is, and where each kind of visitor should start. */
-    .ways { display: grid; grid-template-columns: var(--rail) var(--body); column-gap: var(--col-gap); padding-block: var(--space-5) var(--space-6); border-top: 1px solid var(--color-text); }
-    .ways-head { min-width: 0; }
-    .ways-head h2 { font-size: var(--text-h4); line-height: 1.15; }
-    .ways-body { min-width: 0; }
-    .ways-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0 0 var(--space-4); padding: 0; list-style: none; }
-    .way { min-width: 0; padding-top: var(--space-3); border-top: 3px solid var(--color-signal); }
-    .way > .label { margin: 0 0 var(--space-1); color: var(--color-muted); }
+    /* Three ways in: where each kind of visitor should start. */
+    .ways { padding-block: clamp(4rem, 11vh, 7rem) var(--space-7); }
+    .ways-head h2, #choose-module .sect-head h2 { font-size: clamp(1.75rem, 3.1vw, 2.9rem); line-height: 1.08; }
+    .ways-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5) clamp(1.5rem, 4vw, 4rem); margin: var(--space-6) 0 var(--space-5); padding: 0; list-style: none; }
+    .way { min-width: 0; }
+    .way > .label { margin: 0 0 var(--space-1); color: var(--color-signal-text); font-size: var(--text-ui); }
     .way h3 { margin: 0 0 var(--space-2); font-size: var(--text-h4); line-height: 1.2; }
     .way p { margin: 0 0 var(--space-2); }
-    .way-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
+    .way-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
     .way-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
-    .ways-colophon { max-width: 65ch; margin: 0; color: var(--color-muted); font-size: var(--text-small); }
-    @media (max-width: 760px) { .ways { grid-template-columns: 1fr; } .ways-head h2 { margin-bottom: var(--space-4); } .ways-list { grid-template-columns: 1fr; gap: var(--space-4); } }
-    .brief { display: grid; grid-template-columns: var(--rail) var(--body); column-gap: var(--col-gap); padding-block: var(--space-5) var(--space-6); border-top: 1px solid var(--color-text); }
-    .brief-head { min-width: 0; }
-    .brief-head .step-num { margin-bottom: var(--space-1); }
-    .brief-date { display: block; font-size: var(--text-h4); font-weight: 600; line-height: 1.15; }
-    .brief-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--col-gap); row-gap: var(--space-5); min-width: 0; }
-    .brief-body.single { grid-template-columns: minmax(0, 1fr); }
-    .brief-col { min-width: 0; }
-    .brief-col > .label { margin: 0 0 var(--space-2); color: var(--color-muted); }
-    .brief-stoic { margin: 0 0 var(--space-3); }
+    .ways-colophon { max-width: 65ch; margin: 0; color: var(--color-muted); }
+
+    /* Daily Stoic, from MAJ WINTERS: the evening light. Ink on gold is 9.6:1. */
+    .brief { --color-text: #14181f; --color-muted: #14181f; --color-focus: #14181f; --color-hairline: #b57a2c; padding: clamp(4rem, 12vh, 8rem) var(--gutter); background: #f0b35c; color: #14181f; }
+    .brief a { color: #14181f; }
+    .brief-body { margin-top: var(--space-2); }
+    .brief-col > .label { margin: 0 0 var(--space-5); }
+    .brief-stoic { margin: 0; }
     .brief-stoic-theme { margin: 0 0 var(--space-2); font-weight: 600; font-size: var(--text-h4); }
-    .brief-stoic blockquote { margin: 0; padding-left: var(--space-3); border-left: 3px solid var(--color-signal); font-style: italic; }
+    .brief-stoic blockquote { margin: 0; max-width: 24em; font-weight: 600; font-size: clamp(1.6rem, 3.4vw, 3.1rem); line-height: 1.16; letter-spacing: -0.012em; text-wrap: balance; }
     .brief-stoic blockquote p { margin: 0; }
-    .brief-stoic figcaption { margin-top: var(--space-1); font-family: var(--font-mono); font-size: var(--text-small); color: var(--color-muted); }
-    .brief-stoic-text { margin: 0 0 var(--space-2); max-width: 65ch; }
-    .brief-stoic-ask { margin: 0 0 var(--space-3); font-weight: 600; max-width: 65ch; }
+    .brief-stoic figcaption { margin: var(--space-4) 0 var(--space-6); font-size: var(--text-body); }
+    .brief-stoic-text { margin: 0 0 var(--space-3); max-width: 60ch; font-size: var(--text-body); }
+    .brief-stoic-ask { margin: 0 0 var(--space-4); max-width: 60ch; font-size: var(--text-body); font-weight: 600; }
     .brief-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-hairline); }
     .brief-list li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; column-gap: var(--space-3); align-items: baseline; padding: var(--space-2) 0; border-bottom: 1px solid var(--color-hairline); }
     .brief-time { font-family: var(--font-mono); font-size: var(--text-meta); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--color-muted); }
     .brief-what { min-width: 0; font-weight: 500; line-height: 1.3; }
     .brief-what .tag { margin-left: var(--space-2); color: var(--color-signal-text); vertical-align: 0.1em; }
-    .brief-act { display: inline-flex; align-items: center; min-height: 44px; margin-block: calc(-1 * var(--space-2)); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-accent); white-space: nowrap; }
+    .brief-act { display: inline-flex; align-items: center; min-height: 44px; margin-block: calc(-1 * var(--space-2)); font-family: var(--font-sans); font-size: var(--text-label); font-weight: 600; color: var(--color-accent); white-space: nowrap; }
     .brief-act::after { content: "\00a0\2192"; }
     .brief-quiet { margin: 0; padding: var(--space-2) 0; color: var(--color-muted); border-bottom: 1px solid var(--color-hairline); }
     .brief-more { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--space-1); color: var(--color-text); font-weight: 600; text-underline-offset: 0.3em; }
@@ -212,26 +189,14 @@
     .card-meta .tag-actual { color: var(--color-signal-text); border-color: currentColor; font-weight: 600; }
     .tag-progress.is-done { color: var(--color-correct) !important; }
 
-    /* Module jump row in the masthead: the fastest path to a module (also plain fragment links). */
-    .module-jump { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin: 0 0 var(--space-5); padding: 0; list-style: none; }
-    .module-jump .label { margin-right: var(--space-2); color: var(--color-muted); }
-    .module-jump a {
-      display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 var(--space-2);
-      border: 1px solid var(--color-rule); border-radius: var(--radius); color: var(--color-text); background: var(--color-paper);
-      font-family: var(--font-mono); font-size: var(--text-meta); font-weight: 600; font-variant-numeric: tabular-nums; text-decoration: none;
-      transition: background-color var(--speed) var(--ease), border-color var(--speed) var(--ease), color var(--speed) var(--ease);
-    }
-    .module-jump a:hover { border-color: var(--color-text); background: var(--color-sunken); color: var(--color-text); }
-    .module-jump a[aria-current="true"] { background: var(--color-olive-dark); border-color: var(--color-olive-dark); color: var(--color-paper); }
-
     /* Step 2: one exam panel per module, set as a table of contents. */
     .change-module {
       display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--space-3);
-      color: var(--color-text); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-label); font-weight: 500;
     }
     .change-module::before { content: "\2190\00a0"; color: var(--color-signal-text); }
     .exam-card, .toc-head { display: grid; grid-template-columns: 4rem minmax(0, 1fr) 13rem 9.5rem; column-gap: var(--space-5); }
-    .toc-head { margin: 0; padding-bottom: var(--space-2); border-bottom: 1px solid var(--color-text); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
+    .toc-head { margin: 0; padding-bottom: var(--space-2); border-bottom: 1px solid var(--color-text); font-family: var(--font-sans); font-size: var(--text-label); font-weight: 500; color: var(--color-muted); }
     .toc-head-main { display: flex; justify-content: space-between; gap: var(--space-3); }
     .exam-grid { margin: 0; padding: 0; list-style: none; }
     .exam-grid > li { border-bottom: 1px solid var(--color-hairline); }
@@ -246,7 +211,7 @@
     .toc-num { margin: 0; padding-top: 0.15rem; font-family: var(--font-mono); font-size: 1.25rem; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
     .is-prominent .toc-num { color: var(--color-signal-text); }
     .toc-main { min-width: 0; }
-    .card-kicker { margin: 0 0 var(--space-1); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
+    .card-kicker { margin: 0 0 var(--space-1); font-family: var(--font-sans); font-size: var(--text-label); font-weight: 500; color: var(--color-muted); }
     .is-prominent .card-kicker { color: var(--color-signal-text); }
     .toc-line { display: flex; align-items: baseline; gap: var(--space-3); }
     .card-title { min-width: 0; font-size: 1.375rem; font-weight: 600; line-height: 1.15; }
@@ -259,9 +224,9 @@
     .card-stats { min-height: 3.25rem; padding-top: 0.35rem; font-size: var(--text-meta); color: var(--color-muted); }
     .card-stats dl { display: grid; gap: var(--space-1); margin: 0; }
     .card-stats dl > div { display: flex; justify-content: space-between; gap: var(--space-3); border-bottom: 1px dotted var(--color-hairline); }
-    .card-stats dt { font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; }
+    .card-stats dt { font-family: var(--font-sans); font-size: var(--text-label); font-weight: 500; }
     .card-stats dd { margin: 0; color: var(--color-text); font-family: var(--font-mono); font-size: 0.875rem; font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
-    .card-stats .stat-note { margin: 0; font-family: var(--font-mono); font-size: var(--text-label); letter-spacing: 0.06em; text-transform: uppercase; }
+    .card-stats .stat-note { margin: 0; font-family: var(--font-sans); font-size: var(--text-label); }
     .stat-error { color: var(--color-muted); }
     .start-link {
       display: inline-flex; align-items: center; justify-content: space-between; gap: var(--space-2);
@@ -270,7 +235,7 @@
       padding: 0 var(--space-3);
       border: 1px solid var(--color-text);
       background: transparent; color: var(--color-text);
-      font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+      font-family: var(--font-sans); font-size: var(--text-label); font-weight: 600;
       text-decoration: none;
       transition: background-color var(--speed) var(--ease), color var(--speed) var(--ease);
     }
@@ -284,61 +249,64 @@
 
     /* Class record */
     .history-filters { display: flex; flex-wrap: wrap; margin-bottom: var(--space-4); }
-    .filter-button { margin-right: -1px; padding: var(--space-2) var(--space-4); border-color: var(--color-rule); background: transparent; color: var(--color-text); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
+    .filter-button { margin-right: -1px; padding: var(--space-2) var(--space-4); border-color: var(--color-rule); background: transparent; color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-label); font-weight: 500; }
     .filter-button:hover:not(:disabled) { background: var(--color-sunken); color: var(--color-text); }
     .filter-button[aria-pressed="true"], .filter-button[aria-pressed="true"]:hover:not(:disabled) { position: relative; background: var(--color-text); border-color: var(--color-text); color: var(--color-paper); }
     .history-panel .section-head button { margin-top: var(--space-4); }
     .history-status { display: flex; gap: var(--space-2); align-items: baseline; margin: 0 0 var(--space-4); padding: var(--space-3) 0; border-top: 1px solid var(--color-hairline); border-bottom: 1px solid var(--color-hairline); font-size: var(--text-meta); }
     .status-error { color: var(--color-incorrect); font-weight: 600; }
     .status-partial { color: var(--color-muted); }
-    .status-ready { padding: 0; border: 0; color: var(--color-muted); font-family: var(--font-mono); font-size: var(--text-label); letter-spacing: 0.06em; text-transform: uppercase; }
+    .status-ready { padding: 0; border: 0; color: var(--color-muted); font-family: var(--font-sans); font-size: var(--text-label); }
     .history-card { margin-top: var(--space-6); background: var(--color-surface); }
-    .history-card h3 { margin-bottom: var(--space-3); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+    .history-card h3 { margin-bottom: var(--space-3); font-family: var(--font-sans); font-size: var(--text-label); font-weight: 600; }
     tbody th { font-weight: 600; }
     .history-table td { font-family: var(--font-mono); font-size: 0.875rem; }
     .history-name-text { font-family: var(--font-sans) !important; font-size: var(--text-ui) !important; font-weight: 600; }
     .cell-muted { color: var(--color-muted); font-style: italic; }
 
-    /* Footer: the class figure, then discreet links and the colophon. */
-    .class-photo img { aspect-ratio: 21 / 9; }
-    .site-footer { padding-top: var(--space-5); }
+    /* From the gallery: four photographs at their own proportions, one height. */
+    .strip-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-5); padding: clamp(3rem, 8vh, 5rem) var(--gutter) var(--space-4); }
+    .strip-head a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+    .photo-row { display: flex; gap: 6px; margin: 0; padding: 0 6px; list-style: none; }
+    .photo-row li { flex: var(--ratio) 1 0; min-width: 0; }
+    .photo-row a { display: block; }
+    .photo-row img { display: block; width: 100%; height: auto; }
+    .site-footer { padding-top: var(--space-6); }
     .footer-links { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); }
     .footer-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-muted); }
     .footer-link:hover { color: var(--color-text); }
     .footer-class { color: var(--color-accent); font-weight: 600; }
 
-    @media (max-width: 1023px) {
-      .hero-inner { grid-template-columns: minmax(0, 1fr) 12rem; }
-    }
     @media (max-width: 1180px) {
       .toc-head, .exam-card { grid-template-columns: 3.5rem minmax(0, 1fr) 10rem; }
       .toc-head > :nth-child(3) { display: none; }
       .card-stats { grid-column: 2; grid-row: 2; margin-top: var(--space-3); }
       .start-link { grid-column: 3; grid-row: 1; }
     }
-    @media (max-width: 1180px) {
-      .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .module-grid > li:not(:nth-child(3n + 1)) { border-left: 0; }
-      .module-grid > li:nth-child(2n) { border-left: 1px solid var(--color-hairline); }
-    }
     @media (max-width: 900px) {
-      .exam-panel, .history-panel, .brief { grid-template-columns: 1fr; row-gap: var(--space-4); padding-block: var(--space-6); }
-      .brief { padding-block: var(--space-5); }
+      .exam-panel, .history-panel { grid-template-columns: 1fr; row-gap: var(--space-4); padding-block: var(--space-6); }
+    }
+    @media (max-width: 760px), (max-aspect-ratio: 5/4) {
+      /* Phones and upright tablets: the whole artwork, every figure and both words, sits under the bar with the headline below it. */
+      .dawn { min-height: 0; padding-top: 4rem; background: linear-gradient(#0c1019 0, #0f1420 30%, #060707 60%); }
+      .banner { position: relative; inset: auto; }
+      .dawn::after { inset: calc(4rem + 43vw) 0 auto; }
+      .hero { gap: 1.5rem; padding-top: 1.25rem; padding-bottom: 3rem; }
+      .hero h1 { font-size: clamp(2rem, 9.2vw, 3.25rem); line-height: 1.04; }
     }
     @media (max-width: 760px) {
-      .hero-inner { grid-template-columns: 1fr; padding-block: var(--space-4); }
-      .hero .plate-caption, .hero-art { display: none; }
-      .brief-body { grid-template-columns: minmax(0, 1fr); }
+      .names { grid-template-columns: minmax(0, 1fr); }
+      .names span { height: 14.5cqw; }
+      .ways-list { grid-template-columns: minmax(0, 1fr); }
+      .photo-row { flex-wrap: wrap; }
+      .photo-row li { flex-basis: 40%; }
     }
-    /* Phones: the index becomes a list of tall-enough rows (numeral, subject, count); the lesson list folds away. */
-    @media (max-width: 600px) {
-      .module-grid { grid-template-columns: minmax(0, 1fr); }
-      .module-grid > li:nth-child(2n) { border-left: 0; }
-      .module-card { grid-template-rows: auto auto auto; padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4); column-gap: var(--space-3); }
-      .module-card::before { top: var(--space-3); bottom: var(--space-3); }
-      .vol-num { font-size: 2rem; }
+    @media (max-width: 760px) {
+      .module-card { grid-template-columns: 2rem minmax(0, 1fr); column-gap: var(--space-2); }
+      .module-card .card-kicker, .module-foot { grid-column: 2; grid-row: auto; }
       .module-card .card-desc { display: none; }
-      .module-foot { margin-top: var(--space-2); padding-top: var(--space-1); border-top: 0; grid-column: 2; }
+    }
+    @media (max-width: 600px) {
       .brief-list li { grid-template-columns: 4.5rem minmax(0, 1fr); }
       .brief-list .brief-act { grid-column: 2; justify-self: start; }
           .finder-results a { grid-template-columns: 2.25rem minmax(0, 1fr); }
@@ -355,7 +323,6 @@
       .card-title { font-size: var(--text-h4); }
       .card-stats { grid-column: 2; grid-row: auto; margin: 0; }
       .start-link { grid-column: 2; grid-row: auto; }
-      .class-photo img { aspect-ratio: 4 / 3; }
       th, td { padding-right: var(--space-2); }
     }
     /* Very narrow screens: rows become labelled cards so the page never scrolls sideways. */
@@ -364,7 +331,7 @@
       .history-table, .history-table tbody, .history-table tr, .history-table td, .history-table tbody th { display: block; width: 100%; }
       .history-table tr { padding: var(--space-2) 0; border-bottom: 1px solid var(--color-hairline); }
       .history-table td, .history-table tbody th { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-1) 0; border: 0; text-align: right; }
-      .history-table td::before, .history-table tbody th::before { content: attr(data-label); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); text-align: left; }
+      .history-table td::before, .history-table tbody th::before { content: attr(data-label); font-family: var(--font-sans); font-size: var(--text-label); font-weight: 500; color: var(--color-muted); text-align: left; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -374,11 +341,10 @@
     @media print {
       @page { margin: 16mm 14mm; }
       html, body { background: #ffffff; }
-      .topo, .banner, .class-photo, .change-module, .module-cta, .site-footer { display: none !important; }
-      .strip, .hero-art, .skip-link, .history-filters, #history-refresh, noscript, .brief, .finder, .module-jump, .module-progress { display: none !important; }
-      .module-card .card-desc { display: block; -webkit-line-clamp: unset; line-clamp: none; }
+      .dawn, .same-light, .roll, .photo-strip, .change-module, .module-cta, .site-footer { display: none !important; }
+      .skip-link, .history-filters, #history-refresh, noscript, .brief, .finder, .module-progress { display: none !important; }
+      .module-card .card-desc { display: block; }
       .module-card, .exam-card, .history-card { background: #ffffff; break-inside: avoid; }
-      .module-card[aria-current="true"] { background: #ffffff; color: #000000; border-width: 2px; }
       .start-link { border: 0; padding: 0; }
       .start-link::after { content: " " attr(href); font-weight: 400; }
       .arrow { display: none; }
@@ -387,43 +353,42 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="topo" aria-hidden="true">
-    {{CONTOURS}}
-  </div>
-  <div class="strip">
-    <div class="wrap strip-inner">
-      <p>For training purposes<span class="sep" aria-hidden="true">·</span>SOAC 52 - 2026<span class="sep" aria-hidden="true">·</span>Bandwidth Brothers</p>
-      <p class="strip-ref">Philippine Army · Mastery quizzes</p>
-    </div>
-  </div>
   <!-- SITE_TABS -->
-  <div class="banner">
-    <picture>
-      <source media="(max-width: 800px)" srcset="assets/banner-800.jpg 1x, assets/banner-1600.jpg 2x">
-      <img src="assets/banner-1600.jpg" srcset="assets/banner-1600.jpg 1x" width="1600" height="900" fetchpriority="high" alt="Bandwidth Brothers banner">
-    </picture>
-  </div>
-  <header class="hero">
-    <p class="wrap plate-caption" aria-hidden="true"><span><b>Fig. 1</b> — Bandwidth Brothers, SOAC 52 - 2026</span><span>Plate I</span></p>
-    <div class="wrap hero-inner">
-      <div class="hero-copy">
-        <h1>What SOAC 52 learned, kept for the next signal officer</h1>
-        <p class="hero-lede">Built by the officers of the Signal Officers Advance Course 52-2026, the Bandwidth Brothers, while they took the course.</p>
-      </div>
-      <figure class="hero-art" id="class-crest">
-        <p class="crest-edition label"><span>SOAC 52 · 2026</span><span class="crest-bars" aria-hidden="true"><i></i><i></i><i></i></span></p>
-        <div class="crest-mount">
-          <img src="assets/bandwidth-brothers-colored-400.webp" width="400" height="400" decoding="async" alt="Bandwidth Brothers class crest: soldiers raising a signal antenna">
-        </div>
-        <figcaption class="crest-caption"><span class="crest-name">Bandwidth Brothers</span><span class="crest-motto">One frequency. One brotherhood.</span></figcaption>
-      </figure>
+  <div class="dawn night">
+    <div class="banner">
+      <picture>
+        <source media="(max-width: 400px)" srcset="assets/banner-800.jpg 1x, assets/banner-1600.jpg 2x">
+        <img src="assets/banner-1600.jpg" width="1600" height="900" fetchpriority="high" alt="Bandwidth Brothers: twenty-six signal officers in silhouette against first light">
+      </picture>
     </div>
-  </header>
+    <header class="hero">
+      <h1>What twenty-six signal officers learned, kept for the next one.</h1>
+      <p class="hero-go"><a href="#choose-module">Start studying</a><a href="#our-class">Meet the class</a></p>
+    </header>
+  </div>
 
-  <main id="main" class="wrap">
+  <main id="main">
+    <div class="night" id="our-class">
+      <figure class="same-light">
+        <img src="assets/gallery/moments-1000136131-800.jpg" srcset="assets/gallery/moments-1000136131-800.jpg 800w, assets/gallery/moments-1000136131-1600.jpg 1280w" sizes="100vw" width="1280" height="960" loading="lazy" decoding="async" alt="The class in field uniform on a grassy field at sunset">
+        <figcaption>Same light, same people. SOAC 52 in the field.</figcaption>
+      </figure>
+      <section class="roll" aria-labelledby="roll-heading">
+        <div>
+          <h2 id="roll-heading">One frequency. One brotherhood.</h2>
+          <p class="roll-intro">Twenty-six names of every length, each filling the same bandwidth. <a href="class/">Meet the class</a></p>
+        </div>
+        <figure class="crest" id="class-crest"><img src="assets/bandwidth-brothers-colored-400.webp" width="400" height="400" loading="lazy" decoding="async" alt="Bandwidth Brothers class crest: soldiers raising a signal antenna"></figure>
+        <ol class="names">
+{{CLASS_NAMES}}
+        </ol>
+      </section>
+    </div>
+
+    <div class="day">
     <section class="ways" id="ways" aria-labelledby="ways-heading">
       <div class="ways-head">
-        <h2 id="ways-heading"><span class="step-num">Start here</span> Three ways in</h2>
+        <h2 id="ways-heading">Three ways in</h2>
       </div>
       <div class="ways-body">
         <ul class="ways-list">
@@ -452,11 +417,10 @@
 
     <section id="choose-module" class="sect" aria-labelledby="modules-heading">
       <div class="sect-head section-head">
-        <h2 id="modules-heading" tabindex="-1"><span class="step-num">Step 1</span> Choose your module</h2>
+        <h2 id="modules-heading" tabindex="-1">Choose your module</h2>
       </div>
       <div class="sect-body">
       <p class="section-intro">Pick a module. Its exams and class results appear below.</p>
-      <nav aria-label="Jump to a module"><ul class="module-jump"><li class="label" aria-hidden="true">Module</li>{{MODULE_JUMP}}</ul></nav>
       <div class="finder" id="finder" role="search" hidden>
         <label class="finder-label label" for="exam-search">Or find an exam or study page by topic</label>
         <div class="finder-field"><input id="exam-search" type="search" autocomplete="off" spellcheck="false" placeholder="Try “radar”, “zero trust” or “TLP”" aria-describedby="finder-status" aria-controls="finder-results"><kbd aria-hidden="true">/</kbd></div>
@@ -467,9 +431,7 @@
       <ul class="module-grid">
 {{MODULE_CARDS}}
       </ul>
-      <dl class="hero-meta">
-            {{HUB_META}}
-      </dl>
+      <p class="hub-count">{{HUB_META}}</p>
       <p id="route-announcer" class="sr-only" role="status" aria-live="polite"></p>
       </div>
     </section>
@@ -685,7 +647,7 @@
         });
       }
 
-      // ---- Exam rows (called once the panels are parsed) and the masthead jump row's current module. ----
+      // ---- Exam rows (called once the panels are parsed) and the masthead current module. ----
       window.__hubDevice = {
         today: fillToday,
         rows: function () {
@@ -700,26 +662,16 @@
           });
         }
       };
-      function syncJump() {
-        var hash = (location.hash || '').slice(1).toLowerCase();
-        Array.prototype.forEach.call(document.querySelectorAll('.module-jump a'), function (a) {
-          if (a.getAttribute('href') === '#' + hash) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-        });
-      }
-      syncJump();
-      window.addEventListener('hashchange', syncJump);
-      window.addEventListener('popstate', syncJump);
-      // The chooser changes the URL with pushState (no event), so re-read it after any click.
-      document.addEventListener('click', function () { setTimeout(syncJump, 0); });
     })();
     </script>
 
 {{EXAM_PANELS}}
     <script data-hub="rows">if (window.__hubDevice) window.__hubDevice.rows();</script>
+    </div>
 
     <section class="brief" id="brief" aria-labelledby="brief-heading">
       <div class="brief-head">
-        <h2 id="brief-heading" class="brief-date"><span class="step-num">Daily Stoic</span> <span id="today-date">From MAJ WINTERS</span></h2>
+        <h2 id="brief-heading" class="brief-date"><span id="today-date">From MAJ WINTERS</span></h2>
       </div>
       <div class="brief-body single" id="brief-body">
         <div class="brief-col" id="brief-today">
@@ -731,9 +683,10 @@
     </section>
     <script data-hub="today">if (window.__hubDevice) window.__hubDevice.today();</script>
 
+    <div class="day">
     <section class="history-panel" id="history-section" aria-labelledby="history-heading">
       <div class="section-head">
-        <h2 id="history-heading"><span class="step-num">Annex A</span> Class score history summary<span class="heading-module" id="history-module-label"></span></h2>
+        <h2 id="history-heading">Class score history summary<span class="heading-module" id="history-module-label"></span></h2>
         <button type="button" id="history-refresh" class="secondary compact" hidden>Refresh</button>
       </div>
       <div class="sect-body">
@@ -775,12 +728,15 @@
       </div>
       </div>
     </section>
-  </main>
+    </div>
 
-  <figure class="class-photo">
-    <img src="assets/class-photo-800.jpg" srcset="assets/class-photo-800.jpg 800w, assets/class-photo-1600.jpg 1600w" sizes="(max-width: 1344px) calc(100vw - 2rem), 84rem" width="1600" height="1200" loading="lazy" decoding="async" alt="SOAC 52 - 2026 class group photo">
-    <figcaption>SOAC 52 - 2026</figcaption>
-  </figure>
+    <section class="photo-strip night" aria-labelledby="strip-heading">
+      <div class="strip-head"><h2 id="strip-heading">From the gallery</h2><a href="gallery/">Open the gallery</a></div>
+      <ul class="photo-row">
+{{GALLERY_STRIP}}
+      </ul>
+    </section>
+  </main>
 
   <footer class="site-footer">
     <div class="wrap footer-links">

@@ -1,32 +1,34 @@
-.identity-ribbon { position:relative; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.65rem max(1rem,calc((100vw - 82rem)/2)); border-bottom:1px solid #c8c2ae; background:#f8f5eb; color:#203a30; }
-.identity-home { display:inline-flex; align-items:center; gap:.75rem; text-decoration:none; color:inherit; font-weight:600; line-height:1.2; }
-.identity-home img,.brand-crest { width:5.5rem; height:5.5rem; object-fit:contain; flex:none; }
-.identity-home small { display:block; margin-top:.25rem; font:.6rem var(--font-mono,monospace); letter-spacing:.1em; }
-.identity-edition { font:.7rem var(--font-mono,monospace); text-align:right; line-height:1.5; }
-.identity-edition [data-crest-label] { display:block; text-transform:uppercase; color:#79511d; }
-@media(max-width:520px) { .identity-ribbon { padding:.5rem .75rem; } .identity-edition { max-width:8rem; font-size:.65rem; } }
+/* One bar on every page: crest, class name, three short links, Contents. On night pages it takes the page's own tokens. */
+.identity-ribbon { position:relative; z-index:3; display:flex; align-items:center; gap:clamp(1rem,2.4vw,2.25rem); padding:.6rem var(--gutter,1rem); color:var(--color-text); }
+.identity-home { display:inline-flex; align-items:center; gap:.7rem; min-height:48px; margin-right:auto; color:inherit; font-weight:600; line-height:1.2; text-decoration:none; }
+.identity-home:hover { color:inherit; text-decoration:underline; text-underline-offset:.3em; }
+.identity-home img { width:48px; height:48px; object-fit:contain; flex:none; }
+.identity-home small { display:block; margin-top:.1rem; color:var(--color-muted); font-size:.875rem; font-weight:400; }
+.bar-links { display:flex; gap:clamp(1rem,2.4vw,2.25rem); }
+.bar-links a { display:inline-flex; align-items:center; min-height:44px; color:inherit; font-weight:500; text-decoration:none; }
+.bar-links a:hover, .bar-links a[aria-current] { color:inherit; text-decoration:underline; text-decoration-color:var(--color-signal); text-decoration-thickness:2px; text-underline-offset:.4em; }
+@media (max-width:760px) { .bar-links { display:none; } }
 @media print { .identity-ribbon { display:none; } }
-
-@media(max-width:520px) { .identity-home img,.brand-crest { width:64px; height:64px; } .identity-home { gap:.45rem; } .identity-home > span { max-width:9rem; } .identity-edition { max-width:5rem; } }
+.identity-edition [data-crest-label] { color:var(--color-signal-text); }
 
 /* Class playlist launcher (built by identity.js). */
 .bb-music { position:fixed; z-index:40; right:max(1rem,env(safe-area-inset-right)); bottom:calc(var(--bb-music-lift,0px) + max(1rem,env(safe-area-inset-bottom))); }
-.bb-music-toggle { position:relative; display:grid; place-items:center; width:48px; height:48px; padding:0; border:1px solid #203a30; border-radius:50%; background:#203a30; color:#f8f5eb; box-shadow:0 4px 14px #0000002e; cursor:pointer; }
-.bb-music-toggle:hover { background:#2d5243; }
-.bb-music-toggle.is-loaded::after { content:""; position:absolute; top:3px; right:3px; width:10px; height:10px; border:2px solid #f8f5eb; border-radius:50%; background:#1db954; }
-.bb-music-toggle:focus-visible,.bb-music-head button:focus-visible { outline:3px solid #79511d; outline-offset:2px; }
-.bb-music-panel { position:absolute; right:0; bottom:calc(100% + .5rem); width:min(340px,calc(100vw - 2rem)); box-sizing:border-box; padding:.35rem .4rem .45rem; border:1px solid #c8c2ae; border-radius:12px; background:#f8f5eb; box-shadow:0 10px 30px #00000033; }
+.bb-music-toggle { position:relative; display:grid; place-items:center; width:48px; height:48px; padding:0; border:1px solid #0d1320; border-radius:50%; background:#0d1320; color:#f6f1e6; box-shadow:0 4px 14px #0000002e; cursor:pointer; }
+.bb-music-toggle:hover { background:#1f3b63; }
+.bb-music-toggle.is-loaded::after { content:""; position:absolute; top:3px; right:3px; width:10px; height:10px; border:2px solid #f6f1e6; border-radius:50%; background:#1db954; }
+.bb-music-toggle:focus-visible,.bb-music-head button:focus-visible { outline:3px solid #8a5209; outline-offset:2px; }
+.bb-music-panel { position:absolute; right:0; bottom:calc(100% + .5rem); width:min(340px,calc(100vw - 2rem)); box-sizing:border-box; padding:.35rem .4rem .45rem; border:1px solid #d6cdb9; border-radius:12px; background:#f6f1e6; box-shadow:0 10px 30px #00000033; }
 .bb-music-panel.is-hidden { visibility:hidden; pointer-events:none; }
-.bb-music-head { display:flex; align-items:center; gap:.15rem; padding:0 .1rem .3rem .3rem; color:#203a30; font:600 .68rem var(--font-mono,monospace); letter-spacing:.08em; text-transform:uppercase; }
+.bb-music-head { display:flex; align-items:center; gap:.15rem; padding:0 .1rem .3rem .3rem; color:#0d1320; font:600 .875rem var(--font-sans); }
 .bb-music-head span { flex:1; }
 .bb-music-head button { display:grid; place-items:center; width:40px; height:40px; padding:0; border:0; border-radius:8px; background:none; color:inherit; cursor:pointer; }
-.bb-music-head button:hover { background:#e9e4d3; }
-.bb-music-head button[aria-pressed="true"] { background:#203a30; color:#f8f5eb; }
+.bb-music-head button:hover { background:#ece4d3; }
+.bb-music-head button[aria-pressed="true"] { background:#0d1320; color:#f6f1e6; }
 .bb-music-head button[hidden] { display:none; }
-.bb-music-frame { min-height:152px; border-radius:10px; background:#e9e4d3; }
+.bb-music-frame { min-height:152px; border-radius:10px; background:#ece4d3; }
 .bb-music-panel iframe { display:block; width:100%; height:152px; border:0; border-radius:10px; }
 /* Pop-out window (assets/playlist.html): the player fills the small window. */
-body[data-playlist-popout] { margin:0; background:#f8f5eb; }
+body[data-playlist-popout] { margin:0; background:#f6f1e6; }
 .bb-music-title { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .bb-music.is-popout { position:static; padding:.6rem; }
 .bb-music.is-popout .bb-music-panel { position:static; width:auto; border:0; box-shadow:none; padding:0; }
@@ -37,14 +39,14 @@ body[data-playlist-popout] { margin:0; background:#f8f5eb; }
 /* The crest collection sheet (identity.js). The label stays a quiet line until hovered. */
 button.crest-sheet-open { padding:0; border:0; background:none; color:inherit; cursor:pointer; text-decoration:underline dotted; text-underline-offset:3px; }
 button.crest-sheet-open:hover { text-decoration-style:solid; }
-button.crest-sheet-open:focus-visible { outline:3px solid #79511d; outline-offset:2px; }
-.crest-sheet { width:min(56rem,calc(100vw - 2rem)); max-height:calc(100vh - 2rem); box-sizing:border-box; padding:1.25rem; border:2px solid #203a30; background:#f8f5eb; color:#203a30; }
+button.crest-sheet-open:focus-visible { outline:3px solid #8a5209; outline-offset:2px; }
+.crest-sheet { width:min(56rem,calc(100vw - 2rem)); max-height:calc(100vh - 2rem); box-sizing:border-box; padding:1.25rem; border:2px solid #0d1320; background:#f6f1e6; color:#0d1320; }
 .crest-sheet::backdrop { background:#1d231acc; }
 .crest-sheet-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
 .crest-sheet-head h2 { margin:0; font-size:1.25rem; }
-.crest-sheet-close { min-width:44px; min-height:44px; padding:0 .9rem; border:1px solid #203a30; background:#fffdf5; color:#203a30; font-weight:700; cursor:pointer; }
+.crest-sheet-close { min-width:44px; min-height:44px; padding:0 .9rem; border:1px solid #0d1320; background:#fffdf5; color:#0d1320; font-weight:700; cursor:pointer; }
 .crest-sheet-lede { margin:.5rem 0 1rem; max-width:60ch; }
 .crest-sheet-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr)); gap:1rem; margin:0; padding:0; list-style:none; }
-.crest-sheet-grid li { display:flex; flex-direction:column; align-items:center; gap:.4rem; text-align:center; font:.7rem var(--font-mono,monospace); text-transform:uppercase; letter-spacing:.06em; }
+.crest-sheet-grid li { display:flex; flex-direction:column; align-items:center; gap:.4rem; text-align:center; font:.875rem var(--font-sans); }
 .crest-sheet-grid img { width:100%; max-width:10rem; height:auto; aspect-ratio:1; object-fit:contain; }
 @media print { .crest-sheet { display:none; } }

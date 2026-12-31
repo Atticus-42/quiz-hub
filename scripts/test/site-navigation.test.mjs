@@ -32,9 +32,14 @@ for (const path of builtIndexes) {
       assert.ok(existsSync(target), `${path}: ${href} resolves to a file`);
     }
     assert.ok(html.includes('assets/ui-polish.css'), 'shared navigation styles');
-    const strip = html.match(/<div class="strip"[^>]*>[\s\S]*?<\/div>\s*<\/div>/);
-    if (strip) assert.ok(html.slice(strip.index + strip[0].length).trimStart().startsWith('<div class="contents-sheet" id="site-contents" popover>'), 'tabs directly below header strip');
-    // Phones: one slim bar names the section and opens the same links as a native popover, so it works without scripts.
+    const bar = html.match(/<div class="identity-ribbon"[\s\S]*?<\/div>/g) || [];
+    assert.equal(bar.length, 1, 'one header bar');
+    assert.ok(html.indexOf(bar[0]) < html.indexOf('id="site-contents"') && html.indexOf('id="site-contents"') < html.indexOf('<main'), 'bar, contents, page');
+    const short = [...bar[0].matchAll(/<nav class="bar-links"[\s\S]*?<\/nav>/g)][0][0];
+    assert.deepEqual([...short.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(match => match[2]), ['Study', 'Reference', 'Our class']);
+    for (const [, href] of short.matchAll(/href="([^"]+)"/g)) assert.ok(existsSync(resolve(ROOT, dirname(path), href.split('#')[0], 'index.html')), `${path}: ${href}`);
+    assert.equal((short.match(/aria-current="true"/g) || []).length, 1, 'the bar marks one group');
+    // The Contents button opens every section as a native popover, so it works without scripts; without popover support the links stay in the page.
     assert.equal((html.match(/<button type="button" class="contents-open" popovertarget="site-contents">Contents<\/button>/g) || []).length, 1, 'one Contents button');
     assert.ok(html.indexOf('class="contents-open"') < html.indexOf('id="site-contents"'), 'the button comes before the sheet');
     assert.match(identity, /addEventListener\('focusin'[\s\S]{0,260}sheet\.hidePopover\(\)/, 'keyboard focus cannot stay behind the open sheet');

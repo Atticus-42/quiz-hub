@@ -30,7 +30,7 @@
     "count": 30
   },
   "palette": {
-    "--lesson-accent": "#d9541e"
+    "--lesson-accent": "#b8681c"
   },
   "text": {
     "studyWarningLead": "This combined mock examination is a practice aid only, and it assumes you have studied ALL four lessons.",
@@ -79,7 +79,6 @@
       "howitzer",
       "unit-flag",
       "exam-target",
-      "terrain-contour",
       "converge-line"
     ],
     "forbidden": "FULL SPECTRUM|OFFENSE|DEFENSE|SURVEILLANCE|FIRE SUPPORT",
@@ -90,6 +89,6 @@
       "#dust .dust-puff",
       "#objective .impact-pulse"
     ],
-    "staticPattern": "#tank|#objective$|\\.terrain-contour|\\.axis-line|\\.hero-art"
+    "staticPattern": "#tank|#objective$|\\.axis-line|\\.hero-art"
   }
 }

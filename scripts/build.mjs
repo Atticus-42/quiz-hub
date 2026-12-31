@@ -530,7 +530,7 @@ function mastheadParts(lesson) {
   };
 }
 
-export function renderQuizPage(template, contours, lesson, { endpoint = HISTORY_ENDPOINT, base = '', study = { reviewer: '../reviewer/', sources: {}, byQuestion: {} } } = {}) {
+export function renderQuizPage(template, lesson, { endpoint = HISTORY_ENDPOINT, base = '', study = { reviewer: '../reviewer/', sources: {}, byQuestion: {} } } = {}) {
   const text = lessonText(lesson);
   const palette = Object.entries(lesson.palette ?? {}).map(([name, value]) => `${name}: ${value};`);
   const modePrefix = mode => escapeHtml(fill(text.modeDescPrefix, { bank: lesson.bankSizes[mode], attempt: lesson.attempts[mode] }));
@@ -541,7 +541,6 @@ export function renderQuizPage(template, contours, lesson, { endpoint = HISTORY_
     PAGE_TITLE: escapeHtml(lesson.title),
     PALETTE_CSS: palette.length ? `    :root { ${palette.join(' ')} }` : '    /* (none) */',
     HERO_CSS: indent(lesson.heroCss, 4),
-    CONTOURS: contours.trim(),
     EYEBROW: escapeHtml(lesson.eyebrow),
     H1: escapeHtml(lesson.title),
     LEDE: escapeHtml(text.lede),
@@ -606,7 +605,7 @@ export function actualSection(actual, { all = false } = {}) {
 
 // One Comprehensive Exam Reviewer quiz page (comprehensive-reviewer/<slug>/): the quiz engine with only the Actual
 // Exam category and no difficulty banks. Attempts post to the shared class history under the page key (mode 'actual').
-export function renderActualPage(template, contours, page, { base = '', endpoint = HISTORY_ENDPOINT } = {}) {
+export function renderActualPage(template, page, { base = '', endpoint = HISTORY_ENDPOINT } = {}) {
   const { key, title, eyebrow, lede, actual, categoryOrder, warning, meta, ref, all = false } = page;
   const config = {
     key, module: 'module-1', title, categoryOrder, sourceRef: null, sourceAlt: null, pool: null,
@@ -620,9 +619,8 @@ export function renderActualPage(template, contours, page, { base = '', endpoint
     SOURCE_LINE: escapeHtml(meta.source),
     MASTHEAD_META: meta.rows.map(([term, value]) => `<div><dt>${escapeHtml(term)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('\n          '),
     PAGE_TITLE: escapeHtml(`${title} · ${REVIEWER_TITLE}`),
-    PALETTE_CSS: '    :root { --lesson-accent: #a8431a; }',
+    PALETTE_CSS: '    :root { --lesson-accent: #8a5209; }',
     HERO_CSS: '    /* (no artwork animation) */',
-    CONTOURS: contours.trim(),
     EYEBROW: escapeHtml(eyebrow),
     H1: escapeHtml(title),
     LEDE: escapeHtml(lede),
@@ -715,7 +713,7 @@ function hubModuleCard(module) {
   return [
     `        <li data-module="${id}">`,
     `          <a class="module-card" id="pick-${id}" href="#${id}" aria-labelledby="pick-title-${id}" aria-describedby="${describedBy}">`,
-    `            <span class="vol-num" aria-hidden="true">${hubModuleNumeral(id)}</span>`,
+    `            <span class="vol-num" aria-hidden="true">${hubModuleNumeral(id).replace(/^0/, '')}</span>`,
     `            <span class="module-title" id="pick-title-${id}"><span class="module-label">${escapeHtml(module.title)}</span>${module.note ? ` <span class="module-subject" id="pick-note-${id}">${escapeHtml(module.note)}</span>` : ''}</span>`,
     `            <span class="card-kicker" id="pick-meta-${id}">${escapeHtml(module.meta)}</span>`,
     `            <span class="card-desc" id="pick-desc-${id}">${escapeHtml(module.description)}</span>`,
@@ -758,7 +756,7 @@ function hubPanel(module, byKey) {
   return [
     `    <section class="exam-panel" id="${id}" aria-labelledby="exams-heading-${id}">`,
     '      <div class="sect-head section-head">',
-    `        <h2 id="exams-heading-${id}" tabindex="-1"><span class="step-num">Step 2</span> Choose your exam <span class="heading-module">· ${escapeHtml(module.title)}${module.note ? ` <span class="heading-subject">${escapeHtml(module.note)}</span>` : ''}</span></h2>`,
+    `        <h2 id="exams-heading-${id}" tabindex="-1">Choose your exam <span class="heading-module">· ${escapeHtml(module.title)}${module.note ? ` <span class="heading-subject">${escapeHtml(module.note)}</span>` : ''}</span></h2>`,
     `        <a class="change-module" id="change-${id}" href="#choose-module">Change module</a>`,
     '      </div>',
     '      <div class="sect-body">',
@@ -838,22 +836,48 @@ export function hubClientData(config, modules, lessons, today) {
   };
 }
 
-export function renderHub(template, contours, modules, lessons, { endpoint = HISTORY_ENDPOINT, base = '', root = ROOT, reviewers = 0 } = {}) {
+// One class name set to fill its row exactly: { size (% of the row), width (font-stretch %), gap (em) }. Letter widths
+// come from data/archivo-advances.json (Archivo SemiBold at widths 62, 100 and 125; they change linearly between).
+export function fitName(name, advances, measure = 9) {
+  const at = width => [...name].reduce((sum, char) => {
+    const glyph = advances.widths[width][char];
+    if (glyph === undefined) throw new Error(`data/archivo-advances.json has no width for "${char}" in "${name}"`);
+    return sum + glyph;
+  }, 0) / advances.unitsPerEm;
+  const [narrow, normal, wide] = [at(62), at(100), at(125)];
+  const target = measure * 0.995;
+  if (narrow >= target) return { size: 100 / (narrow / 0.995), width: 62, gap: 0 };
+  if (wide <= target) return { size: 100 / measure, width: 125, gap: (target - wide) / [...name].length };
+  const width = target <= normal ? 62 + 38 * (target - narrow) / (normal - narrow) : 100 + 25 * (target - normal) / (wide - normal);
+  return { size: 100 / measure, width, gap: 0 };
+}
+
+function bandName(root, name) {
+  const { size, width, gap } = fitName(name, readJson(join(root, 'data', 'archivo-advances.json')));
+  return `          <li><span style="--size: ${size.toFixed(3)}; --width: ${width.toFixed(2)}; --gap: ${gap.toFixed(4)}">${escapeHtml(name)}</span></li>`;
+}
+
+// Four photographs for the foot of the home page, alt text and sizes from data/gallery.json.
+const HOME_PHOTOS = ['krav-maga', '20261009-field', 'formation-class-b', 'moments-1000135606'];
+function galleryStrip(photos) {
+  return HOME_PHOTOS.map(id => {
+    const photo = photos.find(entry => entry.id === id);
+    if (!photo) throw new Error(`home page photo "${id}" is not in data/gallery.json`);
+    return `        <li style="--ratio: ${(photo.width / photo.height).toFixed(3)}"><a href="gallery/#photo-${photo.id}"><img src="${escapeHtml(photo.src800.split('?')[0])}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async" alt="${escapeHtml(photo.alt)}"></a></li>`;
+  }).join('\n');
+}
+
+export function renderHub(template, modules, lessons, { endpoint = HISTORY_ENDPOINT, base = '', root = ROOT, reviewers = 0 } = {}) {
   const config = hubModules(modules, lessons);
   const quizzes = lessons.filter(lesson => !lesson.pool);
   return fillTemplate(template, {
     BASE_CSS: baseCss(base, 'assets/'),
     FONT_PRELOAD: fontPreloads('assets/'),
     WAYS_COUNTS: `${reviewers} lesson reviewers and ${lessons.length} practice exams`,
-    HUB_META: [
-      ['Modules', String(config.length)],
-      ['Exams', String(lessons.length)],
-      ['Questions', quizzes.reduce((sum, lesson) => sum + quizTotal(lesson), 0).toLocaleString('en-US')],
-      ['Modes', 'Easy · Medium · Hard'],
-    ].map(([term, value]) => `<div><dt>${escapeHtml(term)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('\n            '),
-    CONTOURS: contours.trim(),
+    HUB_META: `${lessons.length} exams, ${quizzes.reduce((sum, lesson) => sum + quizTotal(lesson), 0).toLocaleString('en-US')} questions, each in Easy, Medium and Hard.`,
+    CLASS_NAMES: loadClass(root).roster.map(member => bandName(root, member.name)).join('\n'),
+    GALLERY_STRIP: galleryStrip(loadGallery(root).photos),
     MODULE_CARDS: config.map(hubModuleCard).join('\n'),
-    MODULE_JUMP: config.map(module => `<li><a href="#${module.id}" aria-label="${escapeHtml(module.title + (module.note ? `: ${module.note}` : ''))}">${hubModuleNumeral(module.id)}</a></li>`).join(''),
     EXAM_PANELS: config.map(module => hubPanel(module, new Map(lessons.map(lesson => [lesson.key, lesson])))).join('\n\n'),
     MODULES: JSON.stringify(config).replaceAll('<', '\\u003c'),
     HUB_DATA: scriptJson(hubClientData(config, modules, lessons, hubToday(root, lessons))),
@@ -903,11 +927,10 @@ export function instructorData(modules, lessons, actual = null) {
   };
 }
 
-export function renderInstructor(template, contours, modules, lessons, { endpoint = HISTORY_ENDPOINT, base = '' } = {}) {
+export function renderInstructor(template, modules, lessons, { endpoint = HISTORY_ENDPOINT, base = '' } = {}) {
   return fillTemplate(template, {
     BASE_CSS: baseCss(base, '../assets/'),
     FONT_PRELOAD: fontPreloads('../assets/'),
-    CONTOURS: contours.trim(),
     HISTORY_ENDPOINT: endpoint,
   });
 }
@@ -941,11 +964,10 @@ export function refresherData(modules, lessons) {
   };
 }
 
-export function renderRefresher(template, contours, { endpoint = HISTORY_ENDPOINT, base = '' } = {}) {
+export function renderRefresher(template, { endpoint = HISTORY_ENDPOINT, base = '' } = {}) {
   return fillTemplate(template, {
     BASE_CSS: baseCss(base, '../assets/'),
     FONT_PRELOAD: fontPreloads('../assets/'),
-    CONTOURS: contours.trim(),
     HISTORY_ENDPOINT: endpoint,
   });
 }
@@ -1032,7 +1054,7 @@ export function renderPlaylistTracks(data) {
   const day = new Date(`${data.snapshot}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const items = data.tracks.map(track => `<li><span class="track-title">${escapeHtml(track.title)}</span> <span class="track-artist">${escapeHtml(track.artists.join(', '))}</span></li>`).join('\n');
   return `<section class="sect" aria-labelledby="playlist-heading">
-      <div class="sect-head"><span class="sect-num" aria-hidden="true">05</span><h2 id="playlist-heading">Class playlist</h2></div>
+      <div class="sect-head"><h2 id="playlist-heading">Class playlist</h2></div>
       <div class="sect-body">
         <p class="section-intro" id="playlist-intro">&ldquo;${escapeHtml(data.name)}&rdquo;: ${data.tracks.length} songs, about ${hours} hours. Play it from the music button on any page. The song names were copied from Spotify on ${day}, so this list stays even if the playlist changes.</p>
         <details class="track-list" id="playlist-tracks"><summary>All ${data.tracks.length} songs</summary>
@@ -1044,12 +1066,11 @@ ${items}
     </section>`;
 }
 
-export function renderClass(template, contours, data, { base = '', playlist = null } = {}) {
+export function renderClass(template, data, { base = '', playlist = null } = {}) {
   return fillTemplate(template, {
     PLAYLIST: renderPlaylistTracks(playlist),
     BASE_CSS: baseCss(base, '../assets/'),
     FONT_PRELOAD: fontPreloads('../assets/'),
-    CONTOURS: contours.trim(),
     CLASS_COUNT: String(data.roster.length),
     CLASS_DATA: scriptJson(data),
   });
@@ -1076,9 +1097,10 @@ export function loadGallery(root = ROOT) {
   data.photos.forEach((photo, index) => {
     const where = `photo ${index + 1}`;
     const video = photo && photo.type === 'video';
-    if (!photo || !allowed(photo, video ? ['id', 'type', 'src', 'poster', 'width', 'height', 'alt', 'caption', 'focus', 'muted', 'loop'] : ['id', 'src800', 'src1600', 'width', 'height', 'alt', 'caption', 'focus'])) fail(`${where}: photos allow id, src800, src1600, width, height, alt, caption, focus; videos (type "video") allow id, src, poster, width, height, alt, caption, focus, muted, loop`);
+    if (!photo || !allowed(photo, video ? ['id', 'type', 'src', 'poster', 'width', 'height', 'alt', 'caption', 'focus', 'muted', 'loop'] : ['id', 'src800', 'src1600', 'width', 'height', 'alt', 'caption', 'focus', 'section'])) fail(`${where}: photos allow id, src800, src1600, width, height, alt, caption, focus, section; videos (type "video") allow id, src, poster, width, height, alt, caption, focus, muted, loop`);
     if (!text(photo.id) || !/^[a-z0-9-]+$/.test(photo.id) || ids.has(photo.id)) fail(`${where}: id must be a unique lowercase slug`);
     ids.add(photo.id);
+    if (photo.section !== undefined && photo.section !== 'in-memory') fail(`${where}: section may only be "in-memory"`);
     if (video) {
       if (!text(photo.src) || !/^assets\/[\w./-]+\.mp4(\?v=\w+)?$/.test(photo.src)) fail(`${where}: src must be an assets/ mp4 path`);
       if (!text(photo.poster) || !/^assets\/[\w./-]+\.jpg(\?v=\w+)?$/.test(photo.poster)) fail(`${where}: poster must be an assets/ jpg path`);
@@ -1095,8 +1117,11 @@ export function loadGallery(root = ROOT) {
   return data;
 }
 
-// Dated items in date order under their month, then the undated ones in the order of data/gallery.json.
-export function galleryMonths(photos) {
+// Dated items in date order under their month, then the undated ones in the order of data/gallery.json,
+// then, set apart, the photographs marked section: "in-memory".
+export function galleryMonths(all) {
+  const memory = all.filter(photo => photo.section === 'in-memory');
+  const photos = all.filter(photo => photo.section !== 'in-memory');
   const dateOf = photo => (/^(\d{4})(\d{2})\d{2}-/.exec(photo.id) || []).slice(1).join('-');
   const dated = photos.filter(dateOf).map((photo, index) => ({ photo, index }))
     .sort((a, b) => a.photo.id.slice(0, 8).localeCompare(b.photo.id.slice(0, 8)) || a.index - b.index).map(entry => entry.photo);
@@ -1105,24 +1130,26 @@ export function galleryMonths(photos) {
     photos: dated.filter(photo => dateOf(photo) === month),
   }));
   const undated = photos.filter(photo => !dateOf(photo));
-  return undated.length ? [...months, { id: 'undated', title: 'Undated', photos: undated }] : months;
+  return [...months, ...(undated.length ? [{ id: 'undated', title: 'Undated', photos: undated }] : []), ...(memory.length ? [{ id: 'in-memory', title: 'Paying respects', photos: memory }] : [])];
 }
 
-export function renderGallery(template, contours, data, { base = '' } = {}) {
+export function renderGallery(template, data, { base = '' } = {}) {
   const shortCaption = photo => photo.caption.replace(/^SOAC 52 - 2026 · /, '').replace(/ · VIDEO$/, '');
+  const ratio = photo => Number((photo.width / photo.height).toFixed(4));
+  const memorial = photo => photo.section === 'in-memory';
   const card = photo => {
     const media = photo.type === 'video'
-      ? `          <video class="gallery-video" controls muted${photo.loop ? ' loop' : ''} preload="none" playsinline poster="../${escapeHtml(photo.poster)}" width="${photo.width}" height="${photo.height}" style="--ratio: ${photo.width} / ${photo.height}; object-position: ${photo.focus}" aria-label="${escapeHtml(photo.alt)}">
+      ? `          <video class="gallery-video" controls muted${photo.loop ? ' loop' : ''} preload="none" playsinline poster="../${escapeHtml(photo.poster)}" width="${photo.width}" height="${photo.height}" aria-label="${escapeHtml(photo.alt)}">
             <source src="../${escapeHtml(photo.src)}" type="video/mp4">
             <a href="../${escapeHtml(photo.src)}">Download the video</a>
           </video>`
       : [
         `          <a class="gallery-open" href="../${escapeHtml(photo.src1600)}" data-caption="${escapeHtml(photo.caption)}">`,
-        `            <img src="../${escapeHtml(photo.src800)}" srcset="../${escapeHtml(photo.src800)} 800w, ../${escapeHtml(photo.src1600)} 1600w" sizes="(min-width: 1100px) 18vw, (min-width: 760px) 24vw, 33vw" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async" alt="${escapeHtml(photo.alt)}">`,
+        `            <img src="../${escapeHtml(photo.src800)}" srcset="../${escapeHtml(photo.src800)} 800w, ../${escapeHtml(photo.src1600)} 1600w" sizes="${memorial(photo) ? '(min-width: 760px) 34rem, 92vw' : `(min-width: 760px) ${Math.round(ratio(photo) * 22)}rem, ${Math.round(ratio(photo) * 12)}rem`}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async" alt="${escapeHtml(photo.alt)}">`,
         '          </a>',
       ].join('\n');
     return [
-      '      <li class="gallery-item">',
+      `      <li class="gallery-item" style="--r: ${ratio(photo)}">`,
       `        <figure class="gallery-figure" id="photo-${photo.id}">`,
       media,
       `          <figcaption>${escapeHtml(shortCaption(photo))}</figcaption>`,
@@ -1131,13 +1158,15 @@ export function renderGallery(template, contours, data, { base = '' } = {}) {
     ].join('\n');
   };
   const plural = (count, noun) => count ? [count + ' ' + noun + (count === 1 ? '' : 's')] : [];
-  const items = galleryMonths(data.photos).map(month => {
+  const months = galleryMonths(data.photos);
+  const items = months.map(month => {
+    const quiet = month.id === 'in-memory';
     const videos = month.photos.filter(photo => photo.type === 'video');
     const stills = month.photos.filter(photo => photo.type !== 'video');
     return [
-      `      <section class="gallery-month" aria-labelledby="month-${month.id}">`,
+      `      <section class="gallery-month${quiet ? ' is-memory' : ''}" id="${quiet ? month.id : 'section-' + month.id}" aria-labelledby="month-${month.id}">`,
       `      <h2 id="month-${month.id}">${month.title} <small>${[...plural(stills.length, 'photo'), ...plural(videos.length, 'video')].join(' · ')}</small></h2>`,
-      ...(stills.length ? ['      <ul class="gallery-grid">', ...stills.map(card), '      </ul>'] : []),
+      ...(stills.length ? [`      <ul class="gallery-grid${quiet ? ' memory-grid' : ''}">`, ...stills.map(card), '      </ul>'] : []),
       ...(videos.length ? ['      <ul class="gallery-grid gallery-videos">', ...videos.map(card), '      </ul>'] : []),
       '      </section>',
     ].join('\n');
@@ -1145,10 +1174,10 @@ export function renderGallery(template, contours, data, { base = '' } = {}) {
   return fillTemplate(template, {
     BASE_CSS: baseCss(base, '../assets/'),
     FONT_PRELOAD: fontPreloads('../assets/'),
-    CONTOURS: contours.trim(),
     GALLERY_INTRO: escapeHtml(data.intro),
     GALLERY_COUNT: String(data.photos.filter(photo => photo.type !== 'video').length),
     GALLERY_VIDEO_COUNT: String(data.photos.filter(photo => photo.type === 'video').length),
+    GALLERY_NAV: months.map(month => `<a href="#${month.id === 'in-memory' ? month.id : 'section-' + month.id}">${month.title.replace(/ \d{4}$/, '')}</a>`).join(''),
     GALLERY_ITEMS: items,
   });
 }
@@ -1288,7 +1317,7 @@ function scheduleBlock(block, lessons) {
 export const COURSE_START = '2026-10-05';
 export const COURSE_END = '2026-12-16';
 
-export function renderSchedule(template, contours, data, lessons, { base = '', activities = [], weeks = [] } = {}) {
+export function renderSchedule(template, data, lessons, { base = '', activities = [], weeks = [] } = {}) {
   const activitiesByDate = new Map();
   for (const activity of activities) {
     if (!activity.start) continue;
@@ -1347,7 +1376,6 @@ export function renderSchedule(template, contours, data, lessons, { base = '', a
   return fillTemplate(template, {
     BASE_CSS: baseCss(base, '../assets/'),
     FONT_PRELOAD: fontPreloads('../assets/'),
-    CONTOURS: contours.trim(),
     WEEK_LABEL: activityOnly ? 'Activity calendar' : escapeHtml(`${ordinal(week.number)} week of ${week.of}`),
     WEEK_RANGE: escapeHtml(scheduleRange(week)),
     WEEK_DESCRIPTION: activityOnly
@@ -1394,7 +1422,6 @@ function activityScheduleWeeks(timetables, activities) {
 // Builds every page; returns { path: html } for the files written.
 export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, write = true } = {}) {
   const { modules, lessons } = loadLessons(root);
-  const contours = readFileSync(join(root, 'src', 'engine', 'contours.svg'), 'utf8');
   const base = readFileSync(join(root, 'src', 'shared', 'base.css'), 'utf8');
   const siteTabs = readFileSync(join(root, 'src', 'shared', 'site-tabs.html'), 'utf8');
   const engine = readFileSync(join(root, 'src', 'engine', 'template.html'), 'utf8').replace(/\r\n/g, '\n');
@@ -1402,11 +1429,11 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
   const actual = actualExamData(root, lessons);
   for (const lesson of lessons) lesson.actual = actual.pages.get(lesson.key) ?? null;
   const pages = {};
-  Object.assign(pages, renderActualPages(root, engine, contours, actual, lessons, { base, endpoint }));
-  for (const lesson of lessons) pages[`${lesson.slug}/index.html`] = renderQuizPage(engine, contours, lesson, { endpoint, base, study: studyQuizLinks(root, lesson, study) });
-  pages['index.html'] = renderHub(readFileSync(join(root, 'src', 'hub', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), contours, modules, lessons, { endpoint, base, root, reviewers: study.byKey.size });
-  pages['class/index.html'] = renderClass(readFileSync(join(root, 'src', 'class', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), contours, loadClass(root), { base, playlist: loadPlaylistTracks(root) });
-  pages['gallery/index.html'] = renderGallery(readFileSync(join(root, 'src', 'gallery', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), contours, loadGallery(root), { base });
+  Object.assign(pages, renderActualPages(root, engine, actual, lessons, { base, endpoint }));
+  for (const lesson of lessons) pages[`${lesson.slug}/index.html`] = renderQuizPage(engine, lesson, { endpoint, base, study: studyQuizLinks(root, lesson, study) });
+  pages['index.html'] = renderHub(readFileSync(join(root, 'src', 'hub', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), modules, lessons, { endpoint, base, root, reviewers: study.byKey.size });
+  pages['class/index.html'] = renderClass(readFileSync(join(root, 'src', 'class', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), loadClass(root), { base, playlist: loadPlaylistTracks(root) });
+  pages['gallery/index.html'] = renderGallery(readFileSync(join(root, 'src', 'gallery', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), loadGallery(root), { base });
   const scheduleTemplate = readFileSync(join(root, 'src', 'schedule', 'template.html'), 'utf8').replace(/\r\n/g, '\n');
   const activities = readJson(join(root, 'data', 'schedule-activities.json'));
   const activeSchedule = loadSchedule(root);
@@ -1422,7 +1449,7 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
       return `<a href="${href}"${week.start === data.week.start ? ' aria-current="page"' : ''}>${escapeHtml(scheduleRange(week))}</a>`;
     }).join('');
     const range = escapeHtml(scheduleRange(data.week));
-    return renderSchedule(scheduleTemplate, contours, data, lessons, { base, activities, weeks })
+    return renderSchedule(scheduleTemplate, data, lessons, { base, activities, weeks })
       .replace(/<title>[^<]*<\/title>/, `<title>Training log · ${range} · SOAC 52 - 2026 · Bandwidth Brothers</title>`)
       .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="Bandwidth Brothers, SOAC 52 - 2026: training schedule for ${range}, with times, instructors, venues, uniforms and menus.">`)
       .replace('<nav class="week-nav"', `<nav class="schedule-weeks" aria-label="Available weeks">${links}</nav><nav class="week-nav"`);
@@ -1432,8 +1459,8 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
   pages['schedule-2026-10-12/index.html'] = renderWeek(loadSchedule(root, join(root, 'data', 'schedules', '2026-10-12_2026-10-18.json')));
   const rollover = `<script>(function(){if(!window.location||location.hash||new URLSearchParams(location.search).get('week')==='${activeSchedule.week.start}')return;const weeks=${scriptJson(weeks.slice(1))};const today=(window.__SCHEDULE_NOW||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())).slice(0,10);if(today>'${COURSE_END}')return;const week=weeks.find(w=>today>=w.start&&today<=w.end);if(week)location.replace('../schedule-'+week.start+'/'+location.search+'#day-'+today);})();</script>`;
   pages['schedule/index.html'] = pages[`schedule-${activeSchedule.week.start}/index.html`].replace('</body>', rollover + '</body>');
-  pages['instructor/index.html'] = renderInstructor(readFileSync(join(root, 'src', 'instructor', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), contours, modules, lessons, { endpoint, base });
-  pages['refresher/index.html'] = renderRefresher(readFileSync(join(root, 'src', 'refresher', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), contours, { endpoint, base });
+  pages['instructor/index.html'] = renderInstructor(readFileSync(join(root, 'src', 'instructor', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), modules, lessons, { endpoint, base });
+  pages['refresher/index.html'] = renderRefresher(readFileSync(join(root, 'src', 'refresher', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), { endpoint, base });
   pages['codes-ciphers/index.html'] = fillTemplate(readFileSync(join(root, 'src', 'cipher', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), {
     BASE_CSS: baseCss(base, '../assets/'), FONT_PRELOAD: fontPreloads('../assets/'),
     DESK_CSS: readFileSync(join(root, 'src', 'cipher', 'desk.css'), 'utf8').replace(/\r\n/g, '\n'),
@@ -1460,15 +1487,12 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
     const here = (tabs.match(/aria-current="page"[^>]*>(?:<span>)?([^<]*)/) || [, ''])[1];
     const contentsButton = '<button type="button" class="contents-open" popovertarget="site-contents">Contents</button>';
     const hereLabel = '<span class="bar-here"> · ' + here + '</span>';
-    html = html.replace('SOAC 52–26</small>', 'SOAC 52–26' + hereLabel + '</small>').replace('<!-- CONTENTS_BUTTON -->', contentsButton);
-    html = html.replace('</head>', '<link rel="stylesheet" href="' + up + 'assets/identity.css">\n</head>');
+        html = html.replace('</head>', '<link rel="stylesheet" href="' + up + 'assets/identity.css">\n</head>');
     html = html.replace('</head>', '<link rel="stylesheet" href="' + up + 'assets/ui-polish.css">\n</head>');
     html = html.replace('</head>', '<link rel="icon" type="image/png" href="' + up + 'assets/favicons/crest-' + favicon + '.png">\n</head>');
-    if (!source.includes('class="study-masthead"')) {
-      const ribbon = '<div class="identity-ribbon" role="region" aria-label="Class identity"><a href="' + (up || './') + '" class="identity-home"><img data-class-crest src="' + up + 'assets/bandwidth-brothers-colored-400.webp" width="48" height="48" alt="Bandwidth Brothers crest"><span>Bandwidth Brothers<small>SOAC 52–26' + hereLabel + '</small></span></a>' + contentsButton + '</div>';
-      const skip = /(<a class="skip-link"[^>]*>[^<]*<\/a>)/;
-      html = skip.test(html) ? html.replace(skip, '$1' + ribbon) : html.replace(/(<body[^>]*>)/, '$1' + ribbon);
-    }
+    const ribbon = '<div class="identity-ribbon" role="region" aria-label="Class identity"><a href="' + (up || './') + '" class="identity-home"><img data-class-crest src="' + up + 'assets/bandwidth-brothers-colored-400.webp" width="48" height="48" alt="Bandwidth Brothers crest"><span>Bandwidth Brothers<small>SOAC 52–26' + hereLabel + '</small></span></a>' + barLinks(up, path) + contentsButton + '</div>';
+    const skip = /(<a class="skip-link"[^>]*>[^<]*<\/a>)/;
+    html = skip.test(html) ? html.replace(skip, '$1' + ribbon) : html.replace(/(<body[^>]*>)/, '$1' + ribbon);
     html = withShareMetadata(html, path, up);
     html = html.replace('</head>', '<link rel="stylesheet" href="' + up + 'assets/site-index.css">\n</head>');
     html = html.replace('</body>', () => siteIndex(up, path) + '\n</body>');
@@ -1495,6 +1519,15 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
 }
 
 // One authored partial for every section, with URLs relative to the generated page.
+// The three short links beside the crest; the Contents sheet lists every section.
+function barLinks(up, path) {
+  const section = path.split('/')[0];
+  const group = ['class', 'gallery', 'instructor'].includes(section) || section.startsWith('schedule') ? 'class/'
+    : ['library', 'how-to', 'los-radios', 'codes-ciphers'].includes(section) ? 'library/' : '#choose-module';
+  const link = (href, label) => `<a href="${up + href}"${href === group ? ' aria-current="true"' : ''}>${label}</a>`;
+  return '<nav class="bar-links" aria-label="Main">' + link('#choose-module', 'Study') + link('library/', 'Reference') + link('class/', 'Our class') + '</nav>';
+}
+
 function renderSiteTabs(partial, path) {
   const up = '../'.repeat(path.split('/').length - 1);
   const section = path.split('/')[0];
@@ -1512,7 +1545,7 @@ function renderSiteTabs(partial, path) {
 }
 
 // The Comprehensive Exam Reviewer's quiz pages: one per graded exam and the mixed set.
-function renderActualPages(root, engine, contours, actual, lessons, { base, endpoint }) {
+function renderActualPages(root, engine, actual, lessons, { base, endpoint }) {
   const heroSvg = readFileSync(join(root, 'src', 'actual', 'hero.svg'), 'utf8').replace(/\r\n/g, '\n').trimEnd();
   const byKey = new Map(lessons.map(lesson => [lesson.key, lesson]));
   const pages = {};
@@ -1521,7 +1554,7 @@ function renderActualPages(root, engine, contours, actual, lessons, { base, endp
     const number = String(index + 1).padStart(2, '0');
     const also = exam.pages.map(key => byKey.get(key).name);
     const skipped = exam.skipped.length ? ` ${exam.skipped.length} of ${exam.itemCount} items are left out (${exam.skipped.map(item => `question ${item.n}`).join(', ')}): see the reviewer index.` : '';
-    pages[`${REVIEWER_SLUG}/${exam.slug}/index.html`] = renderActualPage(engine, contours, {
+    pages[`${REVIEWER_SLUG}/${exam.slug}/index.html`] = renderActualPage(engine, {
       key: exam.key, title: exam.title, heroSvg, warning, all: false,
       eyebrow: `${REVIEWER_TITLE} · Graded exam ${number}`,
       lede: `${count} questions from the class’s graded ${exam.title}, ${displayDate(exam.date)}, as multiple choice.${also.length ? ` They also appear as the Actual Exam category on ${also.join(' and ')}.` : ''}${skipped}`,
@@ -1531,7 +1564,7 @@ function renderActualPages(root, engine, contours, actual, lessons, { base, endp
     }, { base, endpoint });
   });
   const all = actual.all;
-  pages[`${REVIEWER_SLUG}/all/index.html`] = renderActualPage(engine, contours, {
+  pages[`${REVIEWER_SLUG}/all/index.html`] = renderActualPage(engine, {
     key: 'gradedall', title: 'All POI topics, mixed', heroSvg, warning, all: true,
     eyebrow: `${REVIEWER_TITLE} · Mixed set`,
     lede: reviewerIntro(actual, lessons),
@@ -1597,7 +1630,7 @@ function withShareMetadata(html, path, up) {
     ['property', 'og:site_name', 'Bandwidth Brothers · SOAC 52 - 2026'], ['property', 'og:type', 'website'],
     ['property', 'og:title', title], ['property', 'og:description', description], ['property', 'og:url', SITE_URL + dir],
     ['property', 'og:image', SITE_URL + 'assets/banner-1600.jpg'], ['property', 'og:image:width', '1600'], ['property', 'og:image:height', '900'],
-    ['name', 'twitter:card', 'summary_large_image'], ['name', 'theme-color', '#2e3418'],
+    ['name', 'twitter:card', 'summary_large_image'], ['name', 'theme-color', '#0d1320'],
   ].map(([attr, key, value]) => `<meta ${attr}="${key}" content="${value}">`).join('\n  ');
   return html.replace('</head>', `  ${tags}\n</head>`);
 }

@@ -39,7 +39,7 @@ export async function instructorSuite({ lessons }) {
     assert.match(img, /sizes="100vw"/); assert.match(img, /width="1600"/); assert.match(img, /height="900"/);
     assert.match(img, /loading="lazy"/); assert.match(img, /decoding="async"/);
     assert.match(img, /alt="Bandwidth Brothers, SOAC 52 - 2026, in PT uniform at the Signal School emblem"/);
-    assert.match(fig[1], /<figcaption>FIGURE PFT 1 /);
+    assert.match(fig[1], /<figcaption>In PT uniform at the Signal School emblem<\/figcaption>/);
     assert.ok(classHtml.indexOf('id="roster-table"') < classHtml.indexOf('class="pft-figure"'), 'after the roster');
   });
 
@@ -202,7 +202,7 @@ export async function instructorSuite({ lessons }) {
 
   await T('the page links back to the hub, uses only the endpoint, is not indexed, and embeds every lesson question once', () => {
     assert.match(builtHtml, /<meta name="robots" content="noindex">/);
-    assert.deepEqual([...withoutFontPreloads(builtHtml.replace(/<nav class="site-tabs wrap"[^>]*>[\s\S]*?<\/nav>/, '')).matchAll(/\bhref="([^"]*)"/g)].map(m => m[1]), ['../assets/identity.css', '../', '../']);
+    assert.deepEqual([...withoutFontPreloads(builtHtml.replace(/<nav class="(?:site-tabs wrap|bar-links)"[^>]*>[\s\S]*?<\/nav>/g, '')).matchAll(/\bhref="([^"]*)"/g)].map(m => m[1]), ['../assets/identity.css', '../', '../']);
     const urls = [...builtHtml.matchAll(/https?:\/\/[^\s"'<>)]+/g)].map(m => m[0]);
     assert.ok(urls.every(url => url.startsWith('https://script.google.com/')), urls.join(' '));
     assert.doesNotMatch(builtHtml, /id="item-data"/, 'the question text is no longer embedded');
@@ -304,12 +304,13 @@ export async function classSuite() {
 
   await T('the class comes first: roster, positions, training directorate, then the school leadership of the time', () => {
     const doc = runPage(html).document;
-    assert.match(html, /<span class="sect-num" aria-hidden="true">04<\/span><h2 id="lead-heading">School leadership<\/h2>/);
-    assert.match(html, /aria-hidden="true">03<\/span><h2 id="dir-heading">Training directorate<\/h2>/);
-    assert.match(html, /aria-hidden="true">02<\/span><h2 id="org-heading">/);
-    assert.match(html, /aria-hidden="true">01<\/span><h2 id="roster-heading">/);
+    assert.match(html, /<h2 id="lead-heading">School leadership<\/h2>/);
+    assert.match(html, /<h2 id="dir-heading">Training directorate<\/h2>/);
+    assert.match(html, /<h2 id="org-heading">/);
+    assert.match(html, /<h2 id="roster-heading">/);
     const at = ['class="class-photo"', 'id="class-title"', 'id="roster-heading"', 'id="org-heading"', 'id="dir-heading"', 'id="lead-heading"'].map(mark => html.indexOf(mark));
     assert.deepEqual(at, [...at].sort((a, b) => a - b));
+    assert.match(html, /<body class="night">/, 'the class page sits on night ground');
     assert.match(html, /As of the course, 2026\./);
     assert.equal(doc.getElementById('lead-caption').textContent, data.leadership.caption);
     for (const [id, list] of [['lead-command', data.leadership.command], ['lead-depts', data.leadership.departments]]) {
@@ -345,9 +346,9 @@ export async function classSuite() {
     rmSync(dir, { recursive: true, force: true });
   });
 
-  await T('the training directorate renders (section 03, after the class organization), with the adviser and director emphasised', () => {
+  await T('the training directorate renders (after the class organization), with the adviser and director emphasised', () => {
     const doc = runPage(html).document;
-    assert.match(html, /<span class="sect-num" aria-hidden="true">03<\/span><h2 id="dir-heading">Training directorate<\/h2>/);
+    assert.match(html, /<h2 id="dir-heading">Training directorate<\/h2>/);
     assert.ok(html.indexOf('id="org-heading"') < html.indexOf('id="dir-heading"'));
     assert.equal(doc.getElementById('dir-title').textContent, data.directorate.title);
     const rows = doc.getElementById('dir-list').children;
@@ -441,13 +442,12 @@ export async function classSuite() {
     assert.doesNotMatch(code, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|fetch\(|localStorage/);
   });
 
-  await T('looks like the hub (contour map, figure), is printable and fluid down to 375px without sideways scrolling', () => {
-    assert.match(html, /<div class="topo" aria-hidden="true">\s*<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice"/);
-    assert.match(html, /<style media="print">[\s\S]*\.topo, \.banner, \.hub-link \{ display: none !important; \}/);
+  await T('looks like the hub (figure), is printable and fluid down to 375px without sideways scrolling', () => {
+    assert.match(html, /<style media="print">[\s\S]*\.banner, \.hub-link \{ display: none !important; \}/);
     assert.match(html, /grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, 14rem\), 1fr\)\)/, 'cards reflow to one column on phones');
     assert.match(html, /\.table-wrap \{ max-width: 100%; overflow-x: auto; \}/);
     assert.match(html, /body \{[^}]*overflow-wrap: anywhere;/);
-      assert.deepEqual([...withoutFontPreloads(html.replace(/<nav class="site-tabs wrap"[^>]*>[\s\S]*?<\/nav>/, '')).matchAll(/\bhref="([^"]*)"/g)].map(m => m[1]), ['../assets/identity.css', '../', '../', '../gallery/', '../gallery/']);
+      assert.deepEqual([...withoutFontPreloads(html.replace(/<nav class="(?:site-tabs wrap|bar-links)"[^>]*>[\s\S]*?<\/nav>/g, '')).matchAll(/\bhref="([^"]*)"/g)].map(m => m[1]), ['../assets/identity.css', '../', '../gallery/', '../schedule/?v=day-picker-2', '../gallery/']);
       assert.doesNotMatch(html, /This week's schedule/);
     assert.doesNotMatch(withoutShareMeta(html), /https?:\/\//);
   });

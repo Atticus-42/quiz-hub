@@ -7,10 +7,14 @@ import { ROOT, HISTORY_ENDPOINT, PRELOADED_FONTS } from '../build.mjs';
 import { test, withoutShareMeta, parseCss, cssUrls, isLocalAsset, FONT_PRELOAD } from './harness.mjs';
 
 const FONT_FILES = [
+  'Archivo-Width-SemiBold-Latin1.woff2',
   'IBMPlexSansCondensed-Regular-Latin1.woff2', 'IBMPlexSansCondensed-Italic-Latin1.woff2', 'IBMPlexSansCondensed-Medium-Latin1.woff2',
   'IBMPlexSansCondensed-SemiBold-Latin1.woff2', 'IBMPlexSansCondensed-Bold-Latin1.woff2',
   'IBMPlexMono-Regular-Latin1.woff2', 'IBMPlexMono-Medium-Latin1.woff2', 'IBMPlexMono-SemiBold-Latin1.woff2',
 ];
+
+// The .night scope gives the same names other values for dark ground.
+const NIGHT_PAIRS = [['--color-text', 7], ['--color-muted', 7], ['--color-accent', 4.5], ['--color-signal-text', 4.5], ['--color-signal', 3], ['--color-rule', 3], ['--color-focus', 3]];
 
 // WCAG 2.1 relative luminance and contrast ratio.
 function luminance(hex) {
@@ -26,13 +30,13 @@ export function contrast(a, b) {
 const PAIRS = [
   ['--color-text', '--color-paper', 7, 'body text'],
   ['--color-muted', '--color-paper', 7, 'secondary text'],
-  ['--color-accent', '--color-paper', 4.5, 'olive links and labels'],
+  ['--color-accent', '--color-paper', 4.5, 'links'],
   ['--color-paper', '--color-accent', 4.5, 'primary button text'],
-  ['--color-paper', '--color-olive-dark', 7, 'text on dark bands'],
-  ['--color-khaki', '--color-olive-dark', 4.5, 'labels on dark bands'],
-  ['--color-signal', '--color-paper', 3, 'signal orange: progress, current item, focus ring (non-text)'],
-  ['--color-signal-text', '--color-paper', 4.5, 'orange text'],
-  ['--color-signal-light', '--color-olive-dark', 4.5, 'orange text on dark bands'],
+  ['--color-paper', '--color-night', 7, 'text on dark bands'],
+  ['--color-sand', '--color-night', 4.5, 'labels on dark bands'],
+  ['--color-signal', '--color-paper', 3, 'ember: progress, current item, focus ring (non-text)'],
+  ['--color-signal-text', '--color-paper', 4.5, 'ochre text'],
+  ['--color-signal-light', '--color-night', 4.5, 'gold on dark bands'],
   ['--color-rule', '--color-paper', 3, 'control borders'],
   ['--color-correct', '--color-paper', 4.5, 'correct text'],
   ['--color-correct', '--color-correct-bg', 4.5, 'correct text on its tint'],
@@ -44,7 +48,7 @@ const PAIRS = [
   ['--color-accent', '--color-selected', 4.5, 'selected answer'],
   ['--color-text', '--color-selected', 7, 'selected answer text'],
   ['--color-focus', '--color-paper', 3, 'focus ring on paper'],
-  ['--color-focus', '--color-olive-dark', 3, 'focus ring on dark bands'],
+  ['--color-focus', '--color-night', 3, 'focus ring on dark bands'],
 ];
 
 const PAGES = ['index.html', 'class/index.html', 'gallery/index.html', 'schedule/index.html', 'instructor/index.html', 'codes-ciphers/index.html'];
@@ -65,9 +69,7 @@ export async function designSuite({ lessons }) {
     const license = readFileSync(join(ROOT, 'assets', 'fonts', 'OFL.txt'), 'utf8');
     assert.match(license, /SIL Open Font License/);
     assert.match(license, /IBM/);
-    const grain = readFileSync(join(ROOT, 'assets', 'paper-grain.svg'), 'utf8');
-    assert.doesNotMatch(grain.replace('xmlns="http://www.w3.org/2000/svg"', ''), /https?:|href|<script|<image/i, 'the paper grain is a self-contained SVG filter');
-    assert.ok(Buffer.byteLength(grain) < 1024, 'the paper grain stays tiny');
+    assert.match(readFileSync(join(ROOT, 'assets', 'fonts', 'OFL-Archivo.txt'), 'utf8'), /Archivo Project Authors[\s\S]*SIL Open Font License/i, 'Archivo keeps its licence');
   });
 
   await T('every page declares the fonts with @font-face (font-display: swap, same-origin files) and preloads the two most used faces', () => {
@@ -115,6 +117,14 @@ export async function designSuite({ lessons }) {
       assert.ok(ratio >= min, `${what}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1, needs ${min}:1`);
       assert.ok(baseCss.includes(`${ratio.toFixed(2)}:1`), `${what}: the computed ${ratio.toFixed(2)}:1 is documented in base.css`);
     }
+    const night = rules.find(rule => !rule.media && rule.selectors.includes('.night')).declarations;
+    for (const [name, min] of NIGHT_PAIRS) {
+      const ratio = contrast(night.get(name), night.get('--color-paper'));
+      assert.ok(ratio >= min, `.night ${name} is ${ratio.toFixed(2)}:1, needs ${min}:1`);
+      assert.ok(contrast(night.get(name), night.get('--color-sunken')) >= Math.min(min, 4.5), `.night ${name} on its raised surface`);
+    }
+    assert.ok(contrast(night.get('--color-accent-text'), night.get('--color-accent')) >= 7, '.night button text');
+    for (const [name, value] of night) if (name.startsWith('--color-')) assert.ok(root.has(name), `.night ${name} repeats a base token`);
     // Each lesson's accent (hero art, section markers) is a graphic on paper: at least 3:1.
     for (const lesson of lessons) {
       const accent = lesson.palette?.['--lesson-accent'];
@@ -138,9 +148,7 @@ export async function designSuite({ lessons }) {
       const base = selector => rules.find(rule => !rule.media && rule.selectors.includes(selector));
       assert.equal(base('body')?.declarations.get('overflow-wrap'), 'anywhere', `${page}: long words wrap`);
       assert.equal(base('.table-wrap')?.declarations.get('overflow-x'), 'auto', `${page}: wide tables scroll inside their wrapper`);
-      const layer = rules.find(rule => !rule.media && (rule.selectors.includes('.terrain') || rule.selectors.includes('.topo')));
-      assert.equal(layer?.declarations.get('position'), 'fixed', `${page}: the contour layer is fixed`);
-      assert.equal(layer?.declarations.get('overflow'), 'hidden', `${page}: and clipped`);
+      assert.doesNotMatch(html, /class="(?:topo|terrain|strip|plate-caption)"/, `${page}: no decorative strips, contour layers or plate captions`);
       assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1">/, `${page}: responsive viewport`);
     }
   });
@@ -148,10 +156,10 @@ export async function designSuite({ lessons }) {
 
 test('one visual system: lesson hero drawings use only the site palette and square corners', () => {
   // The base tokens (src/shared/base.css) plus the four ink/tint pairs used to tell parts of a drawing apart.
-  const palette = new Set(['#fffefa', '#f3efe4', '#1e211b', '#4a4c40', '#c8c2ae', '#7d7865',
-    '#a8431a', '#2f6b2f', '#4b5320', '#2e3418', '#f3e2da', '#e6ebd8', '#e3e6d0', '#e9e6d6']);
+  const palette = new Set(['#fffefa', '#f6f1e6', '#14181f', '#47505d', '#d6cdb9', '#7a7466',
+    '#8a5209', '#2f6b2f', '#1f3b63', '#0d1320', '#f3e2da', '#e6ebd8', '#f1e2c2', '#ece4d3']);
   const base = readFileSync(join(ROOT, 'src', 'shared', 'base.css'), 'utf8').toLowerCase();
-  for (const ink of ['#1e211b', '#4a4c40', '#c8c2ae', '#7d7865', '#a8431a', '#2f6b2f', '#4b5320', '#2e3418', '#e6ebd8', '#e3e6d0', '#e9e6d6']) {
+  for (const ink of ['#14181f', '#47505d', '#d6cdb9', '#7a7466', '#8a5209', '#2f6b2f', '#1f3b63', '#0d1320', '#e6ebd8', '#f1e2c2', '#ece4d3']) {
     assert.ok(base.includes(ink), `${ink} is a base token`);
   }
   let drawings = 0;

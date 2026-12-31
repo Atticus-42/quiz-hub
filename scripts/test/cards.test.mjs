@@ -75,7 +75,7 @@ test('print CSS: A4 page, one card per page, print-one hides the other cards', (
   assert.match(html, /\.sixty-card\s*\{[^}]*break-inside:\s*avoid/);
   assert.match(html, /html\.print-one \.sixty-card\s*\{\s*display:none !important/);
   assert.match(html, /html\.print-one \.sixty-card\.print-target\s*\{\s*display:block !important/);
-  for (const chrome of ['.site-tabs', '.bb-music', '.study-masthead', '.domain-seal']) assert.ok(/@media print\s*\{[\s\S]*$/.exec(html)[0].includes(chrome), chrome + ' hidden in print');
+  for (const chrome of ['.site-tabs', '.bb-music', '.identity-ribbon', '.domain-seal']) assert.ok(/@media print\s*\{[\s\S]*$/.exec(html)[0].includes(chrome), chrome + ' hidden in print');
   // The buttons add the class to <html>, call print, and clear it afterwards.
   assert.match(html, /classList\.add\('print-one'\)/);
   assert.match(html, /window\.print\(\)/);

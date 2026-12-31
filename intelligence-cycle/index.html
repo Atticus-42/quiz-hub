@@ -9,42 +9,46 @@
   <link rel="preload" href="../assets/fonts/IBMPlexSansCondensed-SemiBold-Latin1.woff2" as="font" type="font/woff2" crossorigin>
   <style>
     /* =====================================================================
-       FIELD MANUAL DESIGN SYSTEM (src/shared/base.css). The build writes this
-       sheet into every page (hub, quizzes, class page, instructor view) at
-       the top of its one style element, with the assets placeholder replaced
-       by the page's path to assets/. Edit it here, never in a built page.
+       FIRST LIGHT DESIGN SYSTEM (src/shared/base.css). The build writes this
+       sheet into every page at the top of its one style element, with the
+       assets placeholder replaced by the page's path to assets/. Edit it
+       here, never in a built page.
 
-       Type. IBM Plex Sans Condensed (text, headings, UI) and IBM Plex Mono
-       (numbers, codes, references, kbd), self-hosted Latin-1 subsets under
-       the SIL Open Font License (assets/fonts/OFL.txt), font-display: swap.
-       The subsets have no arrows; per-glyph fallback draws them from the
-       system stack. The metric-matched fallback faces keep line breaks close
-       to Plex while the files load, so the swap does not shift the layout.
-       Scale (ratio 1.25 from 16px): 12 label · 14 meta · 16 UI · 18 body ·
-       20 · 25 · 31 · 39-76 display. Body 18px, measure 60-75ch.
+       Idea. Colour and light come from the class artwork. Pages that
+       remember (home opening, class, gallery) sit on night ground through
+       the .night scope; pages that teach stay on plain paper.
+
+       Type. Archivo SemiBold with its width axis (62 to 125) for display
+       lines; IBM Plex Sans Condensed for text and controls; IBM Plex Mono
+       for numbers and codes only. All self-hosted Latin-1 subsets under the
+       SIL Open Font License (assets/fonts/OFL.txt, OFL-Archivo.txt).
+       The metric-matched fallback faces keep line breaks close to Plex
+       while the files load, so the swap does not shift the layout.
 
        Colour. WCAG 2.1 contrast, computed (scripts/test checks them again):
-         --color-text      #1e211b on --color-paper #f3efe4   14.18:1  body
-         --color-muted     #4a4c40 on paper                    7.62:1  secondary text
-         --color-accent    #4b5320 on paper                    7.15:1  olive drab: links, primary buttons
-                           paper on --color-accent             7.15:1  button text
-         --color-olive-dark #2e3418: paper on it              11.28:1  dark bands, selected covers
-         --color-khaki     #c9b98f on olive-dark                6.68:1  labels on dark bands
-         --color-signal    #d9541e on paper                    3.49:1  non-text only: progress, current
-                           item, focus ring (UI >= 3:1); never small text
-         --color-signal-text #a8431a on paper                  5.25:1  orange text (small)
-         --color-signal-light #e68a5c on olive-dark            5.03:1  orange text on dark bands
-         --color-rule      #7d7865 on paper                    3.85:1  control borders (UI >= 3:1)
-         --color-hairline  #c8c2ae                                     decorative rules only
-         --color-correct   #2f6b2f on paper 5.60:1, on --color-correct-bg #e6ebd8 5.28:1, paper on it 5.60:1
-         --color-incorrect #a32a1c on paper 6.29:1, on --color-incorrect-bg #f3e2da 5.75:1, paper on it 6.29:1
-         --color-text on --color-sunken #e9e6d6               13.00:1
-         --color-accent on --color-selected #e3e6d0            6.45:1  selected answer (text 12.80:1)
-         --color-focus = signal orange, 3px: 3.49:1 on paper, 3.23:1 on olive-dark
-       Corners are square (2px at most); 1px hairlines replace boxes; shadows
-       only for true layering. Motion 120-200ms, no bounce, off under
+         --color-text      #14181f on --color-paper #f6f1e6   15.80:1  body
+         --color-muted     #47505d on paper                    7.24:1  secondary text
+         --color-accent    #1f3b63 on paper                   10.00:1  links, primary buttons (and paper on it)
+         --color-night     #0d1320: paper on it               16.48:1  dark bands, selected covers
+         --color-sand      #e3c58c on night                   11.17:1  labels on dark bands
+         --color-signal    #b8681c on paper                    3.70:1  non-text only: progress, current
+                           item, focus ring (UI >= 3:1); on night 4.45:1
+         --color-signal-text #8a5209 on paper                  5.66:1  ochre text (small)
+         --color-signal-light #f0b35c on night                10.00:1  gold, dark ground only
+         --color-rule      #7a7466 on paper                    4.13:1  control borders (UI >= 3:1)
+         --color-hairline  #d6cdb9                                     decorative rules only
+         --color-correct   #2f6b2f on paper 5.71:1, on --color-correct-bg #e6ebd8 5.28:1
+         --color-incorrect #a32a1c on paper 6.42:1, on --color-incorrect-bg #f3e2da 5.75:1
+         --color-text on --color-sunken #ece4d3               14.07:1
+         --color-accent on --color-selected #f1e2c2            8.80:1  selected answer (text 13.89:1)
+       The .night scope repeats the same names for dark ground; its pairs are
+       checked too: text 17.01:1, muted 9.08:1, gold 10.32:1,
+       control borders 4.86:1.
+       Corners are square (2px at most). Shadows only for true layering.
+       Motion 120-350ms, one opening light on the home page, off under
        prefers-reduced-motion.
        ===================================================================== */
+    @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600; font-stretch: 62% 125%; font-display: swap; src: url("../assets/fonts/Archivo-Width-SemiBold-Latin1.woff2") format("woff2"); }
     @font-face { font-family: "IBM Plex Sans Condensed"; font-style: normal; font-weight: 400; font-display: swap; src: url("../assets/fonts/IBMPlexSansCondensed-Regular-Latin1.woff2") format("woff2"); }
     @font-face { font-family: "IBM Plex Sans Condensed"; font-style: italic; font-weight: 400; font-display: swap; src: url("../assets/fonts/IBMPlexSansCondensed-Italic-Latin1.woff2") format("woff2"); }
     @font-face { font-family: "IBM Plex Sans Condensed"; font-style: normal; font-weight: 500; font-display: swap; src: url("../assets/fonts/IBMPlexSansCondensed-Medium-Latin1.woff2") format("woff2"); }
@@ -59,40 +63,34 @@
     @font-face { font-family: "Plex Mono Fallback"; src: local("Consolas"), local("Menlo"); size-adjust: 109.1%; ascent-override: 94%; descent-override: 25.2%; line-gap-override: 0%; }
 
     :root {
-      --color-paper: #f3efe4;
-      --color-surface: #f3efe4;
-      --color-sunken: #e9e6d6;
-      --color-selected: #e3e6d0;
-      --color-text: #1e211b;
-      --color-muted: #4a4c40;
-      --color-accent: #4b5320;
-      --color-accent-hover: #2e3418;
-      --color-accent-text: #f3efe4;
-      --color-olive-dark: #2e3418;
-      --color-khaki: #c9b98f;
-      --color-signal: #d9541e;
-      --color-signal-text: #a8431a;
-      --color-signal-light: #e68a5c;
-      --color-rule: #7d7865;
-      --color-hairline: #c8c2ae;
+      --color-paper: #f6f1e6;
+      --color-surface: #f6f1e6;
+      --color-sunken: #ece4d3;
+      --color-selected: #f1e2c2;
+      --color-text: #14181f;
+      --color-muted: #47505d;
+      --color-accent: #1f3b63;
+      --color-accent-hover: #0d1320;
+      --color-accent-text: #f6f1e6;
+      --color-night: #0d1320;
+      --color-sand: #e3c58c;
+      --color-signal: #b8681c;
+      --color-signal-text: #8a5209;
+      --color-signal-light: #f0b35c;
+      --color-rule: #7a7466;
+      --color-hairline: #d6cdb9;
       --color-correct: #2f6b2f;
       --color-correct-bg: #e6ebd8;
       --color-incorrect: #a32a1c;
       --color-incorrect-bg: #f3e2da;
-      --color-focus: #d9541e;
-
-      /* Margin topography: olive contours, shown only in the page margins and the masthead band. */
-      --topo-line: #4b5320;
-      --topo-line-major: #2e3418;
-      --topo-minor-opacity: 0.1;
-      --topo-major-opacity: 0.16;
-      --topo-major-width: 1.2;
-      --grain: url("../assets/paper-grain.svg");
+      --color-focus: #b8681c;
 
       --font-sans: "IBM Plex Sans Condensed", "Plex Condensed Fallback", "Plex Condensed Fallback Wide", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --font-display: "Archivo", "IBM Plex Sans Condensed", "Plex Condensed Fallback", system-ui, sans-serif;
       --font-mono: "IBM Plex Mono", "Plex Mono Fallback", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
 
-      --text-label: 0.75rem;
+      --text-label: 0.875rem;
+      --text-small: 0.875rem;
       --text-meta: 0.875rem;
       --text-ui: 1rem;
       --text-body: 1.125rem;
@@ -120,8 +118,29 @@
       --body: minmax(0, 9fr);
       --ease: cubic-bezier(0.2, 0, 0, 1);
       --speed: 160ms;
-      --shadow-layer: 0 1px 0 rgba(30, 33, 27, 0.08), 0 12px 32px rgba(30, 33, 27, 0.18);
+      --shadow-layer: 0 1px 0 rgba(13, 19, 32, 0.08), 0 12px 32px rgba(13, 19, 32, 0.18);
     }
+
+    /* Night ground: the same token names, for pages and sections that remember. */
+    .night {
+      --color-paper: #0b0f18;
+      --color-surface: #0b0f18;
+      --color-sunken: #161d2b;
+      --color-selected: #2b2415;
+      --color-text: #f6f1e6;
+      --color-muted: #aab3c4;
+      --color-accent: #f0b35c;
+      --color-accent-hover: #ffd089;
+      --color-accent-text: #14181f;
+      --color-night: #1a2333;
+      --color-signal: #f0b35c;
+      --color-signal-text: #f0b35c;
+      --color-rule: #76809a;
+      --color-hairline: #2a3345;
+      --color-focus: #f0b35c;
+      background: var(--color-paper); color: var(--color-text);
+    }
+    html:has(> body.night) { background: #0b0f18; }
 
     *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -129,7 +148,7 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: var(--color-paper) var(--grain);
+      background: var(--color-paper);
       color: var(--color-text);
       font-family: var(--font-sans);
       font-size: var(--text-ui);
@@ -148,61 +167,11 @@
       overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
     }
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-    /* Uppercase small label: the manual's running heads, captions and table heads. */
+    /* Small label: plain sentence case. */
     .label {
-      font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500;
-      letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.4;
+      font-family: var(--font-sans); font-size: var(--text-label); font-weight: 500; line-height: 1.4;
     }
     .wrap { width: calc(100% - 2 * var(--gutter)); max-width: var(--page-max); margin-inline: auto; }
-
-    /* Classification strip: the first line of every page. */
-    .strip { position: relative; z-index: 2; background: var(--color-olive-dark); color: var(--color-khaki); }
-    .strip-inner {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-5);
-      min-height: 2rem; padding-block: 0.375rem;
-      font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
-    }
-    .strip-inner p { margin: 0; }
-    .strip-ref { color: var(--color-paper); letter-spacing: 0.08em; }
-    .strip .sep { padding-inline: 0.5em; color: var(--color-signal-light); }
-    @media (max-width: 600px) { .strip-inner { letter-spacing: 0.08em; } .strip-ref { display: none; } }
-
-    /* Paper with margin topography: a fixed, clipped, inert contour layer masked to the page edges and the masthead band. */
-    .terrain, .topo {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: -1;
-      overflow: hidden;
-      pointer-events: none;
-      -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(50% - var(--page-max) / 2 - 2rem), transparent calc(50% - var(--page-max) / 2 + 3rem), transparent calc(50% + var(--page-max) / 2 - 3rem), #000 calc(50% + var(--page-max) / 2 + 2rem)), linear-gradient(180deg, #000 0, #000 9rem, transparent 26rem);
-      mask-image: linear-gradient(90deg, #000 0, #000 calc(50% - var(--page-max) / 2 - 2rem), transparent calc(50% - var(--page-max) / 2 + 3rem), transparent calc(50% + var(--page-max) / 2 - 3rem), #000 calc(50% + var(--page-max) / 2 + 2rem)), linear-gradient(180deg, #000 0, #000 9rem, transparent 26rem);
-    }
-    .terrain svg, .topo svg { display: block; width: 100%; height: 100%; }
-    .terrain .contours, .topo .contours { fill: none; stroke-linejoin: round; stroke-linecap: round; }
-    .terrain .contours path, .topo .contours path { stroke: var(--topo-line); stroke-opacity: var(--topo-minor-opacity); stroke-width: 1; vector-effect: non-scaling-stroke; }
-    .terrain .contours path.major, .topo .contours path.major { stroke: var(--topo-line-major); stroke-opacity: var(--topo-major-opacity); stroke-width: var(--topo-major-width); }
-
-    /* Plate I: frame the title and complete soldiers as in the approved reference. */
-    .banner { position: relative; z-index: 1; width: 100%; background: #d8cfae; line-height: 0; overflow: hidden; isolation: isolate; }
-    .banner picture { display: block; }
-    .banner img {
-      display: block; width: 100%; height: auto;
-      aspect-ratio: 1127 / 291; object-fit: cover; object-position: 50% 62%; max-height: none;
-      filter: grayscale(1) contrast(1.45) brightness(0.95);
-      mix-blend-mode: multiply;
-    }
-    /* Duotone: the multiply above maps white to khaki paper; lighten lifts black to ink. */
-    .banner::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #1e211b; mix-blend-mode: lighten; pointer-events: none; }
-    .plate-caption {
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-5);
-      margin-block: 0; padding-block: var(--space-2);
-      border-bottom: 1px solid var(--color-text);
-      font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted);
-    }
-    .plate-caption b { font-weight: 600; color: var(--color-text); }
 
     /* Figure: the SOAC 52 - 2026 class photograph. */
     .class-photo {
@@ -213,14 +182,10 @@
     .class-photo img {
       display: block; width: 100%; height: auto;
       aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 62%;
-      border-radius: 0; filter: grayscale(1) sepia(0.22) contrast(1.06);
+      border-radius: 0;
     }
-    .class-photo figcaption {
-      display: flex; flex-wrap: wrap; gap: 0 var(--space-4);
-      margin: 0; padding: var(--space-2) 0; border-top: 1px solid var(--color-text);
-      font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text);
-    }
-    .class-photo figcaption::before { content: var(--fig-photo, "Fig. 3") " \2014  Bandwidth Brothers,"; color: var(--color-muted); font-weight: 500; }
+    .class-photo figcaption { margin: 0; padding: var(--space-3) 0; color: var(--color-muted); font-size: var(--text-meta); }
+    .class-photo figcaption::before { content: "Bandwidth Brothers, "; }
 
     /* Buttons: square, hairline-precise, 44px targets. */
     button {
@@ -248,14 +213,14 @@
     :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
     /* Headings that receive focus from script (tabindex=-1, never reached by Tab) are marked by an orange underline, not a box. */
     [tabindex="-1"]:focus-visible { outline: 3px solid transparent; text-decoration: underline; text-decoration-color: var(--color-signal); text-decoration-thickness: 3px; text-underline-offset: 0.3em; }
-    .strip :focus-visible, .on-dark :focus-visible { outline-color: var(--color-signal-light); }
+    .night :focus-visible { outline-color: var(--color-signal-light); }
     .arrow-r::after { content: "\00a0\2192"; font-family: var(--font-mono); }
     .arrow-l::before { content: "\2190\00a0"; font-family: var(--font-mono); }
 
     /* Section with a margin rail: number and heading in the rail, content to the right (stacked on narrow screens). */
     .sect { display: grid; grid-template-columns: var(--rail) var(--body); column-gap: var(--col-gap); padding-block: var(--space-7); border-top: 1px solid var(--color-text); }
     .sect-head { min-width: 0; }
-    .sect-num { display: block; font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; color: var(--color-signal-text); }
+    .sect-num { display: none; }
     .sect-head h2 { margin-top: var(--space-2); font-size: var(--text-h3); }
     .sect-body { min-width: 0; }
     @media (max-width: 900px) {
@@ -266,7 +231,7 @@
     .tag {
       display: inline-flex; align-items: center; gap: 0.375rem;
       padding: 0.0625rem 0.5rem; border: 1px solid currentColor; border-radius: var(--radius);
-      font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.6;
+      font-family: var(--font-sans); font-size: var(--text-label); font-weight: 600; line-height: 1.6;
       white-space: nowrap;
     }
 
@@ -275,7 +240,7 @@
     table { width: 100%; border-collapse: collapse; background: transparent; font-variant-numeric: tabular-nums; }
     caption { padding-bottom: var(--space-3); text-align: left; color: var(--color-muted); font-size: var(--text-meta); }
     th, td { padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: 1px solid var(--color-hairline); text-align: left; vertical-align: baseline; }
-    thead th { padding-block: var(--space-2); border-bottom: 1px solid var(--color-text); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
+    thead th { padding-block: var(--space-2); border-bottom: 1px solid var(--color-text); font-family: var(--font-sans); font-size: var(--text-label); font-weight: 500; color: var(--color-muted); }
     td.num, th.num, .num { font-family: var(--font-mono); font-size: 0.9375rem; text-align: right; }
 
     kbd {
@@ -299,7 +264,12 @@
     .colophon {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5);
       margin-top: var(--space-8); padding-block: var(--space-4) var(--space-7); border-top: 1px solid var(--color-text);
-      font-family: var(--font-mono); font-size: var(--text-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-muted);
+      font-family: var(--font-sans); font-size: var(--text-label); color: var(--color-muted);
+    }
+
+    /* Print: night ground becomes ink on white. */
+    @media print {
+      .night { --color-paper: #ffffff; --color-surface: #ffffff; --color-sunken: #ffffff; --color-selected: #ffffff; --color-text: #000000; --color-muted: #333333; --color-accent: #000000; --color-signal: #000000; --color-signal-text: #000000; --color-rule: #555555; --color-hairline: #999999; }
     }
 
     /* =====================================================================
@@ -312,7 +282,7 @@
          unselected  hairline separator, outlined Mono key cap (the keyboard hint)
          hover       --color-rule left bar, faint sunken fill
          focus       3px solid --color-focus (signal orange) outline, 2px offset
-         selected    4px olive left bar, --color-selected fill, filled key cap,
+         selected    4px navy left bar, --color-selected fill, filled key cap,
                      "Selected" tag with check icon
          correct     4px --color-correct bar, --color-correct-bg fill, filled cap,
                      "Correct answer" tag with check icon
@@ -331,7 +301,7 @@
        ===================================================================== */
     :root { --lesson-accent: var(--color-signal); --hero-art-ink: var(--color-accent); }
     /* Lesson palette (lessons/<key>/lesson.json). */
-    :root { --lesson-accent: #4c5b2a; }
+    :root { --lesson-accent: #b8681c; }
     /* Difficulty identities: the gauge fills one, two or three squares. */
     .theme-easy .quiz-rail .gauge i:nth-child(1), .mode-easy .gauge i:nth-child(1) { background: currentColor; }
     .theme-medium .quiz-rail .gauge i:nth-child(-n+2), .mode-medium .gauge i:nth-child(-n+2) { background: currentColor; }
@@ -348,10 +318,8 @@
     .hero { position: relative; z-index: 1; color: var(--color-text); }
     .hero-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4);
-      padding-block: var(--space-2); border-bottom: 1px solid var(--color-text);
+      padding-block: var(--space-2);
     }
-    .hero-bar .fig-line { flex: 1 1 18rem; margin: 0; color: var(--color-muted); text-align: center; }
-    body:not([data-view="landing"]) .hero-bar .fig-line { visibility: hidden; }
     .hub-link {
       display: inline-flex;
       align-items: center;
@@ -359,11 +327,9 @@
       min-height: 44px;
       padding: 0 var(--space-2) 0 0;
       color: var(--color-text);
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: var(--text-label);
       font-weight: 500;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
       text-decoration: none;
       transition: color var(--speed) var(--ease);
     }
@@ -387,7 +353,7 @@
       display: inline-flex; align-items: center; gap: var(--space-2);
       padding: 0 var(--space-3);
       border-color: var(--color-rule); background: transparent; color: var(--color-text);
-      font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
+      font-family: var(--font-sans); font-size: var(--text-label); font-weight: 500;
     }
     .sound-toggle:hover:not(:disabled) { background: var(--color-sunken); border-color: var(--color-text); }
     .sound-toggle svg { width: 1.125rem; height: 1.125rem; flex: none; }
@@ -400,25 +366,26 @@
 
     .hero-inner {
       display: grid;
-      grid-template-columns: var(--rail) minmax(0, 5fr) minmax(0, 4fr);
-      column-gap: var(--col-gap);
-      align-items: start;
-      padding-block: var(--space-5) var(--space-5);
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-3) clamp(1.5rem, 5vw, 5rem);
+      align-items: end;
+      padding-block: clamp(1.25rem, 5vh, 3.5rem) clamp(2rem, 6vh, 4rem);
     }
-    .hero-rail { min-width: 0; padding-top: 0.5rem; }
+    .hero-rail { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 var(--space-5); min-width: 0; }
+    .hero-rail p { margin: 0; }
     .rail-ref { margin: 0 0 var(--space-1); color: var(--color-signal-text); }
     .rail-src { margin: 0; color: var(--color-muted); }
     .hero-copy { min-width: 0; }
-    .eyebrow { margin: 0 0 var(--space-3); color: var(--color-muted); }
-    h1 { margin: 0 0 var(--space-4); font-size: var(--text-h1); font-weight: 600; line-height: 0.98; letter-spacing: -0.022em; }
+    .eyebrow { display: none; }
+    h1 { margin: 0 0 var(--space-4); font-family: var(--font-display); font-stretch: 84%; font-size: clamp(2.6rem, 6.6vw, 6.25rem); font-weight: 600; line-height: 0.94; letter-spacing: -0.03em; word-spacing: 0.09em; text-wrap: balance; }
     .hero-lede { max-width: 38rem; margin: 0; font-size: var(--text-body); line-height: 1.55; color: var(--color-text); }
-    .hero-meta { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; gap: 0 var(--space-6); margin: var(--space-5) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--color-text); }
-    .hero-meta dt { font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
-    .hero-meta dd { margin: var(--space-1) 0 0; font-family: var(--font-mono); font-size: 0.9375rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .hero-meta { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; gap: 0 var(--space-6); margin: var(--space-5) 0 0; }
+    .hero-meta dt { font-family: var(--font-sans); font-size: var(--text-label); font-weight: 500; color: var(--color-muted); }
+    .hero-meta dd { margin: var(--space-1) 0 0; font-size: var(--text-body); font-weight: 500; font-variant-numeric: tabular-nums; }
     .meta-note { display: block; font-size: var(--text-label); color: var(--color-muted); letter-spacing: 0.04em; }
     .hero-art { min-width: 0; margin: 0; color: var(--hero-art-ink); }
-    .hero-art svg { display: block; width: 100%; max-width: 100%; height: auto; border: 1px solid var(--color-text); background: var(--color-paper); }
-    /* Plate drawing conventions shared by every lesson's hero.svg: single-weight olive linework, ink for the
+    .hero-art svg { display: block; width: 100%; max-width: 100%; height: auto; }
+    /* Plate drawing conventions shared by every lesson's hero.svg: single-weight navy linework, ink for the
        principal subject, paper fills to knock out lines behind objects, one accent (--lesson-accent). */
     .hero-art svg * { vector-effect: non-scaling-stroke; }
     .hero-art .ink { stroke: var(--color-text); }
@@ -435,8 +402,9 @@
     .hero-art text.t-acc { fill: var(--color-signal-text); }
     .hero-art .art-cap { display: flex; justify-content: space-between; gap: var(--space-3); margin: var(--space-2) 0 0; color: var(--color-muted); }
     /* Quiz and results: a slim running head keeps the lesson title; the plate and lede step aside for the question. */
-    body:not([data-view="landing"]) .hero-inner { grid-template-columns: var(--rail) var(--body); padding-block: var(--space-4) var(--space-3); }
-    body:not([data-view="landing"]) h1 { margin: 0; font-size: var(--text-h3); line-height: 1.1; }
+    body:not([data-view="landing"]) .hero-inner { grid-template-columns: var(--rail) var(--body); column-gap: var(--col-gap); padding-block: var(--space-4) var(--space-3); }
+    body:not([data-view="landing"]) .hero-rail { grid-column: 1; display: block; }
+    body:not([data-view="landing"]) h1 { margin: 0; font-family: var(--font-sans); font-stretch: 100%; font-size: var(--text-h3); line-height: 1.1; letter-spacing: -0.01em; word-spacing: 0; }
     body:not([data-view="landing"]) .hero-rail { padding-top: 0.25rem; }
     body:not([data-view="landing"]) .hero-art, body:not([data-view="landing"]) .hero-lede, body:not([data-view="landing"]) .hero-meta, body:not([data-view="landing"]) .eyebrow, body:not([data-view="landing"]) .rail-src { display: none; }
 
@@ -462,7 +430,7 @@
       grid-template-columns: var(--rail) var(--body);
       column-gap: var(--col-gap);
       padding-bottom: var(--space-8);
-      background: var(--color-surface) var(--grain);
+      background: var(--color-surface);
       border-top: 1px solid var(--color-text);
     }
     .app > * { grid-column: 1 / -1; min-width: 0; }
@@ -510,19 +478,16 @@
     .text-input[aria-invalid="true"] { border-color: var(--color-incorrect); }
     .field-message { display: flex; gap: var(--space-2); align-items: baseline; margin: var(--space-2) 0 0; color: var(--color-incorrect); font-weight: 600; }
 
-    /* CAUTION block, as the manual sets warnings. */
     .study-warning {
       position: relative;
       max-width: 44rem;
-      padding: var(--space-6) var(--space-5) var(--space-3);
-      border: 1px solid var(--color-text);
-      border-left: 4px solid var(--color-signal);
+      padding: var(--space-4) var(--space-5);
+      border: 1px solid transparent;
       background: var(--color-sunken);
     }
     .study-warning::before {
-      content: "Caution"; position: absolute; top: -1px; left: -4px;
-      padding: 0.125rem 0.5rem; background: var(--color-text); color: var(--color-paper);
-      font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
+      content: "Caution"; display: block; margin-bottom: var(--space-1);
+      color: var(--color-signal-text); font-size: var(--text-label); font-weight: 600;
     }
     .mode-list ~ .study-warning { margin-top: var(--space-5); }
     .study-warning p { margin-top: 0; font-size: var(--text-body); line-height: 1.55; }
@@ -543,8 +508,8 @@
     .mode-list { display: grid; grid-template-columns: 1fr; margin-top: var(--space-4); border-top: 1px solid var(--color-text); }
     .mode-button {
       display: grid;
-      grid-template-columns: 7.5rem minmax(0, 1fr) auto;
-      align-items: baseline;
+      grid-template-columns: 11rem minmax(0, 1fr) auto;
+      align-items: center;
       column-gap: var(--space-5);
       width: 100%;
       min-height: 4.5rem;
@@ -560,15 +525,15 @@
     .mode-button:hover:not(:disabled) { background: var(--color-selected); border-color: var(--color-text); border-left-color: var(--color-accent); color: var(--color-text); }
     .mode-button:disabled { opacity: 1; color: var(--color-muted); }
     .mode-button:disabled .mode-go { visibility: hidden; }
-    .mode-name { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-h4); font-weight: 600; }
+    .mode-name { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-display); font-stretch: 88%; font-size: 1.75rem; line-height: 1.1; font-weight: 600; }
     .mode-name .gauge { color: var(--color-accent); }
     .mode-button:disabled .mode-name .gauge { color: var(--color-rule); }
     .mode-desc { font-size: var(--text-ui); font-weight: 400; line-height: 1.45; }
-    .mode-go { font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-accent); }
+    .mode-go { font-family: var(--font-sans); font-size: var(--text-label); font-weight: 600; color: var(--color-accent); }
     /* Actual Exam: a fourth category, set apart from the difficulty ladder by a rule, a label and a stamp. */
     .actual-block { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 3px double var(--color-text); }
     .actual-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); margin: 0; font-size: var(--text-h4); }
-    .actual-badge { display: inline-block; padding: 0.15rem 0.5rem; border: 2px solid var(--color-signal-text); color: var(--color-signal-text); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+    .actual-badge { display: inline-block; padding: 0.15rem 0.5rem; border: 2px solid var(--color-signal-text); color: var(--color-signal-text); font-family: var(--font-sans); font-size: var(--text-label); font-weight: 600; }
     .actual-note { max-width: 46rem; margin: var(--space-2) 0 0; color: var(--color-muted); font-size: var(--text-meta); line-height: 1.55; }
     .actual-list { margin-top: var(--space-3); }
     .mode-actual .actual-mark { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border: 2px solid currentColor; color: var(--color-signal-text); font-size: 0.95rem; line-height: 1; }
@@ -599,7 +564,7 @@
     .q-index { margin: var(--space-6) 0 0; font-family: var(--font-mono); font-weight: 500; line-height: 0.9; font-variant-numeric: tabular-nums; }
     .q-index-num { display: block; font-size: clamp(3rem, 2rem + 3vw, 5rem); letter-spacing: -0.04em; }
     .q-index-total { display: block; margin-top: var(--space-2); font-size: var(--text-meta); color: var(--color-muted); letter-spacing: 0.1em; }
-    .quiz-progress label { font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
+    .quiz-progress label { font-family: var(--font-sans); font-size: var(--text-label); font-weight: 500; color: var(--color-muted); }
     .quiz-progress progress { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     .quiz-status { margin: var(--space-2) 0 0; font-family: var(--font-mono); font-size: var(--text-label); letter-spacing: 0.06em; color: var(--color-muted); }
     /* Segmented progress: one tick per question (filled = checked, signal orange = current). */
@@ -608,10 +573,10 @@
     .tick { flex: 1 1 0; min-width: 1px; background: var(--color-hairline); }
     .tick-done { background: var(--color-text); }
     .tick-current { background: var(--color-signal); transform: scaleY(1.6); }
-    .question-heading { margin: var(--space-6) 0 0; font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-muted); }
+    .question-heading { margin: var(--space-6) 0 0; font-family: var(--font-sans); font-size: var(--text-label); font-weight: 500; color: var(--color-muted); }
     /* The feedback panel receives focus from script (never by Tab): its top rule turns orange. */
     .feedback:focus-visible { outline: 3px solid transparent; border-top-color: var(--color-signal); text-decoration: none; }
-    .question-category { display: flex; gap: var(--space-2); align-items: baseline; margin: var(--space-1) 0 var(--space-4); font-size: var(--text-meta); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent); }
+    .question-category { display: flex; gap: var(--space-2); align-items: baseline; margin: var(--space-1) 0 var(--space-4); font-size: var(--text-meta); font-weight: 600; color: var(--color-accent); }
     .question-category::before { content: ""; flex: none; width: 0.5rem; height: 0.5rem; background: var(--lesson-accent); }
     fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
     legend { display: block; max-width: 44rem; margin-bottom: var(--space-5); padding: 0; font-size: clamp(1.3125rem, 1.15rem + 0.6vw, 1.625rem); font-weight: 500; line-height: 1.32; letter-spacing: -0.005em; white-space: normal; }
@@ -624,11 +589,9 @@
       margin: 0 0 var(--space-4);
       padding: var(--space-2) var(--space-3);
       border: 1px dashed var(--color-text);
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: var(--text-label);
       font-weight: 500;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
       color: var(--color-signal-text);
     }
 
@@ -699,7 +662,7 @@
 
     /* Confidence taps: an optional "how sure?" before Check. A confident miss is the one most worth fixing. */
     .confidence { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-4); }
-    .confidence-label { margin-right: var(--space-1); color: var(--color-muted); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+    .confidence-label { margin-right: var(--space-1); color: var(--color-muted); font-family: var(--font-sans); font-size: var(--text-label); font-weight: 600; }
     button.confidence-button[aria-pressed="true"], button.confidence-button[aria-pressed="true"]:hover:not(:disabled) { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-paper); }
     .confidence-note { margin: 0; padding: var(--space-2) 0 var(--space-2) var(--space-3); border-top: 1px solid var(--color-hairline); border-left: 4px solid var(--color-rule); font-size: var(--text-ui); }
     .confidence-note-alert { border-left-color: var(--color-incorrect); font-weight: 600; }
@@ -725,7 +688,7 @@
     .answer-line { margin: 0; padding: var(--space-2) 0 var(--space-2) var(--space-3); border-left: 4px solid var(--color-rule); border-top: 1px solid var(--color-hairline); font-size: var(--text-ui); }
     .answer-line-correct { border-left-color: var(--color-correct); }
     .answer-line-incorrect { border-left-color: var(--color-incorrect); }
-    .answer-label { font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+    .answer-label { font-family: var(--font-sans); font-size: var(--text-label); font-weight: 600; }
     .answer-line-correct .answer-label { color: var(--color-correct); }
     .answer-line-incorrect .answer-label { color: var(--color-incorrect); }
     .explanation {
@@ -734,7 +697,7 @@
     }
     .explanation > * { grid-column: 2; }
     .explanation > .section-label { grid-column: 1; grid-row: 1 / span 2; }
-    .section-label { margin: 0; font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-text); }
+    .section-label { margin: 0; font-family: var(--font-sans); font-size: var(--text-label); font-weight: 600; color: var(--color-text); }
     .explanation > .section-label { padding-top: 0.2rem; border-top: 3px solid var(--lesson-accent); align-self: start; white-space: nowrap; }
     .wrong-choices { margin: 0; padding: 0; list-style: none; max-width: 68ch; font-size: var(--text-body); line-height: 1.5; }
     .wrong-choice { margin: 0 0 var(--space-2); }
@@ -765,10 +728,10 @@
     .score-percent { font-family: var(--font-mono); font-size: var(--text-display); font-weight: 500; line-height: 0.85; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
     /* The unit is set smaller and hung from the cap height, as a figure is labelled in a table, so the number reads first. */
     .score-unit { margin-left: 0.06em; font-size: 0.42em; font-weight: 500; letter-spacing: 0; vertical-align: 0.95em; color: var(--band-color, var(--color-muted)); }
-    .score-count { margin-top: var(--space-3); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
+    .score-count { margin-top: var(--space-3); font-family: var(--font-sans); font-size: var(--text-label); font-weight: 500; color: var(--color-muted); }
     .score-meta { display: grid; grid-template-columns: repeat(2, minmax(0, auto)) minmax(0, 1fr); align-items: end; gap: var(--space-3) var(--space-6); min-width: 0; }
     .score-meta p { margin: 0; }
-    .meta-label { display: block; font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
+    .meta-label { display: block; font-family: var(--font-sans); font-size: var(--text-label); font-weight: 500; color: var(--color-muted); }
     .meta-value { font-size: var(--text-h4); font-weight: 600; }
     .score-meta > .meta-label { grid-column: 3; grid-row: 1; justify-self: start; align-self: start; }
     .band-badge {
@@ -776,7 +739,7 @@
       display: inline-flex; align-items: center; gap: var(--space-2);
       padding: 0.25rem 0.75rem; border: 2px solid var(--band-color, var(--color-accent)); outline: 1px solid var(--band-color, var(--color-accent)); outline-offset: 2px;
       color: var(--band-color, var(--color-accent));
-      font-family: var(--font-mono); font-size: var(--text-h4); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+      font-family: var(--font-sans); font-size: var(--text-h4); font-weight: 600;
       transform: rotate(-2deg);
       animation: band-stamp 200ms var(--ease) 120ms both;
     }
@@ -803,14 +766,14 @@
     .bar-strength { background: var(--color-correct); }
     .bar-gap { background: var(--color-incorrect); }
     .topic-lists { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin-top: var(--space-5); }
-    .topic-lists h4 { margin: 0 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+    .topic-lists h4 { margin: 0 0 var(--space-2); font-family: var(--font-sans); font-size: var(--text-label); font-weight: 600; }
     .topic-lists ul { margin: 0; padding-left: var(--space-5); }
 
     .review-list { margin: 0; padding: 0; list-style: none; counter-reset: review; }
     .review-item { padding: var(--space-5) 0 var(--space-5) var(--space-4); border-top: 1px solid var(--color-hairline); border-left: 4px solid var(--color-rule); background: var(--color-surface); }
     .review-correct { border-left-color: var(--color-correct); }
     .review-incorrect { border-left-color: var(--color-incorrect); }
-    .review-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+    .review-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-2); font-family: var(--font-sans); font-size: var(--text-label); font-weight: 600; }
     .review-topic { margin-bottom: var(--space-2); font-size: var(--text-meta); color: var(--color-muted); }
     .review-prompt { max-width: 46rem; font-size: var(--text-body); font-weight: 500; line-height: 1.45; }
     .review-item .answer-line { max-width: 46rem; }
@@ -825,7 +788,7 @@
     .next-item { counter-increment: next; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; column-gap: var(--space-4); align-items: baseline; padding: var(--space-4) 0; border-bottom: 1px solid var(--color-hairline); }
     .next-item::before { content: counter(next, decimal-leading-zero); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.12em; color: var(--color-signal-text); }
     .next-link { display: inline-flex; flex-direction: column; gap: var(--space-1); min-height: 44px; justify-content: center; color: var(--color-text); text-decoration: none; }
-    .next-kicker { font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-accent); }
+    .next-kicker { font-family: var(--font-sans); font-size: var(--text-label); font-weight: 600; color: var(--color-accent); }
     .next-title { font-size: var(--text-h4); font-weight: 600; line-height: 1.2; text-decoration: underline; text-decoration-color: var(--color-rule); text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: text-decoration-color var(--speed) var(--ease); }
     .next-link:hover .next-title { text-decoration-color: var(--color-text); text-decoration-thickness: 2px; }
     .next-topics { grid-column: 2; margin: var(--space-1) 0 0; font-size: var(--text-meta); color: var(--color-muted); }
@@ -836,7 +799,7 @@
     .history-panel .sect-head .compact { margin-top: var(--space-4); }
     .section-intro { color: var(--color-muted); font-size: var(--text-meta); }
     .history-filters { display: flex; flex-wrap: wrap; gap: 0; margin-bottom: var(--space-4); }
-    .filter-button { margin-right: -1px; padding: var(--space-2) var(--space-4); border-color: var(--color-rule); background: transparent; color: var(--color-text); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
+    .filter-button { margin-right: -1px; padding: var(--space-2) var(--space-4); border-color: var(--color-rule); background: transparent; color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-label); font-weight: 500; }
     .filter-button:hover:not(:disabled) { background: var(--color-sunken); color: var(--color-text); }
     .filter-button[aria-pressed="true"], .filter-button[aria-pressed="true"]:hover:not(:disabled) { position: relative; background: var(--color-text); border-color: var(--color-text); color: var(--color-paper); }
     .history-status { display: flex; gap: var(--space-2); align-items: baseline; margin: 0; padding: var(--space-3) 0; border-top: 1px solid var(--color-hairline); font-size: var(--text-meta); }
@@ -857,10 +820,10 @@
     /* Keyboard shortcuts: a subtle hint line under the controls and a collapsible full list.
        Both are extras; every control still works by Tab, Space and Enter. */
     .keyboard-hint { margin: var(--space-4) 0 0; font-size: var(--text-meta); color: var(--color-muted); line-height: 2; }
-    .keyboard-hint .hint-label { font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
+    .keyboard-hint .hint-label { font-family: var(--font-sans); font-size: var(--text-label); font-weight: 500; }
     .keyboard-hint .hint-item { white-space: nowrap; }
     .keyboard-help { grid-column: 2; margin-top: var(--space-5); font-size: var(--text-meta); color: var(--color-muted); }
-    .keyboard-help summary { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text); cursor: pointer; }
+    .keyboard-help summary { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--font-sans); font-size: var(--text-label); font-weight: 600; color: var(--color-text); cursor: pointer; }
     .keyboard-help summary::before { content: "+"; display: inline-block; width: 1.25em; font-size: 1rem; color: var(--color-signal-text); }
     .keyboard-help[open] summary::before { content: "\2212"; }
     .class-photo img { aspect-ratio: 5 / 2; }
@@ -875,13 +838,11 @@
 
     /* Narrow screens: one column; the rail becomes a running head. */
     @media (max-width: 1023px) {
-      .hero-inner { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-      .hero-rail { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 var(--space-5); margin-bottom: var(--space-4); padding-top: 0; }
-      .hero-rail p { margin: 0; }
+      body:not([data-view="landing"]) .hero-inner { grid-template-columns: minmax(0, 1fr); }
+      body:not([data-view="landing"]) .hero-rail { display: flex; }
     }
     @media (max-width: 760px) {
-      .hero-inner { grid-template-columns: 1fr; padding-block: var(--space-5) var(--space-5); }
-      .hero-bar .fig-line { display: none; }
+      .hero-inner { grid-template-columns: minmax(0, 1fr); padding-block: var(--space-4) var(--space-5); }
       .hero-art, body[data-view="landing"] .hero-rail, .eyebrow, body.after-course .hero-meta, body.after-course .view-landing .sect:first-child .sect-head, body.after-course .view-landing .sect-num { display: none; }
       .hero-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-5); }
       .class-photo img { aspect-ratio: 16 / 10; }
@@ -910,7 +871,7 @@
         margin: var(--space-5) calc(-1 * var(--gutter)) 0;
         padding: var(--space-3) var(--gutter) max(var(--space-3), env(safe-area-inset-bottom));
         border-top: 1px solid var(--color-text);
-        background: var(--color-paper) var(--grain);
+        background: var(--color-paper);
       }
       .quiz-actions button { flex: 1 1 0; min-height: 52px; padding-inline: var(--space-4); }
       .quiz-actions #btn-prev { flex: 0 1 auto; }
@@ -935,7 +896,7 @@
       .history-table, .history-table tbody, .history-table tr, .history-table td { display: block; width: 100%; }
       .history-table tr { padding: var(--space-2) 0; border-bottom: 1px solid var(--color-hairline); }
       .history-table td { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-1) 0; border: 0; }
-      .history-table td::before { content: attr(data-label); font-family: var(--font-mono); font-size: var(--text-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
+      .history-table td::before { content: attr(data-label); font-family: var(--font-sans); font-size: var(--text-label); color: var(--color-muted); }
       .history-row-self { background: var(--color-selected); box-shadow: inset 4px 0 0 var(--color-accent); padding-left: var(--space-3) !important; }
       .history-row-self td:first-child { box-shadow: none; padding-left: 0; }
     }
@@ -975,7 +936,7 @@
     @media print {
       @page { margin: 16mm 14mm; }
       html, body { background: #ffffff; }
-      .terrain, .banner, .class-photo, .hero-art, .hero-bar, .strip, .results-actions, .noscript, .history-panel, .history-save, .keyboard-hint, .keyboard-help, .ticks { display: none !important; }
+      .banner, .class-photo, .hero-art, .hero-bar, .results-actions, .noscript, .history-panel, .history-save, .keyboard-hint, .keyboard-help, .ticks { display: none !important; }
       .app { background: #ffffff; padding: 0; }
       .hero-inner { padding-block: 0 4mm; }
       .score-card, .results-topics, .results-review { break-inside: auto; }
@@ -1001,19 +962,10 @@
   <meta property="og:image:width" content="1600">
   <meta property="og:image:height" content="900">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#2e3418">
+  <meta name="theme-color" content="#0d1320">
 <link rel="stylesheet" href="../assets/site-index.css">
 </head>
-<body data-view="landing"><div class="identity-ribbon" role="region" aria-label="Class identity"><a href="../" class="identity-home"><img data-class-crest src="../assets/bandwidth-brothers-colored-400.webp" width="48" height="48" alt="Bandwidth Brothers crest"><span>Bandwidth Brothers<small>SOAC 52–26<span class="bar-here"> · Practice exams</span></small></span></a><button type="button" class="contents-open" popovertarget="site-contents">Contents</button></div>
-  <div class="terrain" aria-hidden="true">
-    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g class="contours" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M233 0l12 9 9 5 11 8 5 2 8 6 3 1 9 6 12 6 4 1 9 4 11 2 10-1 9-6 3-5 3-3 6-13 5-16 1-6"/><path d="M204 0l11 8 23 20 5 3 20 19 8 6 25 25 6 8 8 8 18 25 9 16 5 7 9 18 2 2 6 11 9 14 6 8 12 12 7 6 5 3 12 6 16 4 12-1 10-5 3-5 2-8-1-12-3-10-2-3-7-16-6-10-2-5-8-12-2-5-5-7-9-18-2-6-4-8-2-8-2-4-3-12 0-4-3-15 0-9-1-4 0-42"/><path d="M181 0l0 1 5 3 12 10 24 23 6 4 14 14 12 15 8 8 3 5 8 9 15 22 2 5 5 7 9 18 2 2 14 29 6 10 2 5 3 4 4 9 18 25 14 14 19 14 18 9 6 2 18 5 14 2 20 0 20-5 9-4 8-8 5-8 2-7 0-12-2-11-3-9-6-13-8-15-5-7-2-5-8-11-8-14-3-3-5-8-2-5-5-7-9-18-2-2-3-8-6-12-5-14 0-2-1-1 0-3-3-8 0-4-3-12 0-4-2-9 0-7-1-4 0-12-1-2"/><path d="M160 0l17 14 8 8 2 1 34 34 28 35 12 18 2 5 2 2 10 17 8 16 1 4 13 26 2 6 10 20 3 4 7 14 15 22 20 20 8 6 13 8 19 9 8 3 28 7 16 2 32 0 8-1 16-3 19-8 6-4 10-10 3-5 4-12 0-12-5-20-2-6-5-10-20-33-22-31-18-28-2-5-5-7-12-24-1-4-4-8-1-5-2-3-5-20-1-1 0-3-3-12-3-26"/><path d="M140 0l8 7 6 4 12 11 36 36 10 12 3 5 4 4 5 8 6 7 10 17 5 7 2 5 2 2 4 9 4 6 2 6 5 9 0 2 9 18 2 7 5 10 2 6 17 36 15 24 13 15 6 6 11 9 9 6 13 7 16 7 11 4 3 0 26 7 24 3 8 0 4 1 20 0 4-1 12 0 20-3 20-6 20-10 7-5 8-10 5-10 2-6 1-10-1-4 0-5-3-11-2-4-2-7-8-15-11-18-23-33-8-10-7-11-5-6-1-3-3-3-6-9-1-3-2-2-5-9-2-2-2-5-3-4-11-22-7-20-3-6-5-19-1-9-2-8-1-14M966 0l1 1 3 0 20 5 8 0 4 1 16-1 8-2 9-4" class="major"/><path d="M122 0l19 17 2 1 8 8 8 6 9 9 6 8 19 20 3 5 12 15 11 17 5 8 6 12 2 2 6 14 2 2 8 19 0 2 3 5 4 12 4 8 10 28 10 23 2 3 2 6 5 8 2 5 15 21 14 14 6 5 3 1 6 5 5 2 2 2 14 7 2 0 5 3 8 2 6 3 3 0 32 8 4 0 3 1 24 3 8 0 4 1 36 0 4-1 20-1 8-2 9-1 19-5 6-2 10-5 4-1 6-3 6-5 3-1 14-15 5-9 3-16-1-12-3-12-3-5 0-2-2-5-7-13-15-23-8-10-6-9-7-8-17-24-7-8-12-18-3-3-4-8-6-8-1-3-6-9-11-22-5-14-2-3-1-5-1-1 0-3-2-4-4-16-1-9-2-7-1-10M918 0l8 5 16 8 32 14 12 3 8 3 20 4 24 0 18-5 2-2 7-4 9-9 4-7 2-2 3-8"/><path d="M103 0l7 6 5 3 14 13 2 1 34 34 19 23 1 3 8 10 13 20 4 9 3 4 8 16 11 26 3 10 2 4 2 8 5 12 3 12 2 4 6 20 6 16 3 5 0 2 2 5 6 12 11 17 4 5 13 13 9 8 17 10 4 1 10 5 14 4 4 2 3 0 1 1 20 5 4 0 12 3 5 0 3 1 24 3 8 0 4 1 20 0 4 1 36-1 4-1 8 0 23-3 6-2 3 0 20-5 20-7 21-11 3-3 6-4 9-9 7-11 0-2 4-13 0-12-4-16-1-1-2-7-6-12-5-7-1-3-3-3-1-3-11-15-7-8-9-13-10-11-7-10-6-6-9-13-4-4-6-8-16-23-19-33-12-28 0-3-1-1-8-31 0-6-1-3 0-4-1-2M887 0l1 0 6 5 3 1 3 3 3 1 11 8 9 5 2 2 5 2 4 3 16 8 2 2 16 8 19 8 2 0 20 8 3 0 22 6 12 1 3 1 17 0 16-4 9-5 7-6 1-3 6-9 3-11 2-4 3-16 1-14M0 454l9-11 7-14 0-2 2-5 1-8 0-16-3-11 0-3-7-16-9-14"/><path d="M84 0l11 8 18 16 8 6 25 25 22 27 19 28 21 42 10 30 2 4 3 12 2 4 7 27 0 3 8 28 0 2 1 1 0 3 2 4 4 14 2 3 7 17 2 2 5 9 8 9 10 9 13 9 12 6 4 1 5 3 2 0 5 2 12 3 4 2 8 1 16 4 4 0 8 2 12 1 3 1 5 0 12 2 8 0 4 1 8 0 4 1 16 0 4 1 44 0 4-1 12 0 12-2 8 0 16-3 4 0 24-6 3 0 26-9 2 0 28-14 11-9 10-10 3-4 5-9 3-9 0-18-3-13-8-17-4-7-2-2-1-3-4-6-4-4-3-5-3-3-1-3-9-11-22-25-4-6-15-16-7-10-5-5-6-9-16-20-3-6-3-3-1-3-8-12-13-26-4-10-5-16-5-20 0-4-2-7 0-7M861 0l9 7 11 7 3 3 11 7 3 3 4 2 3 3 13 8 11 8 14 8 7 5 5 2 7 5 42 21 20 7 6 3 8 2 3 2 5 1 1 1 3 0 4 2 50 13 3 0 19 5 4 0 16 4 8 0 3-1 1-2 0-4-4-16 0-4-6-28-5-40 0-8-2-12 0-8-1-6M1200 140l-10-2-4 0-12-3-7 0-2 1 0 6 2 8 0 3 1 1 3 12 2 4 3 9 0 2 8 22 0 2 7 17 0 2 2 3 7 20M0 490l2-2 5-2 8-6 19-18 6-8 9-16 2-8 2-4 1-8 0-16-4-16-4-9-13-21-15-18-18-18"/><path d="M64 0l11 7 6 6 13 9 37 36 13 15 7 10 4 4 13 19 2 5 4 7 2 2 3 6 1 4 2 4 2 2 5 14 2 3 1 5 1 1 2 7 2 4 3 12 1 1 0 3 8 32 0 4 4 20 1 12 2 8 2 20 2 8 0 4 4 15 0 3 2 6 8 17 6 8 10 9 11 7 13 6 7 2 1 1 31 8 9 1 8 2 32 4 8 0 4 1 8 0 16 2 40 1 4 1 40 0 4-1 16 0 4-1 8 0 4-1 17-1 3-1 12-1 8-2 4 0 12-3 3 0 6-2 3 0 8-3 28-8 26-11 6-4 10-5 12-9 11-12 1-3 2-2 2-4 3-8 0-4 1-3 0-13-3-12-3-8-6-12-6-8-4-7-7-8-6-9-5-5 0-1-21-22-4-6-24-25-1-2-8-8-6-8-10-11-9-13-7-8-4-7-8-11-2-5-7-11-9-18 0-2-4-9-7-24 0-4-3-16 0-6M837 0l8 7 3 1 14 12 12 8 14 12 3 1 3 3 5 3 4 4 8 5 3 3 9 6 10 8 9 5 11 8 3 1 3 3 3 1 12 8 52 26 4 1 16 8 5 2 2 0 9 5 6 2 22 11 4 3 5 2 2 2 20 13 6 5 14 14 10 12 1 3 8 10 14 23 9 18 2 2 15 31M1164 0l4 17 0 3 4 14 4 10 0 2 1 1 7 17 2 2 5 9 9 12M0 517l15-7 24-14 15-13 13-13 5-6 12-18 5-10 6-22 0-12-4-16-11-18-14-17-9-9-15-12-8-8-5-3-12-10-6-6-5-3-6-5"/><path d="M44 0l27 19 6 6 10 7 27 26 24 29 4 7 8 11 2 5 7 11 9 18 0 2 8 19 0 3 2 7 2 4 3 12 0 4 3 12 2 16 0 8 1 4 0 32-1 4-1 16-2 8-1 9-7 22-9 16-8 7-6 3-4 1-8 0-8-1-16-5-8-4-6-2-26-13-12-8-5-2-2-2-9-5-2-2-3-1-19-12-3-3-14-8-3-3-6-3M540 0l1 2 0 8 2 15 2 6 0 3 2 4 5 18 16 32 2 2 5 9 18 24 16 18 1 2 13 13 4 6 56 56 3 4 12 12 20 28 6 12 4 14 1 6 0 12-1 6-3 6-1 4-9 12-13 12-9 5-7 5-16 8-4 1-5 3-2 0-9 4-24 7-4 2-32 8-4 0-11 3-9 1-8 2-32 4-8 0-16 2-16 0-4 1-96 0-4-1-32 0-4-1-24 0-4-1-36-1-4-1-8 0-4-1-8 0-4-1-8 0-4-1-8 0-12-2-12 0-4-1-17 1-7 2-7 3-9 6-6 6-46 56-17 17-8 6-18 16-12 9-9 5-2 2-32 16-16 5M813 0l8 7 3 1 11 9 28 23 18 16 10 7 6 6 13 9 16 14 20 14 9 5 2 2 20 13 9 4 4 3 32 16 6 2 47 24 2 2 11 6 12 8 9 8 5 3 24 24 10 12 8 12 3 3 1 3 2 2 5 9 2 2 10 17 21 40M1187 0l1 6 2 4 5 16 5 11" class="major"/><path d="M21 0l2 2 3 1 20 13 8 6 4 4 13 9 10 10 3 2 25 26 10 12 1 3 8 10 15 27 9 19 2 6 4 16 2 5 3 15 2 16 0 24-3 16 0 4-2 5 0 2-8 19-5 6-11 10-10 5-8 2-12 1-16-2-8-2-4-2-16-5-10-4-34-17-12-8-6-3M561 0l0 10 2 16 5 20 1 1 5 15 8 16 2 2 1 3 7 12 3 3 12 17 6 6 11 14 41 41 8 6 38 36 8 6 6 6 4 6 16 17 7 11 2 2 7 14 0 2 2 4 2 8 1 12-3 16-4 8-10 13-23 17-8 3-9 5-2 0-5 3-24 9-12 3-4 2-20 5-12 4-8 2-4 0-28 7-4 0-32 6-32 4-8 0-16 2-12 0-4 1-20 0-4 1-36 0-4 1-40 0-4 1-24 0-4 1-16 0-4 1-12 0-4 1-20 1-3 1-6 0-3 1-20 2-12 3-4 0-8 2-1 1-7 1-4 2-14 4-26 13-12 8-3 1-8 7-24 17-20 17-20 14-4 4-9 5-11 8-5 2-12 8-8 3-9 5-2 0-13 6-22 6M789 0l0 1 5 3 16 14 10 7 13 12 14 11 34 32 14 11 10 10 23 19 3 1 3 3 12 8 3 3 3 1 2 2 9 5 2 2 5 2 4 3 9 4 10 6 16 7 19 10 6 2 38 20 27 18 12 10 22 22 19 25 8 13 8 11 2 5 4 7 2 2 24 47"/><path d="M0 233l15 8 38 15 3 0 14 4 8 1 16 0 12-3 5-2 10-7 6-6 9-18 4-15 1-8 0-16-2-16-2-8 0-3-1-1-3-12-2-4-2-7-2-3-4-10-3-4-7-14-8-12-8-9-1-3-8-8 0-1-30-29-5-3-9-8-11-7-3-3-30-18M585 0l-1 18 2 16 5 18 2 3 2 7 8 16 14 21 3 3 6 9 8 8 6 8 17 17 8 6 16 15 23 19 9 6 20 17 5 3 4 4 5 3 12 10 22 22 5 6 10 15 7 16 2 8 1 8 0 12-5 19-10 14-6 6-18 13-17 8-16 6-24 7-4 2-10 3-3 0-29 8-3 0-27 7-3 0-6 2-3 0-20 5-4 0-7 2-9 1-8 2-4 0-8 2-48 6-8 0-12 2-12 0-4 1-12 0-4 1-12 0-4 1-16 0-4 1-32 1-4 1-32 2-12 2-8 0-9 2-11 1-8 2-4 0-12 3-4 0-32 8-4 2-12 3-16 6-33 16-31 19-24 17-16 10-10 8-3 1-6 5-5 2-16 11-23 12-13 6-4 1-5 3-11 3-4 2-7 1-1 1-14 3M761 0l17 12 23 20 8 6 28 27 2 1 58 59 3 2 8 8 10 7 4 4 8 6 20 13 5 2 2 2 18 9 13 5 3 2 11 4 8 4 4 1 14 7 13 5 18 9 2 2 11 6 14 9 16 13 27 27 1 2 4 4 3 5 3 3 11 16 17 28 2 5 6 10 24 49"/><path d="M618 0l-2 3 0 2-2 5-2 12 0 12 2 8 0 4 2 5 0 2 8 19 2 2 5 9 2 2 7 11 14 17 17 17 8 6 11 10 20 14 10 8 3 1 3 3 8 4 11 8 12 7 3 1 2 2 9 5 2 2 5 2 7 5 14 8 3 3 9 6 15 14 8 11 4 7 7 17 4 20 0 20-1 8-3 12-4 10-8 12-13 13-9 6-19 9-18 5-4 2-3 0-1 1-24 6-4 0-24 6-4 0-15 4-9 1-20 5-4 0-6 2-3 0-11 3-4 0-16 4-4 0-2 1-3 0-7 2-4 0-12 3-4 0-8 2-16 2-20 4-20 2-3 1-17 1-12 2-8 0-24 3-12 0-4 1-8 0-3 1-9 0-12 2-8 0-40 5-3 1-4 0-2 1-11 1-16 4-4 0-8 2-1 1-3 0-16 4-4 2-3 0-1 1-2 0-10 4-17 5-3 2-14 5-42 21-17 10-2 2-11 6-25 17-39 25-11 6-2 2-5 2-4 3-22 11-17 6-3 2-2 0-4 2-18 5-3 0-7 2-4 0-2 1M726 0l25 16 3 3 4 2 33 27 25 25 6 8 15 16 11 15 12 14 8 12 10 12 20 20 7 6 15 9 26 12 9 3 2 0 9 4 28 8 10 4 2 0 1 1 18 6 3 2 16 6 18 9 32 22 26 26 1 3 12 14 11 16 7 12 1 3 2 2 4 7 11 22 7 17 8 16 7 17 2 3 6 16 1 1M0 212l10 5 8 3 32 9 8 1 12 0 8-1 4-1 13-6 10-10 4-6 1-4 2-3 0-3 3-10 0-20-3-18-3-10-3-8-9-18-9-15-19-24-14-14-23-19-11-7-2-2-9-5-2-2-8-4M1172 800l-9-14-2-5-4-4-4-6-11-11-8-3-8 0-5 3-5 6-9 16-7 18"/><path d="M672 16l-6 2-10 6-5 10-1 4 0 12 3 12 5 12 3 4 1 3 18 22 6 6 6 4 5 5 9 6 3 3 9 6 5 2 2 2 5 2 4 3 6 3 22 8 16 4 16 0 7-2 3-2 5-5 2-10 0-4-3-11 0-3-11-22-18-24-21-21-6-5-9-6-3-3-9-6-3-1-2-2-16-8-19-6-5 0-4-1-10 1M0 190l2 0 8 3 20 5 16 1 12-2 12-5 11-12 4-14 1-8-1-12-5-19-7-15-11-18-12-15-14-14-6-4-5-5-1 0-9-8-14-9-1 0M1200 510l-9-24-11-36-2-4-6-20-2-4-9-27-3-5-1-4-5-10-7-17-8-15-11-18-9-13-6-6-1-2-23-23-9-6-3-3-9-6-5-2-2-2-18-9-7-2-12-5-24-6-4 0-2-1-14-2-8 0-4-1-16 0-19 3-12 5-3 2-10 10-7 17-3 12 0 4-3 12 0 4-2 8 0 4-3 11 0 3-4 14-4 9 0 2-6 12-9 11-8 7-6 4-3 1-2 2-4 1-10 5-3 0-27 7-4 0-8 2-36 4-8 2-28 3-20 4-17 2-7 2-4 0-12 3-4 0-28 6-4 0-12 3-4 0-7 2-9 1-12 3-4 0-32 6-12 1-8 2-64 8-8 0-16 2-3 1-6 0-3 1-28 3-8 2-4 0-7 2-9 1-16 4-4 0-10 3-3 0-7 2-4 2-16 4-1 1-11 3-9 4-2 0-9 4-4 1-23 10-22 11-15 9-12 6-7 5-5 2-8 5-3 3-14 8-35 24-5 2-18 12-5 2-12 8-18 9-16 6-3 2-22 7-3 0-6 2-4 0-8 2-6 0M1200 674l0-2-8-19 0-2-7-14-5-7-4-5-10-9-8-5-12-6-12-3-8-1-12 0-8 2-4 0-10 4-12 8-8 9-9 18-7 28-2 16-1 20-1 4 0 12-1 4 0 12-1 4-1 20-1 3-1 13-2 8 0 4-2 10"/><path d="M0 161l18 2 8-1 7-2 9-7 4-7 2-8-1-12-4-12-9-16-2-2-1-3-5-6-14-14-12-9M1007 800l1-6 1-1 0-3 2-8 0-4 2-8 1-16 1-4 0-8 1-4 0-28 1-4 0-28-1-4 0-36 1-4 0-20 3-24 3-12 3-8 4-8 7-8 11-10 17-7 1-1 2 0 10-4 16-4 1-1 11-3 20-10 12-12 7-16 3-16 0-16-1-4-1-16-2-8 0-4-5-20-3-7 0-3-15-35-2-2-2-5-12-18-19-22-12-10-7-5-9-5-2-2-10-5-16-5-4-2-4 0-12-3-20 0-16 3-13 6-6 5-3 1-2 2-6 8-9 16-3 8-3 12-2 4-10 40-7 16-3 4-1 3-7 8-5 3-3 3-13 6-10 3-22 3-96 3-4 1-20 1-12 2-8 0-16 2-8 2-11 1-9 2-4 0-12 3-16 2-7 2-9 1-16 4-4 0-8 2-3 0-6 2-3 0-8 2-4 0-12 3-4 0-8 2-4 0-8 2-4 0-32 6-20 2-8 2-12 1-8 2-12 1-8 2-16 2-12 3-3 0-6 2-3 0-27 7-3 0-14 4-16 6-8 2-24 9-5 3-2 0-5 3-11 4-18 9-10 6-9 4-4 3-5 2-2 2-26 15-82 56-42 24-2 0-5 3-24 9-24 5-14 1" class="major"/><path d="M1008 312l6-1 17 1 15 5 4 3 5 2 9 6 11 10 13 16 2 5 6 9 4 10 6 20 1 8 0 20-3 12-7 13-5 6-11 8-15 6-3 0-6 2-7 1-8 0-4 1-16 0-4-1-8 0-20-4-7-3-8-7-4-6-2-7-1-1-3-16-1-8 0-16-1-4 1-8 0-16 3-19 1-1 3-12 6-12 5-7 6-6 6-4 4-2 10-3M976 800l3-10 2-4 2-8 2-16 2-8 0-8 2-16 0-52-1-4 0-12-1-4-1-20-2-12 0-8-4-32-2-8-2-18-1-2-1-12-5-24-1-9-4-15-4-10-5-6-5-4-16-7-24-6-4 0-2-1-3 0-15-4-4 0-12-3-4 0-2-1-10-1-20-4-16-2-8 0-12-2-12 0-4-1-56 0-4 1-20 1-40 5-8 2-16 2-12 3-4 0-12 3-3 0-6 2-3 0-16 4-4 0-11 3-3 0-6 2-4 0-16 4-4 0-16 4-4 0-16 4-4 0-28 6-4 0-12 3-9 1-7 2-4 0-20 5-3 0-6 2-3 0-40 11-4 2-20 6-9 4-2 0-5 3-14 5-22 11-8 3-2 2-26 13-12 7-53 35-15 12-17 12-4 4-8 5-9 8-9 6-8 7-18 12-6 5-5 2-12 8-18 9-10 4-11 3-13 2-18 0"/><path d="M948 800l2-6 4-8 8-32 3-24 0-12 1-4-1-40-1-4 0-8-3-23-2-9 0-4-4-16-1-8-9-30-2-3-2-7-5-11-8-15-11-15-14-14-5-3-10-8-26-13-4-1-5-3-15-4-4-2-3 0-1-1-20-5-4 0-12-3-5 0-11-2-20-1-4-1-36 0-4 1-12 0-4 1-16 1-3 1-6 0-15 3-4 0-8 2-4 0-32 7-4 0-15 4-3 0-26 7-3 0-35 9-3 0-30 8-3 0-14 4-4 0-14 4-3 0-27 7-4 2-28 7-1 1-15 4-3 2-17 5-9 4-2 0-5 3-14 5-50 25-24 15-5 2-11 8-7 4-3 3-11 7-3 3-9 6-12 10-16 15-8 6-25 25-6 8-8 8-17 24-6 13-3 12 0 8 3 12 11 16 12 12 8 6"/><path d="M919 800l4-6 8-16 5-14 0-2 1-1 0-3 4-16 3-24 0-36-1-4 0-12-2-16-3-12 0-4-2-6 0-3-5-19-2-4 0-3-2-3-3-10-8-16-1-4-14-21-13-16-17-14-13-9-9-4-12-7-7-3-14-4-6-3-36-8-16-2-8 0-4-1-44 0-4 1-8 0-32 4-24 5-4 0-15 4-3 0-58 15-4 2-44 12-7 3-3 0-10 4-32 9-7 3-3 0-6 3-8 2-4 2-3 0-3 2-34 12-3 2-5 1-8 4-4 1-16 8-4 1-2 2-6 2-10 5-6 4-20 10-12 8-5 2-19 14-3 1-8 7-13 9-29 28-17 20-14 25-5 19 0 16 2 8 5 12 9 13 6 7 17 14 1 0"/><path d="M889 800l1-2 6-6 6-9 11-22 7-25 0-3 2-7 1-16 1-4 0-24-1-4 0-8-3-24-7-28-2-4-2-8-2-4-2-7-5-9-1-4-10-17-15-19-12-12-15-11-17-11-8-3-9-5-2 0-9-4-13-4-35-7-8-1-12 0-4-1-28 0-4 1-9 0-3 1-16 1-8 2-16 2-36 9-3 0-1 1-20 5-7 3-3 0-10 4-14 4-6 3-8 2-3 2-5 1-1 1-18 6-3 2-10 4-7 2-5 3-4 1-10 5-14 5-5 3-2 0-9 5-26 11-2 2-8 3-12 7-4 1-15 9-5 2-4 3-9 4-2 2-9 5-2 2-3 1-24 16-3 3-12 8-12 10-18 18-1 3-8 9-4 6-6 12-4 12-1 16 3 12 5 10 5 6 13 12 13 7 15 6 3 0 1 1 16 3 12 0 8 1 4-1 12 0 16-2 3-1 6 0 7-2 4 0 8-2 12-1 16-3 24-1 4-1 12 0 4 1 12 0 3 1 6 0 3 1 12 1 12 3 4 0 42 11 3 0 7 3 12 3 5 2 2 0"/><path d="M852 800l12-8 16-17 7-12 1-3 2-2 1-4 5-10 0-3 6-23 2-16 0-28-3-24-4-16 0-3-1-1 0-2-4-10-2-8-3-5-9-20-12-18-5-6-18-18-21-15-5-2-12-7-17-6-3-2-3 0-4-2-12-3-4 0-7-2-3 0-2-1-16-1-4-1-36 0-4 1-16 1-20 4-4 0-19 5-3 0-25 8-3 0-14 6-8 2-1 1-34 14-32 16-9 6-8 4-7 5-5 2-13 9-3 3-6 3-9 8-3 1-17 14-8 8-2 1-6 7-4 3-19 23-8 16-1 6 0 11 3 6 10 10 6 3 4 1 5 3 2 0 9 4 13 4 2 0 23 8 2 0 1 1 3 0 4 2 8 2 3 2 5 1 1 1 18 6 1 1 8 2 8 4 20 7 5 3 2 0 29 12 10 3 3 2 18 6 1 1 5 1 3 2 8 3 32 10" class="major"/><path d="M789 800l17-3 4-2 9-3 2 0 14-7 12-9 9-9 9-11 5-10 2-2 4-10 3-12 2-4 0-4 2-8 1-8 0-32-3-19-2-6-1-7-2-4-4-14-13-26-12-17-14-15-15-11-3-3-12-7-21-10-23-7-33-5-32 0-4 1-16 1-8 2-9 1-31 8-1 1-11 3-9 4-2 0-5 3-14 5-2 2-8 3-15 9-5 2-33 24-17 17-9 12-8 15-4 14-1 8 1 8 3 12 13 20 14 14 11 9 22 15 16 9 7 5 9 4 4 3 16 8 6 2 14 7 6 2 10 5 7 2 3 2 10 3 4 2 37 11 3 0 20 5 16 2"/><path d="M664 535l-8 1-14 4-4 2-16 5-25 12-2 2-14 8-3 3-9 6-18 18-4 5-8 13-2 6-2 3 0 3-2 4-1 8 0 12 3 12 3 8 4 8 2 2 1 3 3 3 3 5 22 22 5 3 12 10 17 11 12 6 2 2 9 4 6 4 16 6 10 5 8 3 2 0 1 1 5 1 4 2 18 5 3 0 11 3 4 0 8 2 16 1 4 1 20 0 16-2 16-4 19-8 6-4 11-9 6-6 11-16 7-16 5-20 1-8 0-24-2-16-7-25-2-3-4-11-8-14-2-2-7-11-18-18-7-6-14-9-16-8-7-2-4-2-13-4-3 0-12-3-16-2-28 0-24 3-6 2"/><path d="M672 550l-22 6-8 3-24 12-18 13-16 17-7 12-4 9-2 8-1 12 1 8 4 15 10 18 3 3 3 5 22 22 5 3 3 3 3 1 6 5 3 1 3 3 10 5 2 2 6 3 4 1 9 5 23 8 27 7 13 2 8 0 4 1 20-1 14-2 20-7 6-3 13-9 11-12 1-3 6-9 7-18 3-21-1-20-2-13-2-7-5-12 0-2-7-14-2-2-1-3-3-3-6-9-15-15-2-1-4-4-18-11-21-9-3 0-1-1-12-3-16-2-32 0-8 2-10 1"/><path d="M688 567l-14 3-4 2-14 4-2 2-7 3-15 10-16 17-8 16 0 3-2 7 0 12 1 8 8 19 12 17 6 6 16 13 17 11 8 3 9 5 2 0 9 4 16 4 1 1 23 3 12 0 16-2 16-5 4-2 14-10 9-10 6-9 5-14 3-18-1-16-1-7-1-1-3-12-6-13-13-19-10-10-3-1-10-8-15-8-10-4-11-3-13-2-28 0-6 1"/><path d="M696 591l-1 1-3 0-10 3-13 6-3 3-5 3-8 8-2 3-4 8-3 12 0 8 2 8 0 3 4 9 9 13 12 11 7 5 20 10 8 3 8 2 16 2 8 0 16-3 9-4 12-9 5-6 5-9 4-15-1-16-3-11-2-3-2-6-6-9-11-12-15-10-18-7-5 0-12-2-18 1" class="major"/></g></svg>
-  </div>
-  <div class="strip">
-    <div class="wrap strip-inner">
-      <p>For training purposes<span class="sep" aria-hidden="true">·</span>SOAC 52 - 2026<span class="sep" aria-hidden="true">·</span>Bandwidth Brothers</p>
-      <p class="strip-ref">Mastery examination</p>
-    </div>
-  </div>
+<body data-view="landing"><div class="identity-ribbon" role="region" aria-label="Class identity"><a href="../" class="identity-home"><img data-class-crest src="../assets/bandwidth-brothers-colored-400.webp" width="48" height="48" alt="Bandwidth Brothers crest"><span>Bandwidth Brothers<small>SOAC 52–26<span class="bar-here"> · Practice exams</span></small></span></a><nav class="bar-links" aria-label="Main"><a href="../#choose-module" aria-current="true">Study</a><a href="../library/">Reference</a><a href="../class/">Our class</a></nav><button type="button" class="contents-open" popovertarget="site-contents">Contents</button></div>
   <div class="contents-sheet" id="site-contents" popover>
   <div class="contents-head"><p>Contents</p><button type="button" class="contents-close" popovertarget="site-contents" popovertargetaction="hide">Close</button></div>
   <nav class="site-tabs wrap" aria-label="Site sections">
@@ -1070,35 +1022,35 @@
       <div id="hero-art" class="hero-art" aria-hidden="true">
         <svg viewBox="0 0 480 250" aria-hidden="true" focusable="false">
           <rect x="0" y="0" width="480" height="250" rx="0" fill="#fffefa" stroke="none" />
-          <rect x="0" y="0" width="480" height="5" rx="0" fill="#4b5320" stroke="none" />
-          <text x="20" y="20" text-anchor="start" style="font-family:system-ui,sans-serif;font-size:11px;font-weight:740;letter-spacing:0.11em;fill:#4b5320">INTELLIGENCE / DECISION SUPPORT</text>
-          <text x="20" y="48" text-anchor="start" style="font-family:system-ui,sans-serif;font-size:23px;font-weight:720;letter-spacing:0em;fill:#1e211b">INTELLIGENCE CYCLE</text>
-          <path d="M20 59H460" fill="none" stroke="#c8c2ae" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+          <rect x="0" y="0" width="480" height="5" rx="0" fill="#1f3b63" stroke="none" />
+          <text x="20" y="20" text-anchor="start" style="font-family:system-ui,sans-serif;font-size:11px;font-weight:740;letter-spacing:0.11em;fill:#1f3b63">INTELLIGENCE / DECISION SUPPORT</text>
+          <text x="20" y="48" text-anchor="start" style="font-family:system-ui,sans-serif;font-size:23px;font-weight:720;letter-spacing:0em;fill:#14181f">INTELLIGENCE CYCLE</text>
+          <path d="M20 59H460" fill="none" stroke="#d6cdb9" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
           <g id="cycle-links">
-            <path d="M146 111L185 88m-7.2 -0.4L185 88l-3.1 6.5" fill="none" stroke="#4b5320" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M294 88L334 111m-3.2 -6.5L334 111l-7.2 0.5" fill="none" stroke="#4b5320" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M395 143L349 172m7.2 0.2L349 172l2.9 -6.6" fill="none" stroke="#4b5320" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M258 183L220 183m6.0 4.0L220 183l6.0 -4.0" fill="none" stroke="#4b5320" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M130 172L86 143m2.8 6.6L86 143l7.2 -0.0" fill="none" stroke="#4b5320" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M146 111L185 88m-7.2 -0.4L185 88l-3.1 6.5" fill="none" stroke="#1f3b63" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M294 88L334 111m-3.2 -6.5L334 111l-7.2 0.5" fill="none" stroke="#1f3b63" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M395 143L349 172m7.2 0.2L349 172l2.9 -6.6" fill="none" stroke="#1f3b63" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M258 183L220 183m6.0 4.0L220 183l6.0 -4.0" fill="none" stroke="#1f3b63" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M130 172L86 143m2.8 6.6L86 143l7.2 -0.0" fill="none" stroke="#1f3b63" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
           </g>
           <g id="cycle-nodes">
-            <rect class="cycle-pulse" x="39" y="106" width="109" height="32" rx="2" fill="#e6ebd8" stroke="#2f6b2f" stroke-width="1.4" />
-            <rect class="cycle-pulse" x="185" y="71" width="109" height="32" rx="2" fill="#e3e6d0" stroke="#4b5320" stroke-width="1.4" />
-            <rect class="cycle-pulse" x="330" y="106" width="109" height="32" rx="2" fill="#e9e6d6" stroke="#2e3418" stroke-width="1.4" />
-            <rect class="cycle-pulse" x="258" y="168" width="109" height="32" rx="2" fill="#f3e2da" stroke="#a8431a" stroke-width="1.4" />
-            <rect class="cycle-pulse" x="112" y="168" width="109" height="32" rx="2" fill="#e6ebd8" stroke="#2f6b2f" stroke-width="1.4" />
+            <rect class="cycle-pulse" x="39" y="106" width="109" height="32" rx="2" fill="#ece4d3" stroke="#2f6b2f" stroke-width="1.4" />
+            <rect class="cycle-pulse" x="185" y="71" width="109" height="32" rx="2" fill="#f1e2c2" stroke="#1f3b63" stroke-width="1.4" />
+            <rect class="cycle-pulse" x="330" y="106" width="109" height="32" rx="2" fill="#ece4d3" stroke="#0d1320" stroke-width="1.4" />
+            <rect class="cycle-pulse" x="258" y="168" width="109" height="32" rx="2" fill="#f1e2c2" stroke="#8a5209" stroke-width="1.4" />
+            <rect class="cycle-pulse" x="112" y="168" width="109" height="32" rx="2" fill="#ece4d3" stroke="#2f6b2f" stroke-width="1.4" />
           </g>
-          <text x="93" y="127" text-anchor="middle" style="font-family:system-ui,sans-serif;font-size:14px;font-weight:650;letter-spacing:0em;fill:#1e211b">PLAN</text>
-          <text x="240" y="92" text-anchor="middle" style="font-family:system-ui,sans-serif;font-size:14px;font-weight:650;letter-spacing:0em;fill:#1e211b">COLLECT</text>
-          <text x="384" y="127" text-anchor="middle" style="font-family:system-ui,sans-serif;font-size:14px;font-weight:650;letter-spacing:0em;fill:#1e211b">PROCESS</text>
-          <text x="312" y="189" text-anchor="middle" style="font-family:system-ui,sans-serif;font-size:14px;font-weight:650;letter-spacing:0em;fill:#1e211b">ANALYZE</text>
-          <text x="167" y="189" text-anchor="middle" style="font-family:system-ui,sans-serif;font-size:14px;font-weight:650;letter-spacing:0em;fill:#1e211b">SHARE</text>
+          <text x="93" y="127" text-anchor="middle" style="font-family:system-ui,sans-serif;font-size:14px;font-weight:650;letter-spacing:0em;fill:#14181f">PLAN</text>
+          <text x="240" y="92" text-anchor="middle" style="font-family:system-ui,sans-serif;font-size:14px;font-weight:650;letter-spacing:0em;fill:#14181f">COLLECT</text>
+          <text x="384" y="127" text-anchor="middle" style="font-family:system-ui,sans-serif;font-size:14px;font-weight:650;letter-spacing:0em;fill:#14181f">PROCESS</text>
+          <text x="312" y="189" text-anchor="middle" style="font-family:system-ui,sans-serif;font-size:14px;font-weight:650;letter-spacing:0em;fill:#14181f">ANALYZE</text>
+          <text x="167" y="189" text-anchor="middle" style="font-family:system-ui,sans-serif;font-size:14px;font-weight:650;letter-spacing:0em;fill:#14181f">SHARE</text>
           <g id="decision-support">
-            <text x="240" y="141" text-anchor="middle" style="font-family:system-ui,sans-serif;font-size:13px;font-weight:650;letter-spacing:0.035em;fill:#4b5320">DECISION SUPPORT</text>
+            <text x="240" y="141" text-anchor="middle" style="font-family:system-ui,sans-serif;font-size:13px;font-weight:650;letter-spacing:0.035em;fill:#1f3b63">DECISION SUPPORT</text>
           </g>
-          <path d="M20 218H460" fill="none" stroke="#c8c2ae" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
-          <circle cx="23" cy="234" r="2.8" fill="#4b5320" stroke="none" />
-          <text x="33" y="238" text-anchor="start" style="font-family:system-ui,sans-serif;font-size:12px;font-weight:650;letter-spacing:0.025em;fill:#4a4c40">Review, refine and repeat</text>
+          <path d="M20 218H460" fill="none" stroke="#d6cdb9" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="23" cy="234" r="2.8" fill="#1f3b63" stroke="none" />
+          <text x="33" y="238" text-anchor="start" style="font-family:system-ui,sans-serif;font-size:12px;font-weight:650;letter-spacing:0.025em;fill:#47505d">Review, refine and repeat</text>
         </svg>
         <p class="art-cap label"><span>Fig. 2 — Operational sketch</span><span>Not to scale</span></p>
       </div>
@@ -1110,7 +1062,7 @@
 
     <section id="view-landing" class="view view-landing" aria-labelledby="landing-heading">
       <div class="sect">
-        <div class="sect-head"><span class="sect-num" aria-hidden="true">01</span><h2 id="landing-heading">Before you begin</h2></div>
+        <div class="sect-head"><h2 id="landing-heading">Before you begin</h2></div>
         <div class="sect-body">
           <div class="field" id="name-field">
             <label class="field-label" for="student-name">Your name or username</label>
@@ -1133,7 +1085,7 @@
       </div>
 
       <div class="sect">
-        <div class="sect-head"><span class="sect-num" aria-hidden="true">02</span><h2 id="difficulty-heading" tabindex="-1">Choose a difficulty</h2></div>
+        <div class="sect-head"><h2 id="difficulty-heading" tabindex="-1">Choose a difficulty</h2></div>
         <div class="sect-body">
           <p id="mode-hint" class="mode-hint" role="status" aria-live="polite">To enable the difficulty buttons, enter your name and check the study confirmation above.</p>
           <div id="mode-list" class="mode-list" role="group" aria-labelledby="difficulty-heading">
@@ -1158,7 +1110,7 @@
       </div>
 
       <div class="sect">
-        <div class="sect-head"><span class="sect-num" aria-hidden="true">03</span><h2 id="privacy-heading">Records and privacy</h2></div>
+        <div class="sect-head"><h2 id="privacy-heading">Records and privacy</h2></div>
         <div class="sect-body">
           <p class="privacy-note">No login and no tracking. Your answers stay in this browser tab and are cleared when you refresh or close it. Nothing is sent unless a Bandwidth Brother ticks the class history box; then finishing an attempt sends your name, difficulty, score, percentage, mastery band and finish time to the class history sheet, together with the reference codes of the questions you were asked and of those you missed (for the instructor's question analysis). The answers you chose are never sent, and practice retries of missed questions are not sent at all. To put questions you have not seen yet first, then those you missed, this browser remembers which questions it has shown you and which were missed (question codes only, no name); that record never leaves this device.</p>
           <p id="device-progress" class="device-progress" hidden><button type="button" id="btn-reset-progress" class="link-button">Reset my progress on this device</button> <span id="reset-progress-status" class="reset-status" role="status" aria-live="polite"></span></p>
@@ -1265,7 +1217,7 @@
 
     <section id="view-unavailable" class="view view-unavailable" hidden aria-labelledby="unavailable-heading">
       <div class="sect">
-        <div class="sect-head"><span class="sect-num" aria-hidden="true">00</span><h2 id="unavailable-heading" tabindex="-1">Quiz unavailable</h2></div>
+        <div class="sect-head"><h2 id="unavailable-heading" tabindex="-1">Quiz unavailable</h2></div>
         <div class="sect-body"><p>The quiz is unavailable because its question data could not be loaded or did not pass validation, so no examination can start. Please try again later or inform your instructor.</p></div>
       </div>
     </section>

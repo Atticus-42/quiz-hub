@@ -18,19 +18,20 @@
        ===================================================================== */
     .hero, main { position: relative; z-index: 1; }
     .hero { color: var(--color-text); }
-    .hero-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding-block: var(--space-2); border-bottom: 1px solid var(--color-text); }
+    .hero-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding-block: var(--space-2); }
     .hero-bar p { margin: 0; color: var(--color-muted); }
     .hub-link {
       display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px;
-      color: var(--color-text); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none;
+      color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-label); font-weight: 500; text-decoration: none;
     }
     .hub-link span { font-size: 1rem; letter-spacing: 0; color: var(--color-signal-text); }
     .hub-link:hover { text-decoration: underline; text-underline-offset: 0.3em; }
-    .hero-inner { display: grid; grid-template-columns: var(--rail) var(--body); column-gap: var(--col-gap); padding-block: var(--space-7) var(--space-6); }
-    .hero-rail p { margin: 0 0 var(--space-1); }
+    .hero-inner { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--col-gap); align-items: end; padding-block: clamp(1.25rem, 5vh, 3.5rem) clamp(1.5rem, 5vh, 3.5rem); }
+    .hero-rail { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
+    .hero-rail p { margin: 0 0 var(--space-3); }
     .rail-ref { color: var(--color-signal-text); }
-    .eyebrow { margin: 0 0 var(--space-3); color: var(--color-muted); }
-    h1 { margin: 0 0 var(--space-4); font-size: var(--text-h1); line-height: 0.98; letter-spacing: -0.022em; }
+    .eyebrow { display: none; }
+    h1 { margin: 0 0 var(--space-4); font-family: var(--font-display); font-stretch: 92%; font-size: clamp(2.8rem, 8.6vw, 8.5rem); line-height: 0.94; letter-spacing: -0.03em; overflow-wrap: break-word; }
     .hero-lede { max-width: 46rem; margin: 0; font-size: var(--text-body); line-height: 1.55; }
     h2 { font-size: var(--text-h3); }
     .section-intro { max-width: 44rem; color: var(--color-muted); font-size: var(--text-meta); }
@@ -38,7 +39,7 @@
     .card { background: var(--color-surface); }
     .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0; margin: 0 0 var(--space-3); }
     .control-group > .control-group { margin: 0; }
-    .control-label { min-width: 6rem; margin-right: var(--space-3); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
+    .control-label { min-width: 6rem; margin-right: var(--space-3); font-family: var(--font-sans); font-size: var(--text-label); font-weight: 500; color: var(--color-muted); }
     .chip { margin: 0 -1px var(--space-1) 0; padding: var(--space-2) var(--space-4); border-color: var(--color-rule); background: transparent; color: var(--color-text); font-weight: 500; }
     .chip:hover:not(:disabled) { background: var(--color-sunken); color: var(--color-text); }
     .chip[aria-pressed="true"], .chip[aria-pressed="true"]:hover:not(:disabled) { position: relative; background: var(--color-text); border-color: var(--color-text); color: var(--color-paper); }
@@ -47,7 +48,7 @@
     .status { display: flex; gap: var(--space-2); align-items: baseline; margin: var(--space-4) 0 0; padding: var(--space-3) 0; border-top: 1px solid var(--color-hairline); border-bottom: 1px solid var(--color-hairline); font-size: var(--text-meta); }
     .status-error { color: var(--color-incorrect); font-weight: 600; }
     .status-unavailable, .status-not-configured { color: var(--color-muted); }
-    .status-ready { color: var(--color-muted); font-family: var(--font-mono); font-size: var(--text-label); letter-spacing: 0.06em; text-transform: uppercase; }
+    .status-ready { color: var(--color-muted); font-family: var(--font-sans); font-size: var(--text-label); }
 
     .most-missed { margin: 0; padding: 0; list-style: none; counter-reset: mm; border-top: 1px solid var(--color-text); }
     .most-missed li { counter-increment: mm; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-hairline); }
@@ -59,7 +60,7 @@
     tbody th { font-weight: 400; min-width: 16rem; }
     thead th { white-space: nowrap; }
     .num { font-variant-numeric: tabular-nums; }
-    .sort-button { min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--color-muted); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: underline; text-decoration-color: var(--color-hairline); text-underline-offset: 0.35em; }
+    .sort-button { min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--color-muted); font-family: var(--font-sans); font-size: var(--text-label); font-weight: 500; text-decoration: underline; text-decoration-color: var(--color-hairline); text-underline-offset: 0.35em; }
     .sort-button:hover:not(:disabled) { background: transparent; border: 0; color: var(--color-text); text-decoration-color: currentColor; }
     .sort-mark { display: inline-block; min-width: 1em; color: var(--color-signal-text); }
     .question-details summary { cursor: pointer; font-weight: 500; }
@@ -91,7 +92,7 @@
       .items-table, .items-table tbody, .items-table tr, .items-table td, .items-table tbody th { display: block; width: 100%; min-width: 0; }
       .items-table tr { padding: var(--space-3) 0; border-bottom: 1px solid var(--color-text); }
       .items-table td, .items-table tbody th { padding: var(--space-1) 0; border: 0; }
-      .items-table td::before { content: attr(data-label) ": "; font-family: var(--font-mono); font-size: var(--text-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-muted); }
+      .items-table td::before { content: attr(data-label) ": "; font-family: var(--font-sans); font-size: var(--text-label); color: var(--color-muted); }
       tr.is-review th { box-shadow: none; padding-left: 0; }
       .items-table td.num { text-align: left; }
     }
@@ -105,20 +106,11 @@
       .items-table tbody tr.row-extra { display: table-row; }
       .more-actions { display: none !important; }
       html, body { background: #ffffff; }
-      .topo, .hub-link, .controls, .strip, .hero-bar { display: none !important; }
+      .hub-link, .controls, .hero-bar { display: none !important; }
     }
   </style>
 </head>
 <body>
-  <div class="topo" aria-hidden="true">
-    {{CONTOURS}}
-  </div>
-  <div class="strip">
-    <div class="wrap strip-inner">
-      <p>For training purposes<span class="sep" aria-hidden="true">·</span>SOAC 52 - 2026<span class="sep" aria-hidden="true">·</span>Bandwidth Brothers</p>
-      <p class="strip-ref">Instructor view</p>
-    </div>
-  </div>
   <!-- SITE_TABS -->
   <header class="hero">
     <div class="wrap hero-bar">
@@ -140,7 +132,7 @@
 
   <main id="main" class="wrap">
     <section class="card controls sect" aria-labelledby="controls-heading">
-      <div class="sect-head"><span class="sect-num" aria-hidden="true">01</span><h2 id="controls-heading">Choose what to analyse</h2></div>
+      <div class="sect-head"><h2 id="controls-heading">Choose what to analyse</h2></div>
       <div class="sect-body">
       <div class="control-group" role="group" aria-labelledby="module-label">
         <span class="control-label" id="module-label">Module</span>
@@ -169,7 +161,7 @@
     </section>
 
     <section class="card sect" id="most-missed-card" aria-labelledby="most-missed-heading" hidden>
-      <div class="sect-head"><span class="sect-num" aria-hidden="true">02</span><h2 id="most-missed-heading">Most missed 10</h2></div>
+      <div class="sect-head"><h2 id="most-missed-heading">Most missed 10</h2></div>
       <div class="sect-body">
       <p class="section-intro">The questions answered wrongly most often in this selection.</p>
       <ol id="most-missed" class="most-missed"></ol>
@@ -178,7 +170,7 @@
     </section>
 
     <section class="card sect" id="items-card" aria-labelledby="items-heading" hidden>
-      <div class="sect-head"><span class="sect-num" aria-hidden="true">03</span><h2 id="items-heading">All questions</h2></div>
+      <div class="sect-head"><h2 id="items-heading">All questions</h2></div>
       <div class="sect-body">
       <div class="table-wrap">
         <table class="items-table" id="items-table">

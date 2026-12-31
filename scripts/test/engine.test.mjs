@@ -1250,8 +1250,6 @@ export async function engineSuite(lesson) {
     assert.equal(base('body')?.declarations.get('overflow-wrap'), 'anywhere', 'long answers must wrap');
     const art = rules.find(rule => !rule.media && rule.selectors.includes('.hero-art svg'));
     assert.ok(art && art.declarations.get('max-width') === '100%', 'hero SVG must never exceed its column');
-    const terrain = rules.find(rule => !rule.media && rule.selectors.includes('.terrain'));
-    assert.ok(terrain && terrain.declarations.get('position') === 'fixed' && terrain.declarations.get('overflow') === 'hidden' && terrain.declarations.get('pointer-events') === 'none', 'the decorative map layer must not affect layout width or input');
   });
 
   await T('prefers-reduced-motion: reduce sets animation and transition to none on every motion-bearing element and keeps the static art', () => {
@@ -1296,7 +1294,7 @@ export async function engineSuite(lesson) {
     const preloads = [...builtHtml.matchAll(/<link\b[^>]*>/gi)].map(m => m[0]);
     assert.ok(preloads.length >= 2 && preloads.every(tag => /^<link rel="icon" type="image\/png" href="\.\.\/assets\/favicons\/crest-[a-z]+\.png">$/.test(tag) || ['<link rel="stylesheet" href="../assets/identity.css">','<link rel="stylesheet" href="../assets/ui-polish.css">','<link rel="stylesheet" href="../assets/site-index.css">','<link rel="icon" type="image/png" href="../assets/bandwidth-brothers-colored.png">'].includes(tag) || /^<link rel="preload" href="\.\.\/assets\/fonts\/[\w-]+\.woff2" as="font" type="font\/woff2" crossorigin>$/.test(tag)), 'only font preloads, same-origin');
     // Shared section links are checked across every page by site-navigation.test.mjs.
-    const pageLinks = builtHtml.replace(/<nav class="site-tabs wrap"[^>]*>[\s\S]*?<\/nav>/, '');
+    const pageLinks = builtHtml.replace(/<nav class="(?:site-tabs wrap|bar-links)"[^>]*>[\s\S]*?<\/nav>/g, '');
     for (const [, target] of withoutFontPreloads(pageLinks).matchAll(/\bhref\s*=\s*"([^"]*)"/gi)) {
       assert.ok(target.startsWith('#') || target === '../' || target === '../assets/identity.css' || target === hubHref || /^\.\.\/reviewer\/(?:#[\w-]+|[a-z0-9]+\/)$/.test(target), `unexpected href ${target}`);
     }
@@ -1339,29 +1337,10 @@ export async function engineSuite(lesson) {
     assert.ok(/<body data-view="landing">/.test(builtHtml), 'body starts on the landing view');
   });
 
-  await T('the topographic contours are sliced, decorative, quiet, confined to the margins and themed by CSS variables', () => {
-    const layer = builtHtml.match(/<div class="terrain" aria-hidden="true">\s*<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g class="contours"[^>]*>([\s\S]*?)<\/g><\/svg>\s*<\/div>/);
-    assert.ok(layer, 'inline contour layer');
-    const paths = layer[1].match(/<path\b[^>]*>/g) || [];
-    assert.ok(paths.length >= 20, 'contour paths inlined');
-    assert.ok(paths.some(path => /class="major"/.test(path)) && paths.some(path => !/class=/.test(path)), 'minor and index contours are both drawn');
-    assert.ok(paths.every(path => !/\b(?:stroke|style)=/.test(path)), 'stroke colours come from CSS variables');
-    assert.ok(!/<(script|a|foreignObject|image|use)\b|\son\w+=/i.test(layer[1]), 'only plain paths');
-    assert.ok(Buffer.byteLength(layer[0]) < 20000, `the contour layer stays light (${Buffer.byteLength(layer[0])} bytes)`);
-    const css = stylesheetText(builtHtml);
-    // Paper first: the contours are faint (<= 0.2) and masked to the page margins and the masthead band.
-    for (const name of ['--topo-minor-opacity', '--topo-major-opacity']) {
-      const value = Number(css.match(new RegExp(`${name}: ([0-9.]+);`))?.[1]);
-      assert.ok(value > 0 && value <= 0.2, `${name} is quiet (${value})`);
-    }
-    assert.match(css, /\.terrain, \.topo \{[^}]*mask-image: linear-gradient\(90deg, #000 0, #000 calc\(50% - var\(--page-max\) \/ 2/, 'the contours are masked out of the content column');
-    assert.match(css, /stroke: var\(--topo-line\); stroke-opacity: var\(--topo-minor-opacity\)/);
-    assert.match(css, /path\.major \{ stroke: var\(--topo-line-major\); stroke-opacity: var\(--topo-major-opacity\)/);
-    assert.match(css, /@media print \{[\s\S]*\.terrain,/);
-    const { rules } = parseCss(css);
-    assert.equal(rules.find(rule => !rule.media && rule.selectors.includes('.terrain'))?.declarations.get('z-index'), '-1', 'the map sits behind every content surface');
+  await T('answer, feedback and review surfaces are opaque', () => {
+    const { rules } = parseCss(stylesheetText(builtHtml));
     for (const selector of ['.app', '.feedback', '.review-item']) {
-      assert.match(rules.find(rule => !rule.media && rule.selectors.includes(selector))?.declarations.get('background') ?? '', /var\(--color-surface\)/, `${selector} stays an opaque surface over the map`);
+      assert.match(rules.find(rule => !rule.media && rule.selectors.includes(selector))?.declarations.get('background') ?? '', /var\(--color-surface\)/, `${selector} stays an opaque surface`);
     }
     const roots = rules.filter(rule => !rule.media && rule.selectors.includes(':root'));
     for (const [name, value] of Object.entries(lesson.palette ?? {})) {

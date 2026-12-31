@@ -17,7 +17,7 @@ export async function scheduleSuite({ lessons }) {
   // The active feed and built main page are checked separately below.
   const data = loadSchedule(ROOT, join(ROOT,'data','schedules','2026-10-05_2026-10-11.json'));
   const html = renderSchedule(readFileSync(join(ROOT,'src','schedule','template.html'),'utf8'),
-    readFileSync(join(ROOT,'src','engine','contours.svg'),'utf8'), data, lessons,
+    data, lessons,
     {base:readFileSync(join(ROOT,'src','shared','base.css'),'utf8')});
   const blocks = data.days.flatMap(day => day.blocks.map(block => ({ ...block, date: day.date })));
   const load = (now, extra = {}) => runPage(html, { globals: { __SCHEDULE_NOW: now, ...extra } });
@@ -138,7 +138,7 @@ export async function scheduleSuite({ lessons }) {
     assert.doesNotMatch(html.replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, ''), /@/);
     assert.doesNotMatch(html, /\+63/);
     assert.doesNotMatch(html, /\bO-\d/);
-    assert.doesNotMatch(html, /\d{6}/);
+    assert.doesNotMatch(html.replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, ''), /\d{6}/);
     assert.doesNotMatch(html, /\(SC\)/);
     assert.doesNotMatch(load('2026-10-05T09:00').document.body.textContent, /\d{6}|\bO-\d|\+63|@/);
   });

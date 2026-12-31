@@ -28,7 +28,7 @@
     "required": true
   },
   "palette": {
-    "--lesson-accent": "#b9461b"
+    "--lesson-accent": "#b8681c"
   },
   "art": {
     "groups": [
@@ -49,8 +49,7 @@
       "ARMOR"
     ],
     "classes": [
-      "axis-line",
-      "terrain-contour"
+      "axis-line"
     ],
     "stilled": [
       "#tank-gun",
@@ -59,6 +58,6 @@
       "#dust .dust-puff",
       "#objective .impact-pulse"
     ],
-    "staticPattern": "#tank|#objective$|\\.terrain-contour|\\.axis-line|\\.hero-art"
+    "staticPattern": "#tank|#objective$|\\.axis-line|\\.hero-art"
   }
 }
