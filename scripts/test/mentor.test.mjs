@@ -9,7 +9,7 @@ const index = JSON.parse(read('index.json'));
 
 test('the bot can read every reviewer lesson, How To guide, LOS Radios and the cipher desk', () => {
   const expected = readdirSync(join(root, 'reviewer'), { withFileTypes: true }).filter(d => d.isDirectory() && d.name !== 'cards').map(d => d.name);
-  for (const key of [...expected, 'los-radios', 'codes-ciphers', 'blue-book', 'howto-size-a-half-wave-dipole']) assert.ok(index.pages.some(page => page.key === key), key);
+  for (const key of [...expected, 'los-radios', 'codes-ciphers', 'howto-size-a-half-wave-dipole']) assert.ok(index.pages.some(page => page.key === key), key);
   for (const page of index.pages) {
     const file = JSON.parse(read(page.key + '.json'));
     assert.equal(file.path, page.path);

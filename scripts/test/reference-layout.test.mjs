@@ -86,13 +86,12 @@ test('unavailable manual PDFs are explicitly marked in feedback and results',()=
     const links=findAll(group,n=>hasClass(n,'library-reference'));
     const unavailable=links.filter(n=>hasClass(n,'reference-unavailable'));
     assert.deepEqual(unavailable.map(n=>n.getAttribute('href')),[
-      '../library/?doc=source-elint#document',
       '../library/?doc=pam-3-0702-01#document',
     ]);
     for(const link of unavailable)assert.match(link.textContent,/PDF unavailable/);
   }
 });
-test('restricted lesson sources keep their citations without a downloadable PDF', () => {
+test('the ELINT and ECCM lesson sources open as PDFs from their citations', () => {
   for (const [slug, key] of [
     ['electronic-counter-countermeasures', 'eccm'],
     ['electronic-intelligence', 'elint'],
@@ -100,8 +99,7 @@ test('restricted lesson sources keep their citations without a downloadable PDF'
     const app = exercise(slug, q => q, q => q.qid === key + '-e-01');
     for (const group of [app.feedback, app.finish()]) {
       const links = findAll(group, node => hasClass(node, 'library-reference'));
-      assert.ok(links.some(link => link.getAttribute('href') === '../library/?doc=source-' + key + '#document'));
-      assert.ok(links.every(link => !link.getAttribute('href').includes('lesson-' + slug + '.pdf')));
+      assert.ok(links.some(link => link.getAttribute('href').startsWith('../library/files/lesson-' + slug + '.pdf')));
     }
   }
 });

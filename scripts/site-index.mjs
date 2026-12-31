@@ -34,7 +34,7 @@ export function buildSiteIndex({ modules, lessons, study, pages }) {
       byModule.map(({ module, items }) => '<details class="si-module"' + (items.some(current) ? ' open' : '') + '><summary>' + esc(module.title) +
         (module.note && module.id !== 'supplemental' ? ' <span>' + esc(module.note) + '</span>' : '') + ' <small>' + items.length + '</small></summary><ul class="si-rows">' +
         items.map(lesson => row(esc(lesson.name), [small(lesson.slug + '/', 'Quiz', lesson.name + ' quiz'), ...reviewerOf(lesson)])).join('') + '</ul></details>').join('') + '</div>', 'si-lessons'));
-    parts.push(col('Library', '<ul>' + li(a('library/', 'Library: lessons, manuals, sources', 'main')) + li(a('library/unit-organization/', 'Unit Organization', 'main')) + li(a('library/blue-book/', 'Blue Book: student regulations', 'main')) + '</ul>'));
+    parts.push(col('Library', '<ul>' + li(a('library/', 'Library: lessons, manuals, sources', 'main')) + li(a('library/unit-organization/', 'Unit Organization', 'main')) + '</ul>'));
     parts.push(col('How To guides', '<ul>' + li(a('how-to/', 'All How To guides', 'main')) + howTo.map(path => li(a(path.replace(/index\.html$/, ''), titleOf(path), 'main'))).join('') + '</ul>'));
     parts.push(col('Radio and codes', '<ul>' + li(a('los-radios/', 'LOS Radios', 'main')) + li(a('codes-ciphers/', 'Codes & Ciphers', 'main')) + '</ul>'));
     parts.push(col('Class and training log', '<ul>' + li(a('schedule/?v=day-picker-2', 'Training log', 'main')) +
@@ -55,7 +55,6 @@ export function siteSearchPages({ lessons, study, pages }) {
   out.push({ t: 'Comprehensive Exam Reviewer', d: 'Actual Exam: questions from the class’s graded exams, each exam as a quiz plus a mixed set', k: 'Reviewer', u: 'comprehensive-reviewer/' });
   out.push({ t: 'Library: lessons, manuals and sources', d: 'Original lesson PDFs, field manuals, citations and reference documents', k: 'Library', u: 'library/' });
   out.push({ t: 'Unit Organization', d: 'Unit organization charts, formations, roles and personnel counts with sources', k: 'Library', u: 'library/unit-organization/' });
-  out.push({ t: 'Blue Book: student regulations', d: 'Passing marks, exams, reclama, demerits, fitness test, honor code and awards, with page numbers', k: 'Library', u: 'library/blue-book/' });
   for (const path of Object.keys(pages).filter(p => /^how-to\/[^/]+\/index\.html$/.test(p)).sort()) out.push({ t: titleOf(path), d: 'Step-by-step radio and field how-to guide', k: 'How To', u: path.replace(/index\.html$/, '') });
   out.push({ t: 'How To guides', d: 'All step-by-step radio and field guides', k: 'How To', u: 'how-to/' });
   out.push({ t: 'LOS Radios', d: 'Line-of-sight radio planning and link tools', k: 'Tool', u: 'los-radios/' });

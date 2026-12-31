@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const CHUNK = 1500;
-export const MENTOR_PAGE = /^(?:reviewer\/(?!cards\/)[a-z0-9]+|how-to\/[a-z0-9-]+|library\/blue-book|los-radios|codes-ciphers)\/index\.html$/;
+export const MENTOR_PAGE = /^(?:reviewer\/(?!cards\/)[a-z0-9]+|how-to\/[a-z0-9-]+|los-radios|codes-ciphers)\/index\.html$/;
 const STOP = new Set('the a an of in to and or is are was were be been it its this that these those what which who how why when where explain during with for on from by as at not no can may must should will your you our we they their then than into out use used using one two three each all any only more most other same if but do does before after between lesson page pages'.split(' '));
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', middot: '·', rarr: '→', larr: '←', ndash: '–', mdash: '—', times: '×', deg: '°' };
 
@@ -53,8 +53,8 @@ export function mentorPage(path, html) {
     const ids = [...piece.matchAll(/<section\b[^>]*\bid="([a-z0-9-]+)"/g)];
     if (ids.length) anchor = ids.at(-1)[1];
   }
-  const name = { 'los-radios/index.html': 'LOS Radios', 'codes-ciphers/index.html': 'Codes & Ciphers', 'library/blue-book/index.html': 'Blue Book, student regulations (2008 rules)' }[path] || title;
-  return { key: path.replace(/\/index\.html$/, '').replace(/^(?:reviewer|library)\//, '').replace(/^how-to\//, '').replace(/^how-to-/, 'howto-'), title: name, path: path.replace(/index\.html$/, ''), passages };
+  const name = { 'los-radios/index.html': 'LOS Radios', 'codes-ciphers/index.html': 'Codes & Ciphers' }[path] || title;
+  return { key: path.replace(/\/index\.html$/, '').replace(/^reviewer\//, '').replace(/^how-to\//, '').replace(/^how-to-/, 'howto-'), title: name, path: path.replace(/index\.html$/, ''), passages };
 }
 
 export function mentorPages(root, pages) {

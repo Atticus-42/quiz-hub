@@ -484,7 +484,7 @@ export async function classSuite() {
     assert.match(html, /grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, 14rem\), 1fr\)\)/, 'cards reflow to one column on phones');
     assert.match(html, /\.table-wrap \{ max-width: 100%; overflow-x: auto; \}/);
     assert.match(html, /body \{[^}]*overflow-wrap: anywhere;/);
-      assert.deepEqual([...withoutFontPreloads(html.replace(/<nav class="(?:site-tabs wrap|bar-links)"[^>]*>[\s\S]*?<\/nav>/g, '')).matchAll(/\bhref="([^"]*)"/g)].map(m => m[1]), ['../assets/identity.css', '../', '../gallery/', '../schedule/?v=day-picker-2', ...['library/blue-book', 'reviewer/tlp', 'reviewer/mdmp', 'reviewer/effectivecommunication', 'how-to/how-to-transfer-cpa-radio-plan', 'reviewer/manet', 'reviewer/propagation', 'reviewer/ceoicesi', 'reviewer/signalestimate', 'reviewer/signalplanning'].map(path => `../${path}/`), '../gallery/']);
+      assert.deepEqual([...withoutFontPreloads(html.replace(/<nav class="(?:site-tabs wrap|bar-links)"[^>]*>[\s\S]*?<\/nav>/g, '')).matchAll(/\bhref="([^"]*)"/g)].map(m => m[1]), ['../assets/identity.css', '../', '../gallery/', '../schedule/?v=day-picker-2', ...['reviewer/tlp', 'reviewer/mdmp', 'reviewer/effectivecommunication', 'how-to/how-to-transfer-cpa-radio-plan', 'reviewer/manet', 'reviewer/propagation', 'reviewer/ceoicesi', 'reviewer/signalestimate', 'reviewer/signalplanning'].map(path => `../${path}/`), '../gallery/']);
       assert.doesNotMatch(html, /This week's schedule/);
     assert.doesNotMatch(withoutShareMeta(html), /https?:\/\//);
   });
