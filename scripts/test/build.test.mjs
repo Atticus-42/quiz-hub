@@ -99,7 +99,7 @@ export async function buildSuite({ lessons, modules }) {
       '2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28', '2027-01-04'];
     const expectedPages = ['index.html', 'class/index.html', 'gallery/index.html', 'schedule/index.html',
       ...scheduleWeeks.map(start => `schedule-${start}/index.html`),
-      'instructor/index.html', 'instructor/items.json', 'refresher/index.html', 'refresher/questions.json', 'refresher/graded.json', 'schedule/no-timetable.json', 'schedule/daily-stoic.json', ...JSON.parse(readFileSync(join(ROOT, 'data/stoic.json'), 'utf8')).entries.map((_, i) => `schedule/stoic/${i}.json`), 'codes-ciphers/index.html', ...lessons.map(lesson => `${lesson.slug}/index.html`)];
+      'instructor/index.html', 'instructor/items.json', 'refresher/index.html', 'refresher/questions.json', 'refresher/graded.json', 'support/index.html', 'schedule/no-timetable.json', 'schedule/daily-stoic.json', ...JSON.parse(readFileSync(join(ROOT, 'data/stoic.json'), 'utf8')).entries.map((_, i) => `schedule/stoic/${i}.json`), 'codes-ciphers/index.html', ...lessons.map(lesson => `${lesson.slug}/index.html`)];
     const howtoPages = JSON.parse(readFileSync(join(ROOT, 'data/howto.json'), 'utf8')).map(guide => `how-to/${guide.id}/index.html`);
     const actualPages = ['comprehensive-reviewer/all/index.html', ...JSON.parse(readFileSync(join(ROOT, 'data/actual-exams.json'), 'utf8')).exams.map(exam => `comprehensive-reviewer/${exam.slug}/index.html`)];
     const studyPages = ['comprehensive-reviewer/index.html', ...howtoPages, 'how-to/index.html', 'los-radios/index.html', 'library/index.html', 'library/unit-organization/index.html', 'library/unit-organization/search.json', ...JSON.parse(readFileSync(join(ROOT, 'data/unit-organization-pages.json'), 'utf8')).map(page => `library/unit-organization/${page.key}/index.html`), 'reviewer/index.html', 'reviewer/cards/index.html', ...lessons.filter(lesson => !lesson.pool && !(lesson.prominent && lesson.order === 0)).map(lesson => `reviewer/${lesson.key}/index.html`)];
@@ -109,7 +109,7 @@ export async function buildSuite({ lessons, modules }) {
     for (const [path, html] of Object.entries(pages)) {
       assert.equal(readFileSync(join(ROOT, path), 'utf8'), html, `${path} is stale: run node scripts/build.mjs`);
       if (path.endsWith('.json')) continue;
-      if (!actualPages.includes(path) && (studyPages.includes(path) || ['class/index.html', 'gallery/index.html', 'codes-ciphers/index.html'].includes(path) || /^schedule(?:-\d{4}-\d{2}-\d{2})?\//.test(path))) assert.ok(!html.includes('HISTORY_ENDPOINT') && !html.includes('script.google.com'), `${path} never contacts the history endpoint`);
+      if (!actualPages.includes(path) && (studyPages.includes(path) || ['class/index.html', 'gallery/index.html', 'codes-ciphers/index.html', 'support/index.html'].includes(path) || /^schedule(?:-\d{4}-\d{2}-\d{2})?\//.test(path))) assert.ok(!html.includes('HISTORY_ENDPOINT') && !html.includes('script.google.com'), `${path} never contacts the history endpoint`);
       else assert.equal(html.split(`var HISTORY_ENDPOINT = '${HISTORY_ENDPOINT}';`).length - 1, 1, `${path} declares the endpoint once`);
       assert.doesNotMatch(html, /\{\{[A-Z_]+\}\}/, `${path} has no unfilled placeholder`);
     }

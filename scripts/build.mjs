@@ -1514,6 +1514,9 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
   pages['schedule/index.html'] = pages[`schedule-${activeSchedule.week.start}/index.html`].replace('</body>', rollover + '</body>');
   pages['instructor/index.html'] = renderInstructor(readFileSync(join(root, 'src', 'instructor', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), modules, lessons, { endpoint, base });
   pages['refresher/index.html'] = renderRefresher(readFileSync(join(root, 'src', 'refresher', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), { endpoint, base });
+  pages['support/index.html'] = fillTemplate(readFileSync(join(root, 'src', 'support', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), {
+    BASE_CSS: baseCss(base, '../assets/'), FONT_PRELOAD: fontPreloads('../assets/'), KOFI: SUPPORT_URL,
+  });
   pages['codes-ciphers/index.html'] = fillTemplate(readFileSync(join(root, 'src', 'cipher', 'template.html'), 'utf8').replace(/\r\n/g, '\n'), {
     BASE_CSS: baseCss(base, '../assets/'), FONT_PRELOAD: fontPreloads('../assets/'),
     DESK_CSS: readFileSync(join(root, 'src', 'cipher', 'desk.css'), 'utf8').replace(/\r\n/g, '\n'),
@@ -1549,9 +1552,9 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
     html = withShareMetadata(html, path, up);
     html = html.replace('</head>', '<link rel="stylesheet" href="' + up + 'assets/site-index.css">\n</head>');
     // The app pages give the thank-you link a section; every other page has one line in the footer.
-    if (SUPPORT_OPEN.has(path)) html = html.replace('</body>', () => supportBlock(true) + '\n</body>');
+    if (SUPPORT_OPEN.has(path)) html = html.replace('</body>', () => supportBlock(up, true) + '\n</body>');
     html = html.replace('</body>', () => siteIndex(up, path) + '\n</body>');
-    if (!SUPPORT_OPEN.has(path)) html = html.replace('</body>', () => supportBlock(false) + '\n</body>');
+    if (!SUPPORT_OPEN.has(path) && path !== 'support/index.html') html = html.replace('</body>', () => supportBlock(up, false) + '\n</body>');
     html = html.replace('</body>', '<div class="page-foot">' + (html.includes('For training purposes · SOAC 52 - 2026</span>') ? '' : '<p>For training purposes · SOAC 52 - 2026</p>') + '<span class="identity-edition">The crest collection <span data-crest-label>Original</span></span></div>\n</body>');
     html = html.replace('</body>', '<aside class="domain-seal" aria-label="Site signature"><img class="domain-sigil" src="' + up + 'assets/domain-void-hand-320.webp" width="160" height="221" alt="" loading="lazy" decoding="async"><span><small>WITHIN THE DOMAIN EXPANSION OF</small><strong>1LT INTOY, &#39;22</strong><em data-domain-quote>“You see, but you do not observe.”</em><cite data-domain-attribution>— Sherlock Holmes · A Scandal in Bohemia · Arthur Conan Doyle</cite></span></aside>\n</body>');
     pages[path] = html.replace('</body>', '<script src="' + up + 'assets/identity.js" defer></script>\n</body>');
@@ -1576,21 +1579,21 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
 }
 
 // One authored partial for every section, with URLs relative to the generated page.
-// A voluntary thank-you: one plain link, no widget or script from outside. scripts/test/support-link.test.mjs pins the
-// address, so nobody can point it at another account unnoticed. The app pages give it a section, the rest one line.
+// A voluntary thank-you: every page links to support/, which shows an InstaPay code and a Ko-fi link. No name, widget or
+// outside script. scripts/test/support-link.test.mjs pins the code and the address, so neither can be swapped unnoticed.
 export const SUPPORT_URL = 'https://ko-fi.com/atticus2022';
 const SUPPORT_OPEN = new Set(['los-radios/index.html', 'codes-ciphers/index.html']);
-function supportBlock(open) {
-  const link = '<a class="support-link" href="' + SUPPORT_URL + '" target="_blank" rel="noopener noreferrer">Support me on Ko-fi</a>';
+function supportBlock(up, open) {
+  const link = label => '<a class="support-link" href="' + up + 'support/">' + label + '</a>';
   return open
-    ? '<section class="support is-open" aria-labelledby="support-title"><h2 id="support-title">Found this useful?</h2><p>' + link + '</p><p class="support-note">Entirely optional. Everything here stays free. The link opens Ko-fi in a new tab.</p></section>'
-    : '<p class="support">Found this useful? ' + link + '</p>';
+    ? '<section class="support is-open" aria-labelledby="support-title"><h2 id="support-title">Found this useful?</h2><p>It is free and stays free. If it helped you, any amount is welcome.</p><p>' + link('Support with GCash, Maya or Ko-fi') + '</p></section>'
+    : '<p class="support">Found this useful? ' + link('Support it with GCash, Maya or Ko-fi') + '</p>';
 }
 
 // The three short links beside the crest; the Contents sheet lists every section.
 function barLinks(up, path) {
   const section = path.split('/')[0];
-  const group = ['class', 'gallery', 'instructor'].includes(section) || section.startsWith('schedule') ? 'class/'
+  const group = ['class', 'gallery', 'instructor', 'support'].includes(section) || section.startsWith('schedule') ? 'class/'
     : ['library', 'how-to', 'los-radios', 'codes-ciphers'].includes(section) ? 'library/' : '#choose-module';
   const link = (href, label) => `<a href="${up + href}"${href === group ? ' aria-current="true"' : ''}>${label}</a>`;
   return '<nav class="bar-links" aria-label="Main">' + link('#choose-module', 'Study') + link('library/', 'Reference') + link('class/', 'Our class') + '</nav>';
@@ -1600,7 +1603,7 @@ function renderSiteTabs(partial, path) {
   const up = '../'.repeat(path.split('/').length - 1);
   const section = path.split('/')[0];
   const current = path.startsWith('library/unit-organization/') ? 'library/unit-organization/'
-    : section === 'instructor' ? 'class/'
+    : ['instructor', 'support'].includes(section) ? 'class/'
     : section === 'refresher' ? 'reviewer/'
     : section.startsWith('schedule') ? 'schedule/'
     : ['reviewer', 'comprehensive-reviewer', 'library', 'how-to', 'los-radios', 'codes-ciphers', 'class', 'gallery'].includes(section) ? section + '/'

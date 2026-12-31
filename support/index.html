@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Support the Bandwidth Brothers study site with GCash, Maya, a bank app or Ko-fi. Entirely optional.">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Support this site · Bandwidth Brothers · SOAC 52 - 2026</title>
+  <link rel="preload" href="../assets/fonts/IBMPlexSansCondensed-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/IBMPlexSansCondensed-SemiBold-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    /* =====================================================================
+       FIRST LIGHT DESIGN SYSTEM (src/shared/base.css). The build writes this
+       sheet into every page at the top of its one style element, with the
+       assets placeholder replaced by the page's path to assets/. Edit it
+       here, never in a built page.
+
+       Idea. Colour and light come from the class artwork. Pages that
+       remember (home opening, class, gallery) sit on night ground through
+       the .night scope; pages that teach stay on plain paper.
+
+       Type. Archivo SemiBold with its width axis (62 to 125) for display
+       lines; IBM Plex Sans Condensed for text and controls; IBM Plex Mono
+       for numbers and codes only. All self-hosted Latin-1 subsets under the
+       SIL Open Font License (assets/fonts/OFL.txt, OFL-Archivo.txt).
+       The metric-matched fallback faces keep line breaks close to Plex
+       while the files load, so the swap does not shift the layout.
+
+       Colour. WCAG 2.1 contrast, computed (scripts/test checks them again):
+         --color-text      #14181f on --color-paper #f6f1e6   15.80:1  body
+         --color-muted     #47505d on paper                    7.24:1  secondary text
+         --color-accent    #1f3b63 on paper                   10.00:1  links, primary buttons (and paper on it)
+         --color-night     #0d1320: paper on it               16.48:1  dark bands, selected covers
+         --color-sand      #e3c58c on night                   11.17:1  labels on dark bands
+         --color-signal    #b8681c on paper                    3.70:1  non-text only: progress, current
+                           item, focus ring (UI >= 3:1); on night 4.45:1
+         --color-signal-text #8a5209 on paper                  5.66:1  ochre text (small)
+         --color-signal-light #f0b35c on night                10.00:1  gold, dark ground only
+         --color-rule      #7a7466 on paper                    4.13:1  control borders (UI >= 3:1)
+         --color-hairline  #d6cdb9                                     decorative rules only
+         --color-correct   #2f6b2f on paper 5.71:1, on --color-correct-bg #e6ebd8 5.28:1
+         --color-incorrect #a32a1c on paper 6.42:1, on --color-incorrect-bg #f3e2da 5.75:1
+         --color-text on --color-sunken #ece4d3               14.07:1
+         --color-accent on --color-selected #f1e2c2            8.80:1  selected answer (text 13.89:1)
+       The .night scope repeats the same names for dark ground; its pairs are
+       checked too: text 17.01:1, muted 9.08:1, gold 10.32:1,
+       control borders 4.86:1.
+       Corners are square (2px at most). Shadows only for true layering.
+       Motion 120-350ms, one opening light on the home page, off under
+       prefers-reduced-motion.
+       ===================================================================== */
+    @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600; font-stretch: 62% 125%; font-display: swap; src: url("../assets/fonts/Archivo-Width-SemiBold-Latin1.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Sans Condensed"; font-style: normal; font-weight: 400; font-display: swap; src: url("../assets/fonts/IBMPlexSansCondensed-Regular-Latin1.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Sans Condensed"; font-style: italic; font-weight: 400; font-display: swap; src: url("../assets/fonts/IBMPlexSansCondensed-Italic-Latin1.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Sans Condensed"; font-style: normal; font-weight: 500; font-display: swap; src: url("../assets/fonts/IBMPlexSansCondensed-Medium-Latin1.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Sans Condensed"; font-style: normal; font-weight: 600; font-display: swap; src: url("../assets/fonts/IBMPlexSansCondensed-SemiBold-Latin1.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Sans Condensed"; font-style: normal; font-weight: 700; font-display: swap; src: url("../assets/fonts/IBMPlexSansCondensed-Bold-Latin1.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("../assets/fonts/IBMPlexMono-Regular-Latin1.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("../assets/fonts/IBMPlexMono-Medium-Latin1.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url("../assets/fonts/IBMPlexMono-SemiBold-Latin1.woff2") format("woff2"); }
+    /* Metric-matched fallbacks (measured: Plex Sans Condensed sets 1.108x Arial Narrow, 0.909x Arial; Plex Mono 1.091x Consolas). */
+    @font-face { font-family: "Plex Condensed Fallback"; src: local("Arial Narrow"), local("ArialNarrow"); size-adjust: 110.8%; ascent-override: 92.5%; descent-override: 24.8%; line-gap-override: 0%; }
+    @font-face { font-family: "Plex Condensed Fallback Wide"; src: local("Arial"), local("Helvetica"); size-adjust: 90.9%; ascent-override: 112.8%; descent-override: 30.3%; line-gap-override: 0%; }
+    @font-face { font-family: "Plex Mono Fallback"; src: local("Consolas"), local("Menlo"); size-adjust: 109.1%; ascent-override: 94%; descent-override: 25.2%; line-gap-override: 0%; }
+
+    :root {
+      --color-paper: #f6f1e6;
+      --color-surface: #f6f1e6;
+      --color-sunken: #ece4d3;
+      --color-selected: #f1e2c2;
+      --color-text: #14181f;
+      --color-muted: #47505d;
+      --color-accent: #1f3b63;
+      --color-accent-hover: #0d1320;
+      --color-accent-text: #f6f1e6;
+      --color-night: #0d1320;
+      --color-sand: #e3c58c;
+      --color-signal: #b8681c;
+      --color-signal-text: #8a5209;
+      --color-signal-light: #f0b35c;
+      --color-rule: #7a7466;
+      --color-hairline: #d6cdb9;
+      --color-correct: #2f6b2f;
+      --color-correct-bg: #e6ebd8;
+      --color-incorrect: #a32a1c;
+      --color-incorrect-bg: #f3e2da;
+      --color-focus: #b8681c;
+
+      --font-sans: "IBM Plex Sans Condensed", "Plex Condensed Fallback", "Plex Condensed Fallback Wide", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --font-display: "Archivo", "IBM Plex Sans Condensed", "Plex Condensed Fallback", system-ui, sans-serif;
+      --font-mono: "IBM Plex Mono", "Plex Mono Fallback", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+
+      --text-label: 0.875rem;
+      --text-small: 0.875rem;
+      --text-meta: 0.875rem;
+      --text-ui: 1rem;
+      --text-body: 1.125rem;
+      --text-h4: 1.25rem;
+      --text-h3: 1.5625rem;
+      --text-h2: 1.953rem;
+      --text-h1: clamp(2.44rem, 1.55rem + 3.6vw, 4.77rem);
+      --text-display: clamp(4rem, 2.2rem + 7.5vw, 7.45rem);
+
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.5rem;
+      --space-6: 2rem;
+      --space-7: 3rem;
+      --space-8: 4.5rem;
+      --space-9: 6rem;
+
+      --radius: 2px;
+      --page-max: 84rem;
+      --gutter: clamp(1rem, 3.2vw, 3rem);
+      --col-gap: clamp(1rem, 2vw, 2rem);
+      --rail: minmax(0, 3fr);
+      --body: minmax(0, 9fr);
+      --ease: cubic-bezier(0.2, 0, 0, 1);
+      --speed: 160ms;
+      --shadow-layer: 0 1px 0 rgba(13, 19, 32, 0.08), 0 12px 32px rgba(13, 19, 32, 0.18);
+    }
+
+    /* Night ground: the same token names, for pages and sections that remember. */
+    .night {
+      --color-paper: #0b0f18;
+      --color-surface: #0b0f18;
+      --color-sunken: #161d2b;
+      --color-selected: #2b2415;
+      --color-text: #f6f1e6;
+      --color-muted: #aab3c4;
+      --color-accent: #f0b35c;
+      --color-accent-hover: #ffd089;
+      --color-accent-text: #14181f;
+      --color-night: #1a2333;
+      --color-signal: #f0b35c;
+      --color-signal-text: #f0b35c;
+      --color-rule: #76809a;
+      --color-hairline: #2a3345;
+      --color-focus: #f0b35c;
+      background: var(--color-paper); color: var(--color-text);
+    }
+    html:has(> body.night) { background: #0b0f18; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--color-paper); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--color-paper);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-size: var(--text-ui);
+      line-height: 1.5;
+      font-kerning: normal;
+      overflow-wrap: anywhere;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4 { margin: 0; font-weight: 600; line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; }
+    p { margin: 0 0 var(--space-3); }
+    a { color: var(--color-accent); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+    a:hover { color: var(--color-text); text-decoration-thickness: 2px; }
+    strong { font-weight: 600; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    /* Small label: plain sentence case. */
+    .label {
+      font-family: var(--font-sans); font-size: var(--text-label); font-weight: 500; line-height: 1.4;
+    }
+    .wrap { width: calc(100% - 2 * var(--gutter)); max-width: var(--page-max); margin-inline: auto; }
+
+    /* Figure: the SOAC 52 - 2026 class photograph. */
+    .class-photo {
+      position: relative; z-index: 1;
+      width: calc(100% - 2 * var(--gutter)); max-width: var(--page-max); margin: var(--space-8) auto 0;
+      background: var(--color-surface);
+    }
+    .class-photo img {
+      display: block; width: 100%; height: auto;
+      aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 62%;
+      border-radius: 0;
+    }
+    .class-photo figcaption { margin: 0; padding: var(--space-3) 0; color: var(--color-muted); font-size: var(--text-meta); }
+    .class-photo figcaption::before { content: "Bandwidth Brothers, "; }
+
+    /* Buttons: square, hairline-precise, 44px targets. */
+    button {
+      font: inherit;
+      min-height: 44px;
+      min-width: 44px;
+      padding: var(--space-2) var(--space-5);
+      border: 1px solid var(--color-accent);
+      border-radius: var(--radius);
+      background: var(--color-accent);
+      color: var(--color-accent-text);
+      font-family: var(--font-sans);
+      font-size: var(--text-ui);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background-color var(--speed) var(--ease), border-color var(--speed) var(--ease), color var(--speed) var(--ease);
+    }
+    button:hover:not(:disabled) { background: var(--color-accent-hover); border-color: var(--color-accent-hover); }
+    button.secondary { background: transparent; color: var(--color-text); border-color: var(--color-rule); }
+    button.secondary:hover:not(:disabled) { background: var(--color-sunken); color: var(--color-text); border-color: var(--color-text); }
+    button.compact { padding: var(--space-1) var(--space-4); font-size: var(--text-meta); }
+    button:disabled { cursor: not-allowed; opacity: 0.5; }
+    :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+    /* Headings that receive focus from script (tabindex=-1, never reached by Tab) are marked by an orange underline, not a box. */
+    [tabindex="-1"]:focus-visible { outline: 3px solid transparent; text-decoration: underline; text-decoration-color: var(--color-signal); text-decoration-thickness: 3px; text-underline-offset: 0.3em; }
+    .night :focus-visible { outline-color: var(--color-signal-light); }
+    .arrow-r::after { content: "\00a0\2192"; font-family: var(--font-mono); }
+    .arrow-l::before { content: "\2190\00a0"; font-family: var(--font-mono); }
+
+    /* Section with a margin rail: number and heading in the rail, content to the right (stacked on narrow screens). */
+    .sect { display: grid; grid-template-columns: var(--rail) var(--body); column-gap: var(--col-gap); padding-block: var(--space-7); border-top: 1px solid var(--color-text); }
+    .sect-head { min-width: 0; }
+    .sect-num { display: none; }
+    .sect-head h2 { margin-top: var(--space-2); font-size: var(--text-h3); }
+    .sect-body { min-width: 0; }
+    @media (max-width: 900px) {
+      .sect { grid-template-columns: 1fr; row-gap: var(--space-4); padding-block: var(--space-6); }
+    }
+
+    /* Tags: square-cornered labels with a text name, never colour alone. */
+    .tag {
+      display: inline-flex; align-items: center; gap: 0.375rem;
+      padding: 0.0625rem 0.5rem; border: 1px solid currentColor; border-radius: var(--radius);
+      font-family: var(--font-sans); font-size: var(--text-label); font-weight: 600; line-height: 1.6;
+      white-space: nowrap;
+    }
+
+    /* Tables: hairline rules, Mono heads and tabular numerals. */
+    .table-wrap { max-width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: transparent; font-variant-numeric: tabular-nums; }
+    caption { padding-bottom: var(--space-3); text-align: left; color: var(--color-muted); font-size: var(--text-meta); }
+    th, td { padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: 1px solid var(--color-hairline); text-align: left; vertical-align: baseline; }
+    thead th { padding-block: var(--space-2); border-bottom: 1px solid var(--color-text); font-family: var(--font-sans); font-size: var(--text-label); font-weight: 500; color: var(--color-muted); }
+    td.num, th.num, .num { font-family: var(--font-mono); font-size: 0.9375rem; text-align: right; }
+
+    kbd {
+      display: inline-block;
+      min-width: 1.7em;
+      padding: 0 0.35em;
+      border: 1px solid var(--color-rule);
+      border-bottom-width: 2px;
+      border-radius: var(--radius);
+      background: var(--color-paper);
+      color: var(--color-text);
+      font-family: var(--font-mono);
+      font-size: 0.8em;
+      font-weight: 500;
+      line-height: 1.55;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .site-footer { position: relative; z-index: 1; }
+    .colophon {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5);
+      margin-top: var(--space-8); padding-block: var(--space-4) var(--space-7); border-top: 1px solid var(--color-text);
+      font-family: var(--font-sans); font-size: var(--text-label); color: var(--color-muted);
+    }
+
+    /* Print: night ground becomes ink on white. */
+    @media print {
+      .night { --color-paper: #ffffff; --color-surface: #ffffff; --color-sunken: #ffffff; --color-selected: #ffffff; --color-text: #000000; --color-muted: #333333; --color-accent: #000000; --color-signal: #000000; --color-signal-text: #000000; --color-rule: #555555; --color-hairline: #999999; }
+    }
+
+    .give { padding-block: var(--space-6, 2rem) 1rem; }
+    .give h1 { margin: 0; }
+    .give p { max-width: 56ch; margin: 1rem 0 0; }
+    .skip-link { position: absolute; left: 1rem; top: -5rem; z-index: 50; padding: .75rem 1rem; background: var(--color-text); color: var(--color-paper); }
+    .skip-link:focus { top: 1rem; }
+    .give h2 { margin: 0; font-size: var(--text-h3, 1.5rem); }
+    .pay { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 2rem 3rem; align-items: center; margin-top: 2rem; }
+    /* Always black on white with its quiet zone, or phones cannot read it. */
+    .pay img { display: block; width: 100%; height: auto; background: #fff; }
+    .pay ol { margin: 1rem 0 1.5rem; padding-left: 1.5rem; }
+    .pay li { margin-top: .4rem; padding-left: .25rem; }
+    .give-button { display: inline-flex; align-items: center; min-height: 48px; padding: .5rem 1.5rem; border: 1px solid var(--color-text); color: var(--color-text); font-weight: 600; text-decoration: none; }
+    .give-button.main { background: var(--color-text); color: var(--color-paper); }
+    .give-button:hover { text-decoration: underline; text-underline-offset: .3em; }
+    .give .note { color: var(--color-muted); font-size: .875rem; }
+    .abroad { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--color-text); }
+    @media (max-width: 700px) { .pay { grid-template-columns: minmax(0, 1fr); } .pay img { max-width: 300px; } }
+  </style>
+<link rel="stylesheet" href="../assets/identity.css">
+<link rel="stylesheet" href="../assets/ui-polish.css">
+<link rel="icon" type="image/png" href="../assets/favicons/crest-colored.png">
+<link rel="stylesheet" href="../assets/site-index.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a><div class="identity-ribbon" role="region" aria-label="Class identity"><a href="../" class="identity-home"><img data-class-crest src="../assets/bandwidth-brothers-colored-400.webp" width="48" height="48" alt="Bandwidth Brothers crest"><span>Bandwidth Brothers<small>SOAC 52–26<span class="bar-here"> · Our class</span></small></span></a><nav class="bar-links" aria-label="Main"><a href="../#choose-module">Study</a><a href="../library/">Reference</a><a href="../class/" aria-current="true">Our class</a></nav><button type="button" class="contents-open" popovertarget="site-contents">Contents</button></div>
+  <div class="contents-sheet" id="site-contents" popover>
+  <div class="contents-head"><p>Contents</p><button type="button" class="contents-close" popovertarget="site-contents" popovertargetaction="hide">Close</button></div>
+  <nav class="site-tabs wrap" aria-label="Site sections">
+    <div class="nav-group" role="group" aria-label="Study">
+      <a href="../"><span>Practice exams</span></a>
+      <a href="../reviewer/"><span>Reviewer</span></a>
+      <a href="../comprehensive-reviewer/"><span>Exam Reviewer</span></a>
+      <a href="../library/"><span>Library</span></a>
+    </div>
+    <div class="nav-group" role="group" aria-label="Reference">
+      <a href="../library/unit-organization/"><span>Unit Organization</span></a>
+      <a href="../how-to/"><span>How To</span></a>
+      <a href="../los-radios/"><span>LOS Radios</span></a>
+      <a class="cipher-tab" id="cipher-tab" href="../codes-ciphers/">Codes &amp; Ciphers</a>
+    </div>
+    <div class="nav-group" role="group" aria-label="Class">
+      <a href="../class/" aria-current="page">Our class</a>
+      <a href="../gallery/">Gallery</a>
+      <a href="../schedule/?v=day-picker-2">Training log</a>
+    </div>
+  </nav>
+</div>
+  <main id="main" class="wrap give">
+    <h1>Support this site</h1>
+    <p>Everything here is free and stays free. If it helped you, any amount is welcome. Thank you.</p>
+    <section class="pay" aria-labelledby="pay-title">
+      <img src="../assets/support-qr.png" width="486" height="486" alt="InstaPay QR code for supporting this site">
+      <div>
+        <h2 id="pay-title">GCash, Maya or your bank</h2>
+        <ol>
+          <li>Save the QR picture to your phone.</li>
+          <li>In GCash, Maya or your bank app, open the QR scanner and upload the picture.</li>
+          <li>Type any amount and send.</li>
+        </ol>
+        <a class="give-button main" href="../assets/support-qr.png" download="support-qr.png">Save the QR picture</a>
+        <p class="note">On a computer? Scan it with your phone. The name in your app is partly hidden, and that is normal. Your app shows any fee before you send.</p>
+      </div>
+    </section>
+    <section class="abroad" aria-labelledby="abroad-title">
+      <h2 id="abroad-title">From another country</h2>
+      <p><a class="give-button" href="https://ko-fi.com/atticus2022" rel="noopener noreferrer">Support on Ko-fi</a></p>
+    </section>
+  </main>
+  <footer class="site-footer wrap"><p class="colophon"><span>Support · Bandwidth Brothers</span><span>For training purposes · SOAC 52 - 2026</span></p></footer>
+<nav class="site-index" aria-label="Site index"><details><summary>Site index <small>Find anything</small></summary><div class="site-index-grid"><div><h2>Practice exams</h2><ul><li><a class="main" href="../">Exam hub (all modules)</a></li><li><a class="main" href="../module-1-exam/">Module 1 Exam</a></li><li><a class="main" href="../module-3-exam/">Module 4 Exam</a></li><li><a class="main" href="../module-5-exam/">Module 5 Exam</a></li><li><a class="main" href="../module-6-exam/">Module 6 Exam</a></li><li><a class="main" href="../module-7-exam/">Module 7 Exam</a></li><li><a class="main" href="../module-8-exam/">Module 8 Exam</a></li></ul></div><div><h2>Comprehensive Exam Reviewer</h2><ul><li><a class="main" href="../comprehensive-reviewer/">Actual Exam: all graded exams</a></li><li><a class="main" href="../comprehensive-reviewer/all/">All graded exams, mixed</a></li></ul></div><div class="si-lessons"><h2>Lessons by module</h2><ul><li><a class="main" href="../reviewer/">All Reviewer lessons</a></li></ul><div class="si-modules"><details class="si-module"><summary>Module 1 <span>Leadership</span> <small>7</small></summary><ul class="si-rows"><li class="si-row"><span class="si-name">Military Leadership Attributes</span><span class="si-links"><a href="../military-leadership-attributes/" aria-label="Military Leadership Attributes quiz">Quiz</a><a href="../reviewer/leadershipattributes/" aria-label="Military Leadership Attributes reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">Military Leadership Competencies</span><span class="si-links"><a href="../military-leadership-competencies/" aria-label="Military Leadership Competencies quiz">Quiz</a><a href="../reviewer/leadershipcompetencies/" aria-label="Military Leadership Competencies reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">Company Management</span><span class="si-links"><a href="../company-management/" aria-label="Company Management quiz">Quiz</a><a href="../reviewer/companymanagement/" aria-label="Company Management reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">Mission Command</span><span class="si-links"><a href="../mission-command/" aria-label="Mission Command quiz">Quiz</a><a href="../reviewer/missioncommand/" aria-label="Mission Command reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">Ethical and Transformational Leadership</span><span class="si-links"><a href="../ethical-transformational-leadership/" aria-label="Ethical and Transformational Leadership quiz">Quiz</a><a href="../reviewer/ethicalleadership/" aria-label="Ethical and Transformational Leadership reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">NCO Empowerment</span><span class="si-links"><a href="../nco-empowerment/" aria-label="NCO Empowerment quiz">Quiz</a><a href="../reviewer/ncoempowerment/" aria-label="NCO Empowerment reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">Effective Communication 2</span><span class="si-links"><a href="../effective-communication-2/" aria-label="Effective Communication 2 quiz">Quiz</a><a href="../reviewer/effectivecommunication/" aria-label="Effective Communication 2 reviewer">Reviewer</a></span></li></ul></details><details class="si-module"><summary>Module 2 <span>Army Operating Concept</span> <small>4</small></summary><ul class="si-rows"><li class="si-row"><span class="si-name">Combined Practice Exam</span><span class="si-links"><a href="../combined/" aria-label="Combined Practice Exam quiz">Quiz</a></span></li><li class="si-row"><span class="si-name">Field Artillery Operations</span><span class="si-links"><a href="../field-artillery/" aria-label="Field Artillery Operations quiz">Quiz</a><a href="../reviewer/fieldartillery/" aria-label="Field Artillery Operations reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">Armor Operations</span><span class="si-links"><a href="../armor/" aria-label="Armor Operations quiz">Quiz</a><a href="../reviewer/armor/" aria-label="Armor Operations reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">ISR Operations</span><span class="si-links"><a href="../isr/" aria-label="ISR Operations quiz">Quiz</a><a href="../reviewer/isr/" aria-label="ISR Operations reviewer">Reviewer</a></span></li></ul></details><details class="si-module"><summary>Module 3 <span>Battalion/Brigade Operations Planning</span> <small>3</small></summary><ul class="si-rows"><li class="si-row"><span class="si-name">Module 3 Planning Exam</span><span class="si-links"><a href="../module-3-planning-exam/" aria-label="Module 3 Planning Exam quiz">Quiz</a></span></li><li class="si-row"><span class="si-name">Troop Leading Procedure (TLP)</span><span class="si-links"><a href="../troop-leading-procedure/" aria-label="Troop Leading Procedure (TLP) quiz">Quiz</a><a href="../reviewer/tlp/" aria-label="Troop Leading Procedure (TLP) reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">Military Decision-Making Process (MDMP)</span><span class="si-links"><a href="../military-decision-making-process/" aria-label="Military Decision-Making Process (MDMP) quiz">Quiz</a><a href="../reviewer/mdmp/" aria-label="Military Decision-Making Process (MDMP) reviewer">Reviewer</a></span></li></ul></details><details class="si-module"><summary>Module 4 <span>Signal Support Integration</span> <small>3</small></summary><ul class="si-rows"><li class="si-row"><span class="si-name">Signal Support in Combined Arms Operations</span><span class="si-links"><a href="../signal-support/" aria-label="Signal Support in Combined Arms Operations quiz">Quiz</a><a href="../reviewer/signal/" aria-label="Signal Support in Combined Arms Operations reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">Signal Support in Joint Operations</span><span class="si-links"><a href="../joint-signal/" aria-label="Signal Support in Joint Operations quiz">Quiz</a><a href="../reviewer/signaljoint/" aria-label="Signal Support in Joint Operations reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">Signal Support in Coalition Operations</span><span class="si-links"><a href="../coalition-signal/" aria-label="Signal Support in Coalition Operations quiz">Quiz</a><a href="../reviewer/coalition/" aria-label="Signal Support in Coalition Operations reviewer">Reviewer</a></span></li></ul></details><details class="si-module"><summary>Module 5 <span>Advanced C2 Communications</span> <small>4</small></summary><ul class="si-rows"><li class="si-row"><span class="si-name">MANET C4ISTAR Planning</span><span class="si-links"><a href="../manet-c4istar-planning/" aria-label="MANET C4ISTAR Planning quiz">Quiz</a><a href="../reviewer/manet/" aria-label="MANET C4ISTAR Planning reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">C4ISTAR Sensors Integration</span><span class="si-links"><a href="../c4istar-sensors-integration/" aria-label="C4ISTAR Sensors Integration quiz">Quiz</a><a href="../reviewer/sensors/" aria-label="C4ISTAR Sensors Integration reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">C4ISTAR Weapon System Integration</span><span class="si-links"><a href="../c4istar-weapon-system-integration/" aria-label="C4ISTAR Weapon System Integration quiz">Quiz</a><a href="../reviewer/weapons/" aria-label="C4ISTAR Weapon System Integration reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">Signal Propagation (Mobile Apps/RF Clouds)</span><span class="si-links"><a href="../signal-propagation/" aria-label="Signal Propagation (Mobile Apps/RF Clouds) quiz">Quiz</a><a href="../reviewer/propagation/" aria-label="Signal Propagation (Mobile Apps/RF Clouds) reviewer">Reviewer</a></span></li></ul></details><details class="si-module"><summary>Module 6 <span>Advanced Electronic Warfare Operations</span> <small>4</small></summary><ul class="si-rows"><li class="si-row"><span class="si-name">Signals Intelligence (SIGINT)</span><span class="si-links"><a href="../signals-intelligence/" aria-label="Signals Intelligence (SIGINT) quiz">Quiz</a><a href="../reviewer/sigint/" aria-label="Signals Intelligence (SIGINT) reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">Electronic Intelligence (ELINT)</span><span class="si-links"><a href="../electronic-intelligence/" aria-label="Electronic Intelligence (ELINT) quiz">Quiz</a><a href="../reviewer/elint/" aria-label="Electronic Intelligence (ELINT) reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">Radio Direction Finding</span><span class="si-links"><a href="../radio-direction-finding/" aria-label="Radio Direction Finding quiz">Quiz</a><a href="../reviewer/rdf/" aria-label="Radio Direction Finding reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">Electronic Counter-Countermeasures (ECCM)</span><span class="si-links"><a href="../electronic-counter-countermeasures/" aria-label="Electronic Counter-Countermeasures (ECCM) quiz">Quiz</a><a href="../reviewer/eccm/" aria-label="Electronic Counter-Countermeasures (ECCM) reviewer">Reviewer</a></span></li></ul></details><details class="si-module"><summary>Module 7 <span>Advanced Cyberspace Operations</span> <small>4</small></summary><ul class="si-rows"><li class="si-row"><span class="si-name">NIST Framework</span><span class="si-links"><a href="../nist-framework/" aria-label="NIST Framework quiz">Quiz</a><a href="../reviewer/nist/" aria-label="NIST Framework reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">Zero Trust</span><span class="si-links"><a href="../zero-trust/" aria-label="Zero Trust quiz">Quiz</a><a href="../reviewer/zerotrust/" aria-label="Zero Trust reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">LOE3 GSOMIA Compliance</span><span class="si-links"><a href="../gsomia-compliance/" aria-label="LOE3 GSOMIA Compliance quiz">Quiz</a><a href="../reviewer/gsomia/" aria-label="LOE3 GSOMIA Compliance reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">Cyber Risk Assessment</span><span class="si-links"><a href="../cyber-risk-assessment/" aria-label="Cyber Risk Assessment quiz">Quiz</a><a href="../reviewer/cyberrisk/" aria-label="Cyber Risk Assessment reviewer">Reviewer</a></span></li></ul></details><details class="si-module"><summary>Module 8 <span>Signal Planning</span> <small>6</small></summary><ul class="si-rows"><li class="si-row"><span class="si-name">CEOI / CESI Management</span><span class="si-links"><a href="../ceoi-cesi-management/" aria-label="CEOI / CESI Management quiz">Quiz</a><a href="../reviewer/ceoicesi/" aria-label="CEOI / CESI Management reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">Signal Estimate</span><span class="si-links"><a href="../signal-estimate/" aria-label="Signal Estimate quiz">Quiz</a><a href="../reviewer/signalestimate/" aria-label="Signal Estimate reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">Voice Communications Planning</span><span class="si-links"><a href="../voice-communications-planning/" aria-label="Voice Communications Planning quiz">Quiz</a><a href="../reviewer/voicecomms/" aria-label="Voice Communications Planning reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">Data Communications Planning</span><span class="si-links"><a href="../data-communications-planning/" aria-label="Data Communications Planning quiz">Quiz</a><a href="../reviewer/datacomms/" aria-label="Data Communications Planning reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">C4ISTAR Communications Planning</span><span class="si-links"><a href="../c4istar-communications-planning/" aria-label="C4ISTAR Communications Planning quiz">Quiz</a><a href="../reviewer/c4istarplanning/" aria-label="C4ISTAR Communications Planning reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">Signal Planning Process</span><span class="si-links"><a href="../signal-planning-process/" aria-label="Signal Planning Process quiz">Quiz</a><a href="../reviewer/signalplanning/" aria-label="Signal Planning Process reviewer">Reviewer</a></span></li></ul></details><details class="si-module"><summary>Supporting Lessons <small>2</small></summary><ul class="si-rows"><li class="si-row"><span class="si-name">Army Operations</span><span class="si-links"><a href="../army-operations/" aria-label="Army Operations quiz">Quiz</a><a href="../reviewer/armyops/" aria-label="Army Operations reviewer">Reviewer</a></span></li><li class="si-row"><span class="si-name">Intelligence Cycle</span><span class="si-links"><a href="../intelligence-cycle/" aria-label="Intelligence Cycle quiz">Quiz</a><a href="../reviewer/intcycle/" aria-label="Intelligence Cycle reviewer">Reviewer</a></span></li></ul></details></div></div><div><h2>Library</h2><ul><li><a class="main" href="../library/">Library: lessons, manuals, sources</a></li><li><a class="main" href="../library/unit-organization/">Unit Organization</a></li></ul></div><div><h2>How To guides</h2><ul><li><a class="main" href="../how-to/">All How To guides</a></li><li><a class="main" href="../how-to/how-to-check-repeater-channel-pair/">Check a repeater channel pair</a></li><li><a class="main" href="../how-to/how-to-conduct-radio-check/">Conduct a two-station radio check</a></li><li><a class="main" href="../how-to/how-to-configure-rf5800v-scan/">Configure an RF-5800V scan list</a></li><li><a class="main" href="../how-to/how-to-connect-windows-radio-rndis/">Connect a Windows PC to a radio over USB</a></li><li><a class="main" href="../how-to/how-to-plot-radio-link-profile/">Plot a radio link in Radio Mobile</a></li><li><a class="main" href="../how-to/how-to-program-fixed-frequency-preset/">Program a fixed-frequency radio channel</a></li><li><a class="main" href="../how-to/how-to-program-rf5800v-net/">Program an RF-5800V voice net</a></li><li><a class="main" href="../how-to/how-to-set-up-two-radio-retransmit/">Set up a two-radio repeater</a></li><li><a class="main" href="../how-to/how-to-size-a-half-wave-dipole/">Size a half-wave dipole</a></li><li><a class="main" href="../how-to/how-to-test-tactical-chat-link/">Send a test message over a radio data link</a></li><li><a class="main" href="../how-to/how-to-transfer-cpa-radio-plan/">Transfer a CPA plan to an RF-7800V</a></li></ul></div><div><h2>Radio and codes</h2><ul><li><a class="main" href="../los-radios/">LOS Radios</a></li><li><a class="main" href="../codes-ciphers/">Codes &amp; Ciphers</a></li></ul></div><div><h2>Class and training log</h2><ul><li><a class="main" href="../schedule/?v=day-picker-2">Training log</a></li><li><a class="main" href="../schedule-2026-10-12/">Week of 12–18 Oct 2026</a></li><li><a class="main" href="../schedule-2026-11-02/">Week of 02–08 Nov 2026</a></li><li><a class="main" href="../schedule-2026-11-09/">Week of 09–15 Nov 2026</a></li><li><a class="main" href="../schedule-2026-11-16/">Week of 16–22 Nov 2026</a></li><li><a class="main" href="../schedule-2026-11-23/">Week of 23–29 Nov 2026</a></li><li><a class="main" href="../schedule-2026-11-30/">Week of 30 Nov – 06 Dec 2026</a></li><li><a class="main" href="../schedule-2026-12-07/">Week of 07–13 Dec 2026</a></li><li><a class="main" href="../schedule-2026-12-14/">Week of 14–20 Dec 2026</a></li><li><a class="main" href="../schedule-2026-12-21/">Week of 21–27 Dec 2026</a></li><li><a class="main" href="../schedule-2026-12-28/">Week of 28 Dec 2026 – 03 Jan 2027</a></li><li><a class="main" href="../schedule-2027-01-04/">Week of 04–10 Jan 2027</a></li><li><a class="main" href="../class/">Our class</a></li><li><a class="main" href="../gallery/">Gallery</a></li><li><a class="main" href="../instructor/">Instructor view</a></li></ul></div></div></details></nav>
+<div class="page-foot"><span class="identity-edition">The crest collection <span data-crest-label>Original</span></span></div>
+<aside class="domain-seal" aria-label="Site signature"><img class="domain-sigil" src="../assets/domain-void-hand-320.webp" width="160" height="221" alt="" loading="lazy" decoding="async"><span><small>WITHIN THE DOMAIN EXPANSION OF</small><strong>1LT INTOY, &#39;22</strong><em data-domain-quote>“You see, but you do not observe.”</em><cite data-domain-attribution>— Sherlock Holmes · A Scandal in Bohemia · Arthur Conan Doyle</cite></span></aside>
+<script src="../assets/identity.js" defer></script>
+</body>
+</html>
