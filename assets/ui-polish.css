@@ -124,7 +124,18 @@
     .contents-sheet .site-tabs a { min-height:48px; font-size:1.375rem; }
   }
 }
+/* The thank-you QR: always black on white with its quiet zone, or phones cannot read it. */
+.support { margin:1.5rem var(--gutter,1rem) 0; color:var(--color-text); font:1rem/1.55 var(--font-sans); }
+.support summary { display:inline-flex; align-items:center; min-height:44px; font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:.3em; }
+.support h2 { margin:0 0 1rem; font-size:var(--text-h3,1.5rem); }
+.support.is-open { padding:2rem 0; border-top:1px solid var(--color-text); }
+.support-body { display:flex; flex-wrap:wrap; align-items:center; gap:1.25rem 2rem; padding:.5rem 0 1rem; }
+.support-body img { flex:none; width:min(240px,100%); height:auto; background:#fff; }
+.support-body > div { flex:1 1 16rem; max-width:34rem; }
+.support-body p { margin:0 0 .75rem; }
+.support-body a { color:inherit; }
+.support-note { color:var(--color-muted); font-size:.875rem; }
 .page-foot { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.25rem 1.5rem; margin:2rem 0 0; padding:1rem var(--gutter,1rem); color:var(--color-muted); font:.875rem/1.6 var(--font-sans); }
 .page-foot p { margin:0; }
 .page-foot button.identity-edition { min-height:44px; }
-@media print { .contents-sheet, .contents-open, .page-foot, .site-tabs { display:none !important; } }
+@media print { .contents-sheet, .contents-open, .page-foot, .support, .site-tabs { display:none !important; } }
