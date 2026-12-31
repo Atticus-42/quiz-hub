@@ -2,6 +2,7 @@
 // resolves to a built page, and the print CSS gives one A4 page per card.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { withoutSupport } from './harness.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { ROOT } from '../build.mjs';
@@ -84,7 +85,7 @@ test('print CSS: A4 page, one card per page, print-one hides the other cards', (
 
 test('no external URLs and no network calls', () => {
   // The site-wide share metadata (og tags) names the public address; nothing else may.
-  const body = html.replace(/<meta\b[^>]*>/g, '');
+  const body = withoutSupport(html).replace(/<meta\b[^>]*>/g, '');
   assert.deepEqual([...body.matchAll(/(?:https?:)?\/\/[^\s"'<>)]+/g)].map(m => m[0]).filter(url => !/^\/\/$/.test(url)), []);
   assert.ok(!/fetch\(|XMLHttpRequest|localStorage|sendBeacon/.test(html.slice(html.indexOf('<main'))), 'page script makes no requests and keeps no storage');
 });

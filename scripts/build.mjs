@@ -1548,10 +1548,10 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
     html = skip.test(html) ? html.replace(skip, '$1' + ribbon) : html.replace(/(<body[^>]*>)/, '$1' + ribbon);
     html = withShareMetadata(html, path, up);
     html = html.replace('</head>', '<link rel="stylesheet" href="' + up + 'assets/site-index.css">\n</head>');
-    // The app pages show the thank-you QR in full; every other page keeps it folded in the footer.
-    if (SUPPORT_OPEN.has(path)) html = html.replace('</body>', () => supportBlock(up, true) + '\n</body>');
+    // The app pages give the thank-you link a section; every other page has one line in the footer.
+    if (SUPPORT_OPEN.has(path)) html = html.replace('</body>', () => supportBlock(true) + '\n</body>');
     html = html.replace('</body>', () => siteIndex(up, path) + '\n</body>');
-    if (!SUPPORT_OPEN.has(path)) html = html.replace('</body>', () => supportBlock(up, false) + '\n</body>');
+    if (!SUPPORT_OPEN.has(path)) html = html.replace('</body>', () => supportBlock(false) + '\n</body>');
     html = html.replace('</body>', '<div class="page-foot">' + (html.includes('For training purposes · SOAC 52 - 2026</span>') ? '' : '<p>For training purposes · SOAC 52 - 2026</p>') + '<span class="identity-edition">The crest collection <span data-crest-label>Original</span></span></div>\n</body>');
     html = html.replace('</body>', '<aside class="domain-seal" aria-label="Site signature"><img class="domain-sigil" src="' + up + 'assets/domain-void-hand-320.webp" width="160" height="221" alt="" loading="lazy" decoding="async"><span><small>WITHIN THE DOMAIN EXPANSION OF</small><strong>1LT INTOY, &#39;22</strong><em data-domain-quote>“You see, but you do not observe.”</em><cite data-domain-attribution>— Sherlock Holmes · A Scandal in Bohemia · Arthur Conan Doyle</cite></span></aside>\n</body>');
     pages[path] = html.replace('</body>', '<script src="' + up + 'assets/identity.js" defer></script>\n</body>');
@@ -1576,18 +1576,15 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
 }
 
 // One authored partial for every section, with URLs relative to the generated page.
-// A voluntary thank-you by QR (assets/support-qr.png, QR Ph). No name on the page. The image is pinned by hash in
-// scripts/test/support-qr.test.mjs, so nobody can swap in another account unnoticed.
+// A voluntary thank-you: one plain link, no widget or script from outside. scripts/test/support-link.test.mjs pins the
+// address, so nobody can point it at another account unnoticed. The app pages give it a section, the rest one line.
+export const SUPPORT_URL = 'https://buymeacoffee.com/jan2nt0y99a';
 const SUPPORT_OPEN = new Set(['los-radios/index.html', 'codes-ciphers/index.html']);
-function supportBlock(up, open) {
-  const image = up + 'assets/support-qr.png';
-  const body = '<div class="support-body"><img src="' + image + '" width="486" height="486" alt="QR code for sending a thank-you through GCash or InstaPay" loading="lazy" decoding="async">'
-    + '<div><p>You can say thanks with any amount. Scan with GCash or any bank app that reads QR Ph codes.</p>'
-    + '<p>Reading on your phone? <a href="' + image + '" download="thank-you-qr.png">Save the QR</a>, then upload it in your app’s scanner.</p>'
-    + '<p class="support-note">Entirely optional. Everything here stays free. Your app may charge a transfer fee.</p></div></div>';
+function supportBlock(open) {
+  const link = '<a class="support-link" href="' + SUPPORT_URL + '" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>';
   return open
-    ? '<section class="support is-open" aria-labelledby="support-title"><h2 id="support-title">Found this useful?</h2>' + body + '</section>'
-    : '<details class="support"><summary>Found this useful?</summary>' + body + '</details>';
+    ? '<section class="support is-open" aria-labelledby="support-title"><h2 id="support-title">Found this useful?</h2><p>' + link + '</p><p class="support-note">Entirely optional. Everything here stays free. The link opens Buy Me a Coffee in a new tab.</p></section>'
+    : '<p class="support">Found this useful? ' + link + '</p>';
 }
 
 // The three short links beside the crest; the Contents sheet lists every section.
