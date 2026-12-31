@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { actualExamData } from '../actual-exams.mjs';
 import { ROOT, MODES, CLASS_FORBIDDEN, loadClass } from '../build.mjs';
-import { test, plain, findAll, isShown, hasClass, parseHtml, appScripts, runPage, withEndpoint, fakeFetch, TEST_ENDPOINT, loadCodeGs, withoutFontPreloads, withoutShareMeta } from './harness.mjs';
+import { test, plain, findAll, isShown, hasClass, parseHtml, appScripts, runPage, withEndpoint, fakeFetch, TEST_ENDPOINT, loadCodeGs, withoutFontPreloads, withoutSupport, withoutShareMeta } from './harness.mjs';
 
 export async function instructorSuite({ lessons }) {
   const T = (name, run) => test(`[instructor] ${name}`, run);
@@ -203,7 +203,7 @@ export async function instructorSuite({ lessons }) {
   await T('the page links back to the hub, uses only the endpoint, is not indexed, and embeds every lesson question once', () => {
     assert.match(builtHtml, /<meta name="robots" content="noindex">/);
     assert.deepEqual([...withoutFontPreloads(builtHtml.replace(/<nav class="(?:site-tabs wrap|bar-links)"[^>]*>[\s\S]*?<\/nav>/g, '')).matchAll(/\bhref="([^"]*)"/g)].map(m => m[1]), ['../assets/identity.css', '../', '../']);
-    const urls = [...builtHtml.matchAll(/https?:\/\/[^\s"'<>)]+/g)].map(m => m[0]);
+    const urls = [...withoutSupport(builtHtml).matchAll(/https?:\/\/[^\s"'<>)]+/g)].map(m => m[0]);
     assert.ok(urls.every(url => url.startsWith('https://script.google.com/')), urls.join(' '));
     assert.doesNotMatch(builtHtml, /id="item-data"/, 'the question text is no longer embedded');
     assert.ok(builtHtml.length < 150000, `the page stays small (${builtHtml.length} bytes)`);
