@@ -1026,11 +1026,11 @@ export function loadClass(root = ROOT) {
     positions.add(entry.position);
   });
   const honors = data.honors;
-  const day = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+  const day = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value + 'T00:00:00Z').toISOString().slice(0, 10) === value;
   if (honors !== undefined) {
-    if (!honors || !allowed(honors, ['started', 'graduated', 'weeks', 'average', 'from', 'awards']) || !day(honors.started) || !day(honors.graduated) || !Number.isInteger(honors.weeks) || !/^\d{2}\.\d{2}$/.test(honors.average || '') || !text(honors.from) || !Array.isArray(honors.awards) || !honors.awards.length) fail('honors must be { started, graduated, weeks, average, from, awards: [...] }');
+    if (!honors || !allowed(honors, ['started', 'graduated', 'weeks', 'average', 'divisions', 'alongside', 'awards']) || !day(honors.started) || !day(honors.graduated) || honors.started > honors.graduated || !Number.isInteger(honors.weeks) || honors.weeks < 1 || !/^\d{2}\.\d{2}$/.test(honors.average || '') || !Number.isInteger(honors.divisions) || honors.divisions < 1 || !text(honors.alongside) || !Array.isArray(honors.awards) || !honors.awards.length) fail('honors must be { started, graduated, weeks, average, divisions, alongside, awards: [...] }');
     for (const award of honors.awards) {
-      if (!award || !allowed(award, ['title', 'reason', 'members']) || !text(award.title) || !text(award.reason) || !Array.isArray(award.members) || !award.members.length || new Set(award.members).size !== award.members.length || !award.members.every(nr => Number.isInteger(nr) && nr >= 1 && nr <= data.roster.length)) fail('every award must be { title, reason, members } with members roster Nrs, each once');
+      if (!award || !allowed(award, ['title', 'tier', 'reason', 'members']) || !['first', 'sole', 'roll', 'medal', 'all'].includes(award.tier) || (award.tier === 'all') !== (award.members?.length === data.roster.length) || !text(award.title) || !text(award.reason) || !Array.isArray(award.members) || !award.members.length || new Set(award.members).size !== award.members.length || !award.members.every(nr => Number.isInteger(nr) && nr >= 1 && nr <= data.roster.length)) fail('every award must be { title, tier, reason, members } with members roster Nrs, each once (tier "all" means the whole class)');
     }
   }
   const serialized = JSON.stringify(data);
@@ -1081,17 +1081,22 @@ export function renderHonors(data) {
   if (!honors) return '';
   const date = value => new Date(value + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const count = data.roster.length;
-  const rows = honors.awards.map(award => {
-    const people = award.members.length === count
+  const award = entry => {
+    const people = entry.tier === 'all'
       ? `<p class="award-all">All ${count} officers</p>`
-      : `<ul class="award-names">${award.members.map(nr => data.roster[nr - 1]).map(member => `<li>${escapeHtml(member.name)}</li>`).join('')}</ul>`;
-    return `<div class="award"><div><h3>${escapeHtml(award.title)}</h3><p>${escapeHtml(award.reason)}</p></div>${people}</div>`;
-  }).join('\n        ');
+      : `<ul class="award-names">${entry.members.map(nr => data.roster[nr - 1]).map(member => `<li>${escapeHtml(member.name)}</li>`).join('')}</ul>`;
+    return `<div class="award is-${entry.tier}"><div class="award-head"><h3>${escapeHtml(entry.title)}</h3><p>${escapeHtml(entry.reason)}</p></div>${people}</div>`;
+  };
+  // The medals stand side by side; every other award has the full width.
+  const medals = honors.awards.filter(entry => entry.tier === 'medal');
+  const rows = honors.awards.filter(entry => entry.tier !== 'medal' || entry === medals[0])
+    .map(entry => entry === medals[0] ? `<div class="medals">${medals.map(award).join('')}</div>` : award(entry)).join('\n        ');
+  const stat = (figure, label) => `<div><dt>${label}</dt> <dd>${figure}</dd></div> `;
   return `<section class="sect honors" aria-labelledby="honors-heading">
       <div class="sect-head"><h2 id="honors-heading">Graduation and honors</h2></div>
       <div class="sect-body">
         <p class="honors-lead">All ${count} graduated on ${date(honors.graduated)}.</p>
-        <p class="section-intro">They came from ${escapeHtml(honors.from)}. The course ran ${honors.weeks} weeks from ${date(honors.started)}, and the class finished with an average of ${escapeHtml(honors.average)}%.</p>
+        <dl class="honors-stats">${stat(honors.weeks, 'weeks, from ' + date(honors.started))}${stat(escapeHtml(honors.average) + '%', 'class average')}${stat(honors.divisions, 'infantry divisions sent officers, with the ' + escapeHtml(honors.alongside))}</dl>
         ${rows}
       </div>
     </section>`;
@@ -1518,7 +1523,7 @@ export function build({ root = ROOT, out = root, endpoint = HISTORY_ENDPOINT, wr
     // The slim bar names the current section on phones, where the sections open as a Contents sheet.
     const here = (tabs.match(/aria-current="page"[^>]*>(?:<span>)?([^<]*)/) || [, ''])[1];
     const contentsButton = '<button type="button" class="contents-open" popovertarget="site-contents">Contents</button>';
-    const hereLabel = '<span class="bar-here"> · ' + here + '</span>';
+    const hereLabel = path === 'index.html' ? '' : '<span class="bar-here"> · ' + here + '</span>';
         html = html.replace('</head>', '<link rel="stylesheet" href="' + up + 'assets/identity.css">\n</head>');
     html = html.replace('</head>', '<link rel="stylesheet" href="' + up + 'assets/ui-polish.css">\n</head>');
     html = html.replace('</head>', '<link rel="icon" type="image/png" href="' + up + 'assets/favicons/crest-' + favicon + '.png">\n</head>');

@@ -314,9 +314,23 @@ export async function classSuite() {
     assert.deepEqual(last(honors.awards[4]), ['Diolata', 'Gad-icon', 'Beduya', 'Aldamia', 'Vales', 'Guia', 'Regalario', 'Paquiz', 'Cosadio', 'Trompeta', 'Raqueño', 'Ballaso', 'Galasinao', 'Salon', 'Zamora']);
     const still = html.replace(/<script[\s\S]*?<\/script>/g, '');
     assert.match(still, /All 26 graduated on 16 December 2026\./);
-    assert.equal((still.match(/<div class="award">/g) || []).length, 6);
+    assert.deepEqual([...still.matchAll(/<div class="award is-([a-z]+)">/g)].map(match => match[1]), ['first', 'sole', 'roll', 'medal', 'medal', 'all']);
+    assert.match(still, /<dt>class average<\/dt> <dd>94\.30%<\/dd>/);
     assert.match(still, /<p class="award-all">All 26 officers<\/p>/);
+    const shown = [...still.matchAll(/<ul class="award-names">([\s\S]*?)<\/ul>/g)].map(match => [...match[1].matchAll(/<li>([^<]+)<\/li>/g)].map(item => item[1]));
+    assert.deepEqual(shown, honors.awards.filter(award => award.tier !== 'all').map(award => award.members.map(nr => data.roster[nr - 1].name)), 'every recipient is on the page under the right award');
     for (const [, href] of still.match(/<dl class="grading">[\s\S]*?<\/dl>/)[0].matchAll(/href="\.\.\/([^"]+)"/g)) assert.ok(existsSync(join(ROOT, href, 'index.html')), href);
+  });
+
+  await T('a wrong graduation date, week count or award stops the build', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'honors-'));
+    try {
+      mkdirSync(join(dir, 'data'));
+      const write = change => { const honors = structuredClone(data.honors); change(honors); writeFileSync(join(dir, 'data', 'class.json'), JSON.stringify({ ...data, honors })); };
+      write(() => {});
+      assert.doesNotThrow(() => loadClass(dir));
+      for (const change of [h => { h.graduated = '2026-02-30'; }, h => { h.weeks = -1; }, h => { h.started = '2027-01-01'; }, h => { h.divisions = 0; }, h => { h.awards[0].members.push(27); }, h => { h.awards[0].members.push(1); }, h => { h.awards[0].tier = 'all'; }, h => { h.awards[5].tier = 'roll'; }]) { write(change); assert.throws(() => loadClass(dir), /class\.json/, String(change)); }
+    } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 
   await T('no individual rating, class standing, unit, address or number of a member is published', () => {
@@ -470,7 +484,7 @@ export async function classSuite() {
     assert.match(html, /grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, 14rem\), 1fr\)\)/, 'cards reflow to one column on phones');
     assert.match(html, /\.table-wrap \{ max-width: 100%; overflow-x: auto; \}/);
     assert.match(html, /body \{[^}]*overflow-wrap: anywhere;/);
-      assert.deepEqual([...withoutFontPreloads(html.replace(/<nav class="(?:site-tabs wrap|bar-links)"[^>]*>[\s\S]*?<\/nav>/g, '')).matchAll(/\bhref="([^"]*)"/g)].map(m => m[1]), ['../assets/identity.css', '../', '../gallery/', '../schedule/?v=day-picker-2', ...['reviewer/tlp', 'reviewer/mdmp', 'reviewer/effectivecommunication', 'how-to/how-to-transfer-cpa-radio-plan', 'reviewer/manet', 'reviewer/propagation', 'reviewer/ceoicesi', 'reviewer/signalestimate', 'reviewer/signalplanning'].map(path => `../${path}/`), '../gallery/']);
+      assert.deepEqual([...withoutFontPreloads(html.replace(/<nav class="(?:site-tabs wrap|bar-links)"[^>]*>[\s\S]*?<\/nav>/g, '')).matchAll(/\bhref="([^"]*)"/g)].map(m => m[1]), ['../assets/identity.css', '../', '../gallery/', '../schedule/?v=day-picker-2', ...['library/blue-book', 'reviewer/tlp', 'reviewer/mdmp', 'reviewer/effectivecommunication', 'how-to/how-to-transfer-cpa-radio-plan', 'reviewer/manet', 'reviewer/propagation', 'reviewer/ceoicesi', 'reviewer/signalestimate', 'reviewer/signalplanning'].map(path => `../${path}/`), '../gallery/']);
       assert.doesNotMatch(html, /This week's schedule/);
     assert.doesNotMatch(withoutShareMeta(html), /https?:\/\//);
   });

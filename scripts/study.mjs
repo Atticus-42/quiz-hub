@@ -1,6 +1,7 @@
 import { renderOrganizations } from './unit-organizations.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { BLUE_BOOK_CSS, blueBookBody, loadBlueBook } from './blue-book.mjs';
 import { renderResources } from './resources.mjs';
 import { loadReviewerFocus, renderReviewerFocus } from './reviewer-focus.mjs';
 import { renderCards } from './cards.mjs';
@@ -205,7 +206,7 @@ export function renderStudyPages(root, modules, lessons, study, { escapeHtml: e,
     '<a class="document-back" href="./">← Back to library</a><h2 id="document-title"></h2><p id="document-meta"></p>' +
     '<p id="document-availability"></p>' +
     '<details><summary id="document-lesson-summary">Connected lessons</summary><ul id="document-lessons"></ul></details></section>' +
-    '<nav class="study-actions library-subtabs" aria-label="Library sections"><a href="./" aria-current="page">Sources</a><a href="unit-organization/">Unit organization</a></nav>' +
+    '<nav class="study-actions library-subtabs" aria-label="Library sections"><a href="./" aria-current="page">Sources</a><a href="unit-organization/">Unit organization</a><a href="blue-book/">Blue Book</a></nav>' +
     '<section class="library-catalogue" aria-labelledby="catalogue-title"><p class="study-eyebrow">Catalogue</p><h2 id="catalogue-title">Find a reference</h2>' +
     '<nav class="study-actions" aria-label="Library categories"><a data-type="all" href="./">All documents</a><a data-type="lesson" href="?type=lesson">Lessons</a><a data-type="manual" href="?type=manual">Manuals</a><a data-type="organization" href="?type=organization">Organization sources</a></nav>' +
     '<div class="library-controls"><label for="library-search">Search by title, manual number or lesson</label><input id="library-search" type="search" placeholder="Try PAM 6-0102 or Zero Trust"></div>' +
@@ -216,6 +217,10 @@ export function renderStudyPages(root, modules, lessons, study, { escapeHtml: e,
       metadata.filter(doc => doc.kind === 'manual' && doc.file).length + '</strong> available manuals</span></p>',
     art: '',
     scripts: '<script type="application/json" id="library-data">' + scriptJson(metadata) + '</script><script type="module" src="../assets/library.js?v=catalogue-7"></script>',
+  });
+  const blueBook = loadBlueBook(root);
+  render('library/blue-book/index.html', 2, 'library', blueBook.title, 'The student regulations, rule by rule: passing, exams, demerits, fitness, honor and awards.', blueBookBody(blueBook, e), {
+    eyebrow: 'Library / Student regulations, ' + blueBook.edition, meta: '<a class="signal-back" href="../">← Library</a>', extraCss: BLUE_BOOK_CSS,
   });
   renderOrganizations(root, render, e, (path, text) => { pages[path] = text; });
   renderResources(root, render, e);

@@ -409,6 +409,14 @@
   });
   // Quiz pages pin their answer controls to the bottom of the screen; sit above them.
   const bar = document.querySelector('.quiz-actions');
+  // It steps aside while you read down the page and comes back when you scroll up, so it never sits on the text.
+  let last = scrollY;
+  if (!popout) addEventListener('scroll', () => {
+    const now = Math.max(0, scrollY);
+    if (Math.abs(now - last) < 12) return;
+    box.classList.toggle('is-away', now > last && now > 80 && panel.classList.contains('is-hidden'));
+    last = now;
+  }, { passive: true });
   const lift = () => box.style.setProperty('--bb-music-lift', bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight + 'px' : '0px');
   lift();
   addEventListener('resize', lift);

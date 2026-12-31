@@ -15,8 +15,10 @@
 .section-hero:has(.signal-meta) h1 { max-width: 12ch; }
 .study-hero:has(.signal-meta) .study-deck { max-width: 52ch; }
 .study-hero:has(.signal-meta) .study-eyebrow { color: #1f3b63; }
-.signal-meta { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.2rem 0 .5rem; }
-.signal-meta span { border: 1px solid #7a7466; border-radius: 3px; padding: .45rem .65rem; color: #1f3b63; background: #ece4d3; }
+.signal-meta { display: flex; flex-wrap: wrap; margin: 1.2rem 0 .5rem; }
+/* Facts, not buttons: plain text with a dot between. */
+.signal-meta span { color: #1f3b63; }
+.signal-meta span + span::before { content: "\00b7"; margin: 0 .6rem; }
 .signal-back { display: inline-flex; align-items: center; min-height: 44px; color: #1f3b63; font-weight: 700; }
 .signal-scope {
   min-width: 0;

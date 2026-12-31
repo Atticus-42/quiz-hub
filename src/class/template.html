@@ -98,14 +98,28 @@
     .roster-table tbody tr:hover th { color: var(--color-signal-text); }
     .roster-table td { font-size: var(--text-ui); color: var(--color-muted); }
     .roster-table td.num { width: 3.5rem; text-align: left; color: var(--color-muted); }
-    /* Graduation and awards: the reason on the left, the names on the right. */
-    .honors-lead { margin: 0 0 var(--space-3); font-family: var(--font-display); font-weight: 600; font-stretch: 92%; font-size: clamp(1.75rem, 4.4vw, 3.75rem); line-height: 1; letter-spacing: -0.02em; text-wrap: balance; }
-    .honors .section-intro { margin-bottom: var(--space-6); }
-    .award { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: var(--space-3) var(--col-gap); align-items: start; padding: var(--space-4) 0; border-top: 1px solid var(--color-hairline); break-inside: avoid; }
-    .award h3 { margin: 0; font-size: var(--text-ui); line-height: 1.3; color: var(--color-signal-text); }
-    .award p { margin: var(--space-1) 0 0; font-size: var(--text-meta); line-height: 1.45; color: var(--color-muted); }
-    .award-names { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; }
-    .award-names li, .award .award-all { margin: 0; font-family: var(--font-display); font-weight: 600; font-stretch: 88%; font-size: 1.1875rem; line-height: 1.35; color: var(--color-text); }
+    /* Graduation: the statement and its figures between two gold rules, then each award in its own weight. */
+    .honors-lead { margin: 0; padding-top: var(--space-5); border-top: 1px solid var(--color-signal-text); font-family: var(--font-display); font-weight: 600; font-stretch: 92%; font-size: clamp(2.25rem, 6vw, 5.5rem); line-height: 0.98; letter-spacing: -0.025em; text-wrap: balance; }
+    .honors-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4) var(--col-gap); margin: var(--space-5) 0 var(--space-6); padding-bottom: var(--space-5); border-bottom: 1px solid var(--color-signal-text); }
+    .honors-stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+    .honors-stats dd { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.75rem, 3vw, 2.75rem); line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--color-signal-text); }
+    .honors-stats dt { margin-top: var(--space-1); max-width: 18rem; font-size: var(--text-meta); line-height: 1.45; color: var(--color-muted); }
+    .award { padding: var(--space-5) 0; border-top: 1px solid var(--color-hairline); break-inside: avoid; }
+    .honors-stats + .award { border-top: 0; padding-top: 0; }
+    .award h3 { margin: 0; font-size: var(--text-h4); line-height: 1.25; color: var(--color-signal-text); }
+    .award-head p { margin: var(--space-1) 0 0; font-size: var(--text-meta); line-height: 1.45; color: var(--color-muted); }
+    .award-names { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--space-1) var(--space-5); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+    .award-names li { margin: 0; font-family: var(--font-display); font-weight: 600; font-stretch: 88%; font-size: 1.1875rem; line-height: 1.35; }
+    .award.is-first .award-names { grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 0 var(--space-6); }
+    .award.is-first .award-names li { padding: var(--space-2) 0; border-top: 1px solid var(--color-hairline); font-size: clamp(1.375rem, 2.4vw, 2rem); line-height: 1.2; letter-spacing: -0.01em; }
+    .award.is-sole, .award.is-all { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-3) var(--space-6); }
+    .award.is-sole { padding: var(--space-5); background: var(--color-sunken); border-top: 0; }
+    .award.is-sole + .award { border-top: 0; }
+    .award.is-sole .award-names, .award.is-all .award-all { display: block; margin: 0; }
+    .award.is-sole .award-names li, .award-all { margin: 0; font-family: var(--font-display); font-weight: 600; font-stretch: 88%; font-size: clamp(1.375rem, 2.4vw, 2rem); line-height: 1.2; }
+    .medals { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0 var(--col-gap); }
+    .award.is-all { border-block: 1px solid var(--color-signal-text); }
+    .award.is-all h3, .award-all { color: var(--color-text); }
 
     .grading { margin: 0; }
     .grading > div { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: var(--space-1) var(--col-gap); padding: var(--space-3) 0; border-top: 1px solid var(--color-hairline); }
@@ -135,7 +149,7 @@
       .roster-table td, .roster-table th { padding: 0; border: 0; white-space: nowrap; }
       .roster-table th[scope="row"] { white-space: normal; }
       .roster-table td:last-child { grid-column: 3; margin-top: var(--space-1); color: var(--color-muted); }
-      .award, .grading > div { grid-template-columns: 1fr; }
+      .honors-stats, .medals, .grading > div { grid-template-columns: 1fr; }
       .org-grid { gap: var(--space-2); }
       .dir-row { grid-template-columns: 1fr; row-gap: var(--space-1); }
     }
@@ -222,7 +236,7 @@
     <section class="sect" aria-labelledby="grading-heading">
       <div class="sect-head"><h2 id="grading-heading">How we were graded</h2></div>
       <div class="sect-body">
-        <p class="section-intro">For the next class: how the final rating was worked out in our course. Yours may change, so ask the school.</p>
+        <p class="section-intro">For the next class: how the final rating was worked out in our course. Yours may change, so ask the school. The older school rules are in the <a href="../library/blue-book/">Blue Book</a>.</p>
         <dl class="grading">
           <div><dt>Final rating</dt><dd>80% average of the modules, 20% program examination</dd></div>
           <div><dt>Each module</dt><dd>70% topic assessments, 30% module exam</dd></div>

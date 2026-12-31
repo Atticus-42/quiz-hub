@@ -223,7 +223,7 @@ export async function scheduleSuite({ lessons }) {
     assert.match(css, /@media print \{[\s\S]*\.now-next, \.week-nav, \.legend, \.blk-quiz/);
     assert.match(css, /\.blk, \.blk\.is-now \{[^}]*break-inside: avoid;/, 'a block never splits across columns or pages');
     const hrefs = [...withoutFontPreloads(html).matchAll(/\bhref="([^"]*)"/g)].map(m => m[1]);
-    assert.deepEqual(hrefs.filter(href => !href.startsWith('#')), ['../', '../class/', '../schedule-2026-10-12/', '../joint-signal/', '../coalition-signal/', '../coalition-signal/']);
+    assert.deepEqual(hrefs.filter(href => !href.startsWith('#')), ['../class/', '../schedule-2026-10-12/', '../joint-signal/', '../coalition-signal/', '../coalition-signal/']);
     assert.doesNotMatch(html, /https?:\/\//);
     const code = appScripts(parseHtml(html)).map(script => script.textContent).join('\n');
     assert.doesNotMatch(code, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|fetch\(|XMLHttpRequest|localStorage|sendBeacon/);

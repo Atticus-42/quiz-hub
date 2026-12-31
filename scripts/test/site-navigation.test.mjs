@@ -43,7 +43,8 @@ for (const path of builtIndexes) {
     assert.equal((html.match(/<button type="button" class="contents-open" popovertarget="site-contents">Contents<\/button>/g) || []).length, 1, 'one Contents button');
     assert.ok(html.indexOf('class="contents-open"') < html.indexOf('id="site-contents"'), 'the button comes before the sheet');
     assert.match(identity, /addEventListener\('focusin'[\s\S]{0,260}sheet\.hidePopover\(\)/, 'keyboard focus cannot stay behind the open sheet');
-    assert.ok(html.includes('SOAC 52–26<span class="bar-here"> · ' + expected + '</span></small>'), 'the bar names the current section');
+    // Home is the whole site, so its bar names no section.
+    assert.ok(html.includes(path === 'index.html' ? 'SOAC 52–26</small>' : 'SOAC 52–26<span class="bar-here"> · ' + expected + '</span></small>'), 'the bar names the current section');
     assert.equal((html.match(/data-crest-label/g) || []).length, 1, 'the crest collection label sits at the foot of the page');
     assert.ok(html.indexOf('data-crest-label') > html.indexOf('</main>'));
     assert.ok(html.slice(html.indexOf('</main>')).includes('For training purposes · SOAC 52 - 2026'), 'the training line stays in the footer');

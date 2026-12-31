@@ -76,9 +76,11 @@
     .hero-bar .reviewer-icon { font-size: 1rem; letter-spacing: 0; }
     .hero-bar .reviewer-arrow { letter-spacing: 0; color: var(--color-signal-text); }
     @media (max-width: 540px) {
-      .hero-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2); }
-      .hero-bar .hub-link:not(.reviewer-button) { grid-column: 1 / -1; }
-      .hero-bar .reviewer-button, .hero-bar .sound-toggle { margin: 0; justify-content: center; padding-inline: var(--space-2); letter-spacing: 0.08em; }
+      /* One slim row, so the title comes straight after it. The toggle's name stays for screen readers. */
+      .hero-bar { flex-wrap: nowrap; gap: var(--space-2); }
+      .hero-bar .hub-link, .hero-bar .sound-toggle { white-space: nowrap; }
+      .hero-bar .reviewer-button, .hero-bar .sound-toggle { padding-inline: var(--space-2); border-color: transparent; }
+      .hero-bar .sound-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
       .hero-bar .reviewer-icon { display: none; }
     }
     .hub-link:hover { color: var(--color-accent); text-decoration: underline; text-underline-offset: 0.3em; }
@@ -692,7 +694,7 @@
           <path class="sound-waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/>
           <path class="sound-mute" d="M16 9.5l5 5M21 9.5l-5 5"/>
         </svg>
-        <span>Sound effects</span>
+        <span class="sound-label">Sound effects</span>
         <span id="sound-state" class="sound-state" aria-hidden="true">On</span>
       </button>
     </div>
@@ -883,7 +885,6 @@
 
     <section id="history-panel" class="history-panel sect" aria-labelledby="history-heading" hidden>
       <div class="sect-head section-head">
-        <span class="sect-num" aria-hidden="true">Annex A</span>
         <h2 id="history-heading" tabindex="-1">Class score history</h2>
         <button type="button" id="btn-history-refresh" class="secondary compact">Refresh</button>
       </div>
