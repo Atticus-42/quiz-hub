@@ -74,3 +74,8 @@ test('a page scroll or pinch that starts on the dial does not change the station
   assert.match(script, /if \(e\.pointerType !== 'touch'\) \{ e\.preventDefault\(\); follow\(e\); \}/, 'a finger waits for a direction');
   assert.match(script, /'pointercancel', function \(e\) \{[^\n]*pick\(back\)/, 'a cancelled gesture goes back to the station before it');
 });
+
+test('the picture takes its own room on every screen, so the words cannot slide up over faces on short ones', () => {
+  assert.match(html, /\.tuner-screen \{ position: relative; z-index: -1; height: max\(38vw, 100vh - 21rem\);/);
+  assert.match(html, /\.stations \{ display: grid; margin: -5rem 0 0;/);
+});

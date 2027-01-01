@@ -161,8 +161,9 @@
     .finder-empty { margin: var(--space-3) 0 0; color: var(--color-muted); font-size: var(--text-meta); }
 
     /* Three ways in, as a receiver: one dial, three stations. Between stations the picture loses sync. */
-    .tuner { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: max(100vh, 46rem); min-height: max(100svh, 46rem); overflow: hidden; isolation: isolate; }
-    .tuner-screen { position: absolute; inset: 0 0 27%; z-index: -1; }
+    .tuner { position: relative; overflow: hidden; isolation: isolate; }
+    /* The picture keeps its own height, so the words below only ever reach its dark lower edge and never a face. */
+    .tuner-screen { position: relative; z-index: -1; height: max(38vw, 100vh - 21rem); height: max(38vw, 100svh - 21rem); }
     .tuner-screen img, .tuner-screen canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
     .tuner-screen img { visibility: hidden; } /* also keeps the two waiting pictures out of screen readers */
     .tuner-screen img.is-on { visibility: visible; }
@@ -171,7 +172,7 @@
     .tuner-head { position: absolute; inset: 0 0 auto; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-5); padding: var(--space-6) var(--gutter) 0; }
     .tuner-head h2 { font-size: clamp(1.5rem, 2.4vw, 2.1rem); }
     .tuner-head p { margin: 0; }
-    .stations { display: grid; margin: 0; padding: 0 var(--gutter); list-style: none; }
+    .stations { display: grid; margin: -5rem 0 0; padding: 0 var(--gutter); list-style: none; }
     .station { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(2rem, 5vw, 5rem); align-items: end; visibility: hidden; }
     .station.is-on { visibility: visible; }
     /* Every word fills the same width, as the names do; --fit and --grow are measured from the font. */
@@ -198,8 +199,7 @@
     .tuner-note { margin: var(--space-2) var(--gutter) var(--space-5); color: var(--color-muted); max-width: 70ch; }
 
     @media (max-width: 760px) {
-      .tuner { min-height: 0; }
-      .tuner-screen { position: relative; inset: auto; aspect-ratio: 5 / 4; }
+      .tuner-screen { height: auto; aspect-ratio: 5 / 4; }
       .stations { margin-top: -2.25rem; }
       .station { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-5); align-items: start; align-content: start; }
       .station-go a:first-child { flex: 1 0 100%; justify-content: center; }
@@ -208,7 +208,6 @@
     }
     /* Without JavaScript: the three stations simply follow one another. */
     .tuner:not(.is-live) .station { grid-area: auto; visibility: visible; margin-bottom: var(--space-6); }
-    .tuner:not(.is-live) .tuner-screen { position: relative; inset: auto; aspect-ratio: 21 / 9; }
     .tuner:not(.is-live) .dial, .tuner:not(.is-live) .tuner-hint { display: none; }
     #choose-module .sect-head h2 { font-size: clamp(1.75rem, 3.1vw, 2.9rem); line-height: 1.08; }
 
