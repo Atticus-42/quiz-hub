@@ -449,7 +449,7 @@
     .station-go a:focus-visible { outline: 3px solid #f6f1e6; outline-offset: 3px; }
 
     .dial { position: relative; margin: var(--space-6) var(--gutter) 0; }
-    .dial-band { position: relative; height: 84px; border-bottom: 1px solid var(--color-rule); cursor: ew-resize; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+    .dial-band { position: relative; height: 84px; border-bottom: 1px solid var(--color-rule); cursor: ew-resize; touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; }
     .dial-band:has(input:focus-visible) { outline: 3px solid #f6f1e6; outline-offset: 6px; }
     .dial-band canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     /* Pointers drag the band itself; the range underneath serves keyboards and screen readers, one station a step. */
@@ -800,7 +800,7 @@
       var input = root.querySelector('input'), noise = root.querySelector('.tuner-screen canvas'), band = root.querySelector('.dial-band canvas');
       var still = window.matchMedia('(prefers-reduced-motion: reduce)');
       var NAMES = keys.map(function (k) { return k.textContent; }), LAST = NAMES.length - 1;
-      var nctx = noise.getContext('2d'), bctx = band.getContext('2d'), at = 0, on = 0, raf = 0, tick = 0, rise = 1;
+      var nctx = noise.getContext('2d'), bctx = band.getContext('2d'), at = 0, on = 0, raf = 0, tick = 0, rise = 1, held = false;
       root.classList.add('is-live');
 
       // Snow, made once.
@@ -854,9 +854,8 @@
         if (near !== on) {
           [photos, stations].forEach(function (l) { l[on].classList.remove('is-on'); l[near].classList.add('is-on'); });
           on = near;
+          if (held) say(on);
         }
-        keys.forEach(function (k, i) { k.setAttribute('aria-pressed', String(i === on)); });
-        input.setAttribute('aria-valuetext', NAMES[on] + ', station ' + (on + 1) + ' of ' + (LAST + 1));
         var lost = still.matches ? 0 : off;
         noise.style.opacity = Math.min(1, lost * 4);
         tick++;
@@ -875,14 +874,29 @@
           if (t < 1) raf = requestAnimationFrame(step);
         });
       }
-      // The range always holds the station asked for, so quick key presses add up even while the needle is moving.
-      function pick(i) { input.value = i; go(i); }
-      input.addEventListener('input', function () { go(Number(input.value)); });
-      var dial = root.querySelector('.dial-band'), held = false;
-      function follow(e) { var b = dial.getBoundingClientRect(); cancelAnimationFrame(raf); show((e.clientX - b.left) / b.width * (LAST + 1) - 0.5); }
-      dial.addEventListener('pointerdown', function (e) { if (e.button) return; e.preventDefault(); held = true; dial.setPointerCapture(e.pointerId); input.focus({ preventScroll: true }); follow(e); });
-      dial.addEventListener('pointermove', function (e) { if (held) follow(e); });
-      ['pointerup', 'pointercancel'].forEach(function (n) { dial.addEventListener(n, function () { if (held) { held = false; pick(on); } }); });
+      // The range and the buttons always tell the station asked for, never one the needle is only passing, so quick key
+      // presses add up and screen readers hear the right name at once.
+      function say(i) {
+        input.value = i; input.setAttribute('aria-valuetext', NAMES[i] + ', station ' + (i + 1) + ' of ' + (LAST + 1));
+        keys.forEach(function (k, n) { k.setAttribute('aria-pressed', String(n === i)); });
+      }
+      function pick(i) { say(i); go(i); }
+      input.addEventListener('input', function () { pick(Number(input.value)); });
+      // A finger tunes only once it moves sideways or taps; a page scroll that starts on the dial leaves the station alone.
+      var dial = root.querySelector('.dial-band'), down = null;
+      function follow(e) {
+        if (!held) { held = true; input.focus({ preventScroll: true }); }
+        var b = dial.getBoundingClientRect(); cancelAnimationFrame(raf); show((e.clientX - b.left) / b.width * (LAST + 1) - 0.5); say(on);
+      }
+      dial.addEventListener('pointerdown', function (e) {
+        if (e.button || !e.isPrimary) return;
+        down = { id: e.pointerId, x: e.clientX, from: Number(input.value) };
+        dial.setPointerCapture(e.pointerId);
+        if (e.pointerType !== 'touch') { e.preventDefault(); follow(e); }
+      });
+      dial.addEventListener('pointermove', function (e) { if (down && e.pointerId === down.id && (held || Math.abs(e.clientX - down.x) > 6)) follow(e); });
+      dial.addEventListener('pointerup', function (e) { if (!down || e.pointerId !== down.id) return; follow(e); down = null; held = false; pick(on); });
+      dial.addEventListener('pointercancel', function (e) { if (!down || e.pointerId !== down.id) return; var back = down.from; down = null; if (held) { held = false; pick(back); } });
       keys.forEach(function (k, i) { k.addEventListener('click', function () { pick(i); }); });
       if ('ResizeObserver' in window) new ResizeObserver(drawBand).observe(band);
       show(0);

@@ -67,3 +67,10 @@ test('module exams are not counted as lessons', () => {
     assert.match(meta(module.id), new RegExp(`^${lessons.length} lessons?(?: \\+|$)`), module.id);
   }
 });
+
+test('a page scroll or pinch that starts on the dial does not change the station', () => {
+  const script = html.match(/<script data-hub="tuner">([\s\S]*?)<\/script>/)[1];
+  assert.match(html, /\.dial-band \{[^}]*touch-action: pan-y pinch-zoom;/);
+  assert.match(script, /if \(e\.pointerType !== 'touch'\) \{ e\.preventDefault\(\); follow\(e\); \}/, 'a finger waits for a direction');
+  assert.match(script, /'pointercancel', function \(e\) \{[^\n]*pick\(back\)/, 'a cancelled gesture goes back to the station before it');
+});
