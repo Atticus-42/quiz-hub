@@ -590,7 +590,7 @@ test('fitName: short names open up, long names narrow and then shrink, unknown l
 
 test('every picture on the home page is a sized file on disk; only the artwork loads eagerly', () => {
   const imgs = [...html.matchAll(/<img\b[^>]*>/g)].map(match => match[0]).filter(tag => /\.jpg/.test(tag));
-  assert.equal(imgs.length, 6, 'artwork, field photograph, four from the gallery');
+  assert.equal(imgs.length, 9, 'artwork, field photograph, three stations, four from the gallery');
   for (const tag of imgs) {
     for (const [, list] of tag.matchAll(/\b(?:src|srcset)="([^"]*)"/g)) for (const part of list.split(',')) assert.ok(existsSync(join(root, part.trim().split(/\s+/)[0])), part);
     assert.match(tag, /\bwidth="\d+" height="\d+"/);
@@ -732,7 +732,7 @@ test('footer and header link discreetly to the class page and the instructor vie
   assert.ok(order.every(at => at > 0), order.join());
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   assert.doesNotMatch(html, /This week's schedule|Forty-four lessons|Reviewer 101/);
-  assert.match(html, /<p>\d+ lesson reviewers and \d+ practice exams, a reference library/);
+  assert.match(html, /<p class="station-what">\d+ lesson reviewers and \d+ practice exams, a reference library/);
   const footer = html.match(/<footer class="site-footer">([\s\S]*?)<\/footer>/);
   assert.ok(footer, 'a footer closes the page');
   assert.ok(html.indexOf('class="photo-strip') < html.indexOf('<footer class="site-footer">'), 'the footer links sit below the gallery photographs');

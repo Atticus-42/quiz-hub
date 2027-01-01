@@ -12,7 +12,7 @@
 
     /* =====================================================================
        HOME. Night: the artwork at first light, a field photograph and the 26
-       names. Day: three ways in, the finder, eight modules and their exams.
+       names, then three ways in on one tuning dial. Day: the finder, eight modules and their exams.
        Then Daily Stoic on gold, class scores and a few gallery photographs.
        Shared tokens and components come from src/shared/base.css above.
        ===================================================================== */
@@ -92,26 +92,35 @@
     .module-grid > li { border-top: 1px solid var(--color-hairline); }
     .module-card {
       position: relative;
-      display: grid; grid-template-columns: 3rem minmax(0, 1fr) 15rem; column-gap: var(--space-4); align-items: baseline;
-      min-height: 44px; padding: var(--space-3) 0;
+      display: grid; grid-template-columns: 3rem minmax(0, 1fr) 19rem; column-gap: var(--space-4); align-items: baseline;
+      min-height: 44px; padding: var(--space-4) 0;
       background: var(--color-surface); color: var(--color-text); text-decoration: none;
     }
     .module-card:hover { color: var(--color-text); }
-    .vol-num { grid-row: 1 / span 2; font-size: var(--text-h4); color: var(--color-signal-text); font-variant-numeric: tabular-nums; }
+    .vol-num { grid-row: 1 / span 2; align-self: start; padding-top: 0.5rem; font-size: var(--text-h4); color: var(--color-signal-text); font-variant-numeric: tabular-nums; }
     .module-title { grid-column: 2; min-width: 0; }
     .module-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .module-subject { display: block; font-family: var(--font-display); font-weight: 600; font-stretch: 80%; font-size: clamp(1.7rem, 4.2vw, 3.6rem); line-height: 1.06; letter-spacing: -0.015em; transition: font-stretch 350ms cubic-bezier(0.2, 0.7, 0.2, 1); }
     [data-module="supplemental"] .module-subject { font-size: clamp(1.3rem, 2.4vw, 2rem); }
     .module-card:hover .module-subject, .module-card:focus-visible .module-subject { font-stretch: 100%; }
-    .module-card .card-kicker { grid-column: 3; grid-row: 1; margin: 0; color: var(--color-text); }
+    .module-card .card-kicker { grid-column: 3; grid-row: 2; margin: 0; color: var(--color-text); }
     .module-card .card-desc { grid-column: 2; margin: var(--space-1) 0 0; max-width: 62ch; font-size: var(--text-ui); color: var(--color-muted); }
-    .module-foot { grid-column: 3; grid-row: 2; }
+    .module-foot { grid-column: 3; grid-row: 2; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-4); align-self: start; padding-top: 1.6rem; }
+    /* Each row's own trace: one carrier per exam, as tall as the questions it draws from (drawn by scripts/build.mjs). */
+    .trace-key { margin: 0 0 var(--space-4); color: var(--color-muted); }
+    .trace { grid-column: 3; grid-row: 1; align-self: end; display: block; width: 100%; height: 56px; fill: var(--color-rule); }
+    .trace g { transform-box: fill-box; transform-origin: bottom; transform: scaleY(0.72); transition: transform 260ms var(--ease), fill var(--speed) var(--ease); }
+    .trace .is-seen, .module-card:hover .trace, .module-card:focus-visible .trace, .module-card[aria-current="true"] .trace { fill: var(--color-signal); }
+    .module-card:hover .trace g, .module-card:focus-visible .trace g, .module-card[aria-current="true"] .trace g { transform: none; }
+    /* The needle from the dial marks the chosen row. */
+    .module-card::before { content: ""; position: absolute; inset: -1px auto 0 calc(-1 * var(--space-4)); width: 4px; background: var(--color-signal); transform: scaleY(0); transform-origin: top; transition: transform 260ms var(--ease); }
+    .module-card[aria-current="true"]::before { transform: none; }
     .module-overview { color: var(--color-muted); font-size: var(--text-meta); }
     .module-cta { display: none; }
     /* Device progress: share of the module's questions seen in this browser (set by the enhancement script). */
     .module-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; pointer-events: none; }
     .module-progress span { display: block; width: var(--seen, 0%); height: 100%; background: var(--color-signal); }
-    .module-card[aria-current="true"] .module-subject { font-stretch: 100%; text-decoration: underline; text-decoration-color: var(--color-signal); text-decoration-thickness: 0.07em; text-underline-offset: 0.14em; }
+    .module-card[aria-current="true"] .module-subject { font-stretch: 100%; }
     .module-card[aria-current="true"] .module-cta { display: block; color: var(--color-signal-text); font-weight: 600; }
     .module-card[aria-current="true"] .cta-choose, .module-card .arrow { display: none; }
     .module-card:focus-visible { z-index: 1; outline-offset: -3px; }
@@ -151,17 +160,57 @@
     .finder mark { background: transparent; color: inherit; text-decoration: underline; text-decoration-color: var(--color-signal); text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
     .finder-empty { margin: var(--space-3) 0 0; color: var(--color-muted); font-size: var(--text-meta); }
 
-    /* Three ways in: where each kind of visitor should start. */
-    .ways { padding-block: clamp(4rem, 11vh, 7rem) var(--space-7); }
-    .ways-head h2, #choose-module .sect-head h2 { font-size: clamp(1.75rem, 3.1vw, 2.9rem); line-height: 1.08; }
-    .ways-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5) clamp(1.5rem, 4vw, 4rem); margin: var(--space-6) 0 var(--space-5); padding: 0; list-style: none; }
-    .way { min-width: 0; }
-    .way > .label { margin: 0 0 var(--space-1); color: var(--color-signal-text); font-size: var(--text-ui); }
-    .way h3 { margin: 0 0 var(--space-2); font-size: var(--text-h4); line-height: 1.2; }
-    .way p { margin: 0 0 var(--space-2); }
-    .way-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
-    .way-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
-    .ways-colophon { max-width: 65ch; margin: 0; color: var(--color-muted); }
+    /* Three ways in, as a receiver: one dial, three stations. Between stations the picture loses sync. */
+    .tuner { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: max(100vh, 46rem); min-height: max(100svh, 46rem); overflow: hidden; isolation: isolate; }
+    .tuner-screen { position: absolute; inset: 0 0 27%; z-index: -1; }
+    .tuner-screen img, .tuner-screen canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+    .tuner-screen img { visibility: hidden; } /* also keeps the two waiting pictures out of screen readers */
+    .tuner-screen img.is-on { visibility: visible; }
+    .tuner-screen canvas { opacity: 0; }
+    .tuner-screen::after { content: ""; position: absolute; inset: 0 0 -2px; background: linear-gradient(rgba(11, 15, 24, 0.72) 0, transparent 24%, transparent 42%, rgba(11, 15, 24, 0.82) 78%, #0b0f18 100%); }
+    .tuner-head { position: absolute; inset: 0 0 auto; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-5); padding: var(--space-6) var(--gutter) 0; }
+    .tuner-head h2 { font-size: clamp(1.5rem, 2.4vw, 2.1rem); }
+    .tuner-head p { margin: 0; }
+    .stations { display: grid; margin: 0; padding: 0 var(--gutter); list-style: none; }
+    .station { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(2rem, 5vw, 5rem); align-items: end; visibility: hidden; }
+    .station.is-on { visibility: visible; }
+    /* Every word fills the same width, as the names do; --fit and --grow are measured from the font. */
+    .station-word { container-type: inline-size; margin: 0; font-size: inherit; line-height: 1; }
+    .station-word span { display: block; width: max-content; font-family: var(--font-display); font-weight: 600; font-size: calc(var(--grow, 1) * 24cqw); font-stretch: calc(var(--fit, 100) * 1%); letter-spacing: 0; font-kerning: none; line-height: 0.76; padding-bottom: 0.02em; white-space: nowrap; }
+    .station-who { margin: 0 0 var(--space-1); color: var(--color-signal-text); font-size: var(--text-body); font-weight: 600; }
+    .station-what { max-width: 34em; margin: 0 0 var(--space-4); font-size: var(--text-body); }
+    .station-go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin: 0; }
+    .station-go a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 600; }
+    .station-go a:first-child { min-height: 56px; padding: 0 1.6rem; background: #f0b35c; color: #14181f; font-size: var(--text-body); text-decoration: none; }
+    .station-go a:first-child:hover { background: #ffd089; }
+    .station-go a:focus-visible { outline: 3px solid #f6f1e6; outline-offset: 3px; }
+
+    .dial { position: relative; margin: var(--space-6) var(--gutter) 0; }
+    .dial-band { position: relative; height: 84px; border-bottom: 1px solid var(--color-rule); cursor: ew-resize; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+    .dial-band:has(input:focus-visible) { outline: 3px solid #f6f1e6; outline-offset: 6px; }
+    .dial-band canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    /* Pointers drag the band itself; the range underneath serves keyboards and screen readers, one station a step. */
+    .dial-band input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+    .dial-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .dial-keys button { min-height: 52px; padding: 0; border: 0; background: none; color: var(--color-muted); font: 600 var(--text-body) / 1 var(--font-sans); text-align: center; }
+    .dial-keys button:hover:not(:disabled) { background: none; color: var(--color-text); }
+    .dial-keys button[aria-pressed="true"], .dial-keys button[aria-pressed="true"]:hover { color: var(--color-signal); }
+    .tuner-note { margin: var(--space-2) var(--gutter) var(--space-5); color: var(--color-muted); max-width: 70ch; }
+
+    @media (max-width: 760px) {
+      .tuner { min-height: 0; }
+      .tuner-screen { position: relative; inset: auto; aspect-ratio: 5 / 4; }
+      .stations { margin-top: -2.25rem; }
+      .station { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-5); align-items: start; align-content: start; }
+      .station-go a:first-child { flex: 1 0 100%; justify-content: center; }
+      .tuner-head { padding-top: var(--space-4); }
+      .dial { margin-top: var(--space-5); }
+    }
+    /* Without JavaScript: the three stations simply follow one another. */
+    .tuner:not(.is-live) .station { grid-area: auto; visibility: visible; margin-bottom: var(--space-6); }
+    .tuner:not(.is-live) .tuner-screen { position: relative; inset: auto; aspect-ratio: 21 / 9; }
+    .tuner:not(.is-live) .dial, .tuner:not(.is-live) .tuner-hint { display: none; }
+    #choose-module .sect-head h2 { font-size: clamp(1.75rem, 3.1vw, 2.9rem); line-height: 1.08; }
 
     /* Daily Stoic, from MAJ WINTERS: the evening light. Ink on gold is 9.6:1. */
     .brief { --color-text: #14181f; --color-muted: #14181f; --color-focus: #14181f; --color-hairline: #b57a2c; padding: clamp(4rem, 12vh, 8rem) var(--gutter); background: #f0b35c; color: #14181f; }
@@ -298,13 +347,14 @@
     @media (max-width: 760px) {
       .names { grid-template-columns: minmax(0, 1fr); }
       .names span { height: 14.5cqw; }
-      .ways-list { grid-template-columns: minmax(0, 1fr); }
       .photo-row { flex-wrap: wrap; }
       .photo-row li { flex-basis: 40%; }
     }
     @media (max-width: 760px) {
-      .module-card { grid-template-columns: 2rem minmax(0, 1fr); column-gap: var(--space-2); }
-      .module-card .card-kicker, .module-foot { grid-column: 2; grid-row: auto; }
+      .module-card { grid-template-columns: 2rem minmax(0, 1fr); gap: var(--space-1) var(--space-2); }
+      .module-card .card-kicker, .module-foot { grid-column: 2; grid-row: auto; padding-top: 0; }
+      .trace { grid-column: 2; grid-row: auto; height: 40px; margin-top: var(--space-2); }
+      .module-card::before { left: calc(-1 * var(--gutter)); }
       .module-card .card-desc { display: none; }
     }
     @media (max-width: 600px) {
@@ -343,7 +393,7 @@
       @page { margin: 16mm 14mm; }
       html, body { background: #ffffff; }
       .dawn, .same-light, .roll, .photo-strip, .change-module, .module-cta, .site-footer { display: none !important; }
-      .skip-link, .history-filters, #history-refresh, noscript, .brief, .finder, .module-progress { display: none !important; }
+      .skip-link, .history-filters, #history-refresh, noscript, .brief, .finder, .module-progress, .tuner, .trace, .trace-key { display: none !important; }
       .module-card .card-desc { display: block; }
       .module-card, .exam-card, .history-card { background: #ffffff; break-inside: avoid; }
       .start-link { border: 0; padding: 0; }
@@ -386,36 +436,146 @@
       </section>
     </div>
 
-    <div class="day">
-    <section class="ways" id="ways" aria-labelledby="ways-heading">
-      <div class="ways-head">
-        <h2 id="ways-heading">Three ways in</h2>
+    <section class="tuner night" id="ways" aria-labelledby="ways-heading">
+      <div class="tuner-screen">
+{{STATION_PHOTOS}}
+        <canvas width="640" height="256" aria-hidden="true"></canvas>
       </div>
-      <div class="ways-body">
-        <ul class="ways-list">
-          <li class="way">
-            <p class="label">Visiting officer</p>
-            <h3>Study what SOAC 52 studied</h3>
-            <p>{{WAYS_COUNTS}}, a reference library and a unit organization atlas, as taught in 2026.</p>
-            <p class="way-links"><a href="reviewer/">Reviewer</a><a href="library/">Library</a><a href="library/unit-organization/">Unit organization</a></p>
-          </li>
-          <li class="way">
-            <p class="label">Bandwidth Brother, back to review</p>
-            <h3>Get back up to speed</h3>
-            <p>Run a Rust check to see what has faded, then open the exam reviewer for every module's key points and mixed questions. Finish with a practice exam in your weakest module.</p>
-            <p class="way-links"><a href="refresher/">Rust check</a><a href="comprehensive-reviewer/">Exam reviewer</a><a href="#choose-module">Practice exams</a></p>
-          </li>
-          <li class="way">
-            <p class="label">Here for the memories</p>
-            <h3>The Bandwidth Brothers</h3>
-            <p>The class, its photos and videos, and a week by week log of the course.</p>
-            <p class="way-links"><a href="class/">Our class</a><a href="gallery/">Gallery</a><a href="schedule/?v=day-picker-2">Training log</a></p>
-          </li>
-        </ul>
-        <p class="ways-colophon">Lessons follow the course handouts as taught in 2026; check current doctrine and publications before you rely on them.</p>
+      <div class="tuner-head"><h2 id="ways-heading">Three ways in</h2><p class="tuner-hint">Turn the dial, or pick a station</p></div>
+      <ol class="stations">
+        <li class="station is-on">
+          <h3 class="station-word">{{WORD_STUDY}}</h3>
+          <div><p class="station-who">Visiting officer</p>
+          <p class="station-what">{{WAYS_COUNTS}}, a reference library and a unit organization atlas, as taught in 2026.</p>
+          <p class="station-go"><a href="reviewer/">Open the reviewer</a><a href="library/">Library</a><a href="library/unit-organization/">Unit organization</a></p></div>
+        </li>
+        <li class="station">
+          <h3 class="station-word">{{WORD_REFRESH}}</h3>
+          <div><p class="station-who">Bandwidth Brother, back to review</p>
+          <p class="station-what">See what has faded, then go over every module's key points and finish with a practice exam in your weakest one.</p>
+          <p class="station-go"><a href="refresher/">Take the Rust check</a><a href="comprehensive-reviewer/">Exam reviewer</a><a href="#choose-module">Practice exams</a></p></div>
+        </li>
+        <li class="station">
+          <h3 class="station-word">{{WORD_REMEMBER}}</h3>
+          <div><p class="station-who">Here for the memories</p>
+          <p class="station-what">The class, its photos and videos, and a week by week log of the course.</p>
+          <p class="station-go"><a href="class/">Meet the class</a><a href="gallery/">Gallery</a><a href="schedule/?v=day-picker-2">Training log</a></p></div>
+        </li>
+      </ol>
+      <div class="dial">
+        <div class="dial-band"><canvas aria-hidden="true"></canvas><input type="range" min="0" max="2" step="1" value="0" aria-label="Tuning dial" aria-valuetext="Study, station 1 of 3"></div>
+        <div class="dial-keys" role="group" aria-label="Stations"><button type="button" aria-pressed="true">Study</button><button type="button" aria-pressed="false">Refresh</button><button type="button" aria-pressed="false">Remember</button></div>
       </div>
+      <p class="tuner-note">Lessons follow the course handouts as taught in 2026; check current doctrine and publications before you rely on them.</p>
     </section>
+    <script data-hub="tuner">
+    (function () {
+      var root = document.getElementById('ways'), all = function (s) { return Array.prototype.slice.call(root.querySelectorAll(s)); };
+      var photos = all('.tuner-screen img'), stations = all('.station'), keys = all('.dial-keys button');
+      var input = root.querySelector('input'), noise = root.querySelector('.tuner-screen canvas'), band = root.querySelector('.dial-band canvas');
+      var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var NAMES = keys.map(function (k) { return k.textContent; }), LAST = NAMES.length - 1;
+      var nctx = noise.getContext('2d'), bctx = band.getContext('2d'), at = 0, on = 0, raf = 0, tick = 0, rise = 1;
+      root.classList.add('is-live');
 
+      // Snow, made once.
+      var snow = [0, 1, 2].map(function () {
+        var c = document.createElement('canvas'); c.width = c.height = 640;
+        var x = c.getContext('2d'), d = x.createImageData(c.width, c.height);
+        for (var i = 0; i < d.data.length; i += 4) { var v = Math.random() * 235; d.data[i] = v; d.data[i + 1] = v; d.data[i + 2] = v * 1.06; d.data[i + 3] = 255; }
+        x.putImageData(d, 0, 0); return c;
+      });
+      // Lost sync: the nearest picture in thin strips, each pushed sideways, under the snow.
+      function drawNoise(off) {
+        var img = photos[on], box = noise.getBoundingClientRect(), W = box.width < 760 ? 360 : 640, H = Math.min(640, Math.round(W * box.height / (box.width || 1)));
+        if (noise.width !== W || noise.height !== H) { noise.width = W; noise.height = H; } // same shape as the picture, so nothing jumps
+        var iw = img.naturalWidth, ih = img.naturalHeight;
+        nctx.globalAlpha = 1; nctx.fillStyle = '#0b0f18'; nctx.fillRect(0, 0, W, H);
+        if (iw && box.width) {
+          var k = Math.max(box.width / iw, box.height / ih), sw = box.width / k, sh = box.height / k;
+          var pos = (img.style.objectPosition || '50% 50%').split(' ').map(parseFloat);
+          var sx = (iw - sw) * pos[0] / 100, sy = (ih - sh) * pos[1] / 100, strip = 5;
+          for (var y = 0; y < H; y += strip) {
+            var push = (Math.sin(y * 0.045 + tick * 0.5) * 46 + (Math.random() - 0.5) * 60) * off * off * 1.6;
+            nctx.drawImage(img, sx, sy + sh * y / H, sw, sh * strip / H, push, y, W, strip);
+          }
+        }
+        nctx.globalAlpha = Math.min(0.62, off * 0.8);
+        nctx.drawImage(snow[(tick >> 2) % 3], 0, 0);
+        nctx.globalAlpha = off * 0.5; nctx.fillStyle = '#0b0f18';
+        nctx.fillRect(0, (tick * 9) % (H + 60) - 60, W, 46);
+      }
+      // The band as a spectrum: a noise floor, three carriers, and the needle.
+      function drawBand() {
+        var r = Math.min(window.devicePixelRatio || 1, 2), W = band.clientWidth, H = band.clientHeight;
+        if (!W) return;
+        if (band.width !== Math.round(W * r)) { band.width = Math.round(W * r); band.height = Math.round(H * r); }
+        bctx.setTransform(r, 0, 0, r, 0, 0); bctx.clearRect(0, 0, W, H);
+        var X = function (p) { return (p + 0.5) / (LAST + 1) * W; }, needle = X(at), reach = W / (LAST + 1) * 0.2;
+        for (var x = 1.5; x < W; x += 4) {
+          var h = 5 + Math.abs(Math.sin(x * 12.9898 + tick * 7.13) * 43758.5453 % 1) * 9;
+          for (var s = 0; s <= LAST; s++) {
+            var d = (x - X(s)) / (W / (LAST + 1)), near = Math.max(0, 1 - Math.abs(at - s) * 2) * rise;
+            h += Math.exp(-d * d * 900) * (34 * rise + 26 * near) + Math.exp(-d * d * 70) * (9 + 9 * near);
+          }
+          bctx.fillStyle = Math.abs(x - needle) < reach ? '#f0b35c' : '#76809a';
+          bctx.fillRect(x, H - h, 2, h);
+        }
+        bctx.fillStyle = '#f6f1e6'; bctx.fillRect(Math.round(needle) - 1, 0, 3, H);
+      }
+      function show(p) {
+        at = Math.max(-0.5, Math.min(LAST + 0.5, p));
+        var near = Math.max(0, Math.min(LAST, Math.round(at))), off = Math.min(1, Math.abs(at - near) * 2);
+        if (near !== on) {
+          [photos, stations].forEach(function (l) { l[on].classList.remove('is-on'); l[near].classList.add('is-on'); });
+          on = near;
+        }
+        keys.forEach(function (k, i) { k.setAttribute('aria-pressed', String(i === on)); });
+        input.setAttribute('aria-valuetext', NAMES[on] + ', station ' + (on + 1) + ' of ' + (LAST + 1));
+        var lost = still.matches ? 0 : off;
+        noise.style.opacity = Math.min(1, lost * 4);
+        tick++;
+        if (lost > 0.01) drawNoise(lost);
+        drawBand();
+      }
+      function go(to, from, time) {
+        cancelAnimationFrame(raf);
+        if (still.matches) { show(to); return; }
+        if (from == null) from = at;
+        var start = 0, span = time || 420 + Math.abs(to - from) * 260;
+        raf = requestAnimationFrame(function step(now) {
+          start = start || now;
+          var t = Math.min(1, (now - start) / span), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+          show(from + (to - from) * e);
+          if (t < 1) raf = requestAnimationFrame(step);
+        });
+      }
+      // The range always holds the station asked for, so quick key presses add up even while the needle is moving.
+      function pick(i) { input.value = i; go(i); }
+      input.addEventListener('input', function () { go(Number(input.value)); });
+      var dial = root.querySelector('.dial-band'), held = false;
+      function follow(e) { var b = dial.getBoundingClientRect(); cancelAnimationFrame(raf); show((e.clientX - b.left) / b.width * (LAST + 1) - 0.5); }
+      dial.addEventListener('pointerdown', function (e) { if (e.button) return; e.preventDefault(); held = true; dial.setPointerCapture(e.pointerId); input.focus({ preventScroll: true }); follow(e); });
+      dial.addEventListener('pointermove', function (e) { if (held) follow(e); });
+      ['pointerup', 'pointercancel'].forEach(function (n) { dial.addEventListener(n, function () { if (held) { held = false; pick(on); } }); });
+      keys.forEach(function (k, i) { k.addEventListener('click', function () { pick(i); }); });
+      if ('ResizeObserver' in window) new ResizeObserver(drawBand).observe(band);
+      show(0);
+      // On arrival only the three carriers rise out of the noise floor; the picture is left alone.
+      if (!still.matches && 'IntersectionObserver' in window) {
+        rise = 0; drawBand();
+        var seen = new IntersectionObserver(function (list) {
+          if (!list[0].isIntersecting) return;
+          seen.disconnect();
+          var start = 0;
+          requestAnimationFrame(function up(now) { start = start || now; var t = Math.min(1, (now - start) / 900); rise = 1 - Math.pow(1 - t, 3); drawBand(); if (t < 1) requestAnimationFrame(up); });
+        }, { threshold: 0.6 });
+        seen.observe(root.querySelector('.dial-band'));
+      }
+    })();
+    </script>
+
+    <div class="day">
     <section id="choose-module" class="sect" aria-labelledby="modules-heading">
       <div class="sect-head section-head">
         <h2 id="modules-heading" tabindex="-1">Choose your module</h2>
@@ -429,6 +589,7 @@
         <ol class="finder-results" id="finder-results" hidden></ol>
         <p class="finder-empty" id="finder-empty" hidden></p>
       </div>
+      <p class="trace-key">Each peak is one exam; taller means more questions to draw from. Lesson peaks turn amber once you have practised them on this device.</p>
       <ul class="module-grid">
 {{MODULE_CARDS}}
       </ul>
@@ -660,6 +821,8 @@
             tag.className = 'tag tag-progress' + (done && !p.missed ? ' is-done' : '');
             tag.title = 'On this device';
             tag.hidden = false;
+            var peak = document.querySelector('[data-trace="' + exam.k + '"]');
+            if (peak) peak.setAttribute('class', 'is-seen');
           });
         }
       };

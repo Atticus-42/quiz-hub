@@ -669,8 +669,10 @@ function joinNames(names) {
 export function hubModules(modules, lessons) {
   return modules.map(module => {
     const exams = lessons.filter(lesson => lesson.module === module.id).sort((a, b) => Number(Boolean(b.prominent)) - Number(Boolean(a.prominent)) || a.order - b.order);
-    const quizzes = exams.filter(exam => !exam.pool);
-    const pools = exams.filter(exam => exam.pool);
+    // A module's exam is one of its exams but not one of its lessons, whether it draws on their banks or has its own.
+    const isExam = exam => exam.pool || (exam.prominent && exam.order === 0);
+    const quizzes = exams.filter(exam => !isExam(exam));
+    const pools = exams.filter(isExam);
     const description = pools.length
       ? `${quizzes.map(exam => exam.name).join(', ')} and the ${pools.map(exam => exam.name).join(' and the ')}`
       : joinNames(quizzes.map(exam => exam.name));
@@ -705,9 +707,30 @@ function hubModuleNumeral(id) {
   return /^module-\d+$/.test(id) ? moduleNumber(id) : 'S';
 }
 
+// A module's row in the index as a small spectrum: one carrier per exam over a noise floor, as tall as the number of
+// questions that exam can draw from (square root, so a 60-question lesson still shows beside a whole module's exam).
+const TRACE_SLOTS = 8;
+function moduleTrace(module, byKey) {
+  if (module.exams.length > TRACE_SLOTS) throw new Error(`${module.id}: the module index has room for ${TRACE_SLOTS} exams in a row`);
+  const width = 304, height = 56, slot = width / TRACE_SLOTS;
+  const bank = lesson => lesson.pool ? lesson.pool.lessons.reduce((sum, key) => sum + quizTotal(byKey.get(key)), 0) : quizTotal(lesson);
+  const top = Math.max(...[...byKey.values()].map(bank));
+  const floor = x => 2.5 + Math.abs(Math.sin(x * 12.9898 + module.id.charCodeAt(module.id.length - 1)) * 43758.5453 % 1) * 3.5;
+  const groups = Array.from({ length: TRACE_SLOTS }, (_, i) => {
+    const exam = module.exams[i], peak = exam ? 4 + 46 * Math.sqrt(bank(byKey.get(exam.key)) / top) : 0;
+    let path = '';
+    for (let x = Math.ceil(i * slot / 4) * 4; x < (i + 1) * slot; x += 4) {
+      const bar = Math.min(height, floor(x) + Math.exp(-(((x + 1 - (i + 0.5) * slot) / 6.5) ** 2)) * peak).toFixed(1);
+      path += `M${x} ${height}v-${bar}h2v${bar}z`;
+    }
+    return exam ? `<g data-trace="${exam.key}"><path d="${path}"/></g>` : `<path d="${path}"/>`;
+  });
+  return `<svg class="trace" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">${groups.join('')}</svg>`;
+}
+
 // Step 1: one compact index tab per module. The subject (modules.json note) is the visible name; the
 // accessible name stays "Module N <subject>", the lesson list and class attempts describe it.
-function hubModuleCard(module) {
+function hubModuleCard(module, byKey) {
   const id = module.id;
   const describedBy = [`pick-meta-${id}`, `pick-desc-${id}`, `overview-${id}`].join(' ');
   return [
@@ -715,6 +738,7 @@ function hubModuleCard(module) {
     `          <a class="module-card" id="pick-${id}" href="#${id}" aria-labelledby="pick-title-${id}" aria-describedby="${describedBy}">`,
     `            <span class="vol-num" aria-hidden="true">${hubModuleNumeral(id).replace(/^0/, '')}</span>`,
     `            <span class="module-title" id="pick-title-${id}"><span class="module-label">${escapeHtml(module.title)}</span>${module.note ? ` <span class="module-subject" id="pick-note-${id}">${escapeHtml(module.note)}</span>` : ''}</span>`,
+    `            ${moduleTrace(module, byKey)}`,
     `            <span class="card-kicker" id="pick-meta-${id}">${escapeHtml(module.meta)}</span>`,
     `            <span class="card-desc" id="pick-desc-${id}">${escapeHtml(module.description)}</span>`,
     `            <span class="module-foot"><span class="module-overview" id="overview-${id}"></span><span class="module-cta" aria-hidden="true"><span class="cta-choose">${module.exams.length} exam${module.exams.length === 1 ? '' : 's'}</span><span class="cta-selected">Selected</span><span class="arrow"></span></span></span>`,
@@ -857,6 +881,24 @@ function bandName(root, name) {
   return `          <li><span style="--size: ${size.toFixed(3)}; --width: ${width.toFixed(2)}; --gap: ${gap.toFixed(4)}">${escapeHtml(name)}</span></li>`;
 }
 
+// A station's word on the home page dial: every word fills the same width, 24cqw high unless it needs to grow to get there.
+function stationWord(root, word) {
+  const measure = 100 / 24;
+  const { width, gap } = fitName(word, readJson(join(root, 'data', 'archivo-advances.json')), measure);
+  const full = measure * 0.995;
+  return `<span style="--fit: ${width.toFixed(2)}; --grow: ${(full / (full - gap * word.length)).toFixed(4)}">${word}</span>`;
+}
+
+// One photograph per station, with the part of the picture to keep in view; alt text and sizes from data/gallery.json.
+const STATION_PHOTOS = [['moments-1000136180', '50% 34%'], ['moments-1000135913', '50% 52%'], ['pft-1', '50% 62%']];
+function stationPhotos(photos) {
+  return STATION_PHOTOS.map(([id, position], index) => {
+    const photo = photos.find(entry => entry.id === id);
+    if (!photo) throw new Error(`home page photo "${id}" is not in data/gallery.json`);
+    return `        <img${index ? '' : ' class="is-on"'} src="${escapeHtml(photo.src1600.split('?')[0])}" width="${photo.width}" height="${photo.height}" style="object-position: ${position}" loading="lazy" decoding="async" alt="${escapeHtml(photo.alt)}">`;
+  }).join('\n');
+}
+
 // Four photographs for the foot of the home page, alt text and sizes from data/gallery.json.
 const HOME_PHOTOS = ['krav-maga', '20261009-field', 'formation-class-b', 'moments-1000135606'];
 function galleryStrip(photos) {
@@ -877,7 +919,9 @@ export function renderHub(template, modules, lessons, { endpoint = HISTORY_ENDPO
     HUB_META: `${lessons.length} exams, ${quizzes.reduce((sum, lesson) => sum + quizTotal(lesson), 0).toLocaleString('en-US')} questions, each in Easy, Medium and Hard.`,
     CLASS_NAMES: loadClass(root).roster.map(member => bandName(root, member.name)).join('\n'),
     GALLERY_STRIP: galleryStrip(loadGallery(root).photos),
-    MODULE_CARDS: config.map(hubModuleCard).join('\n'),
+    STATION_PHOTOS: stationPhotos(loadGallery(root).photos),
+    WORD_STUDY: stationWord(root, 'Study'), WORD_REFRESH: stationWord(root, 'Refresh'), WORD_REMEMBER: stationWord(root, 'Remember'),
+    MODULE_CARDS: config.map(module => hubModuleCard(module, new Map(lessons.map(lesson => [lesson.key, lesson])))).join('\n'),
     EXAM_PANELS: config.map(module => hubPanel(module, new Map(lessons.map(lesson => [lesson.key, lesson])))).join('\n\n'),
     MODULES: JSON.stringify(config).replaceAll('<', '\\u003c'),
     HUB_DATA: scriptJson(hubClientData(config, modules, lessons, hubToday(root, lessons))),
