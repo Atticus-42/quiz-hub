@@ -1,0 +1,32 @@
+name: Site tests
+
+# Runs on every branch except main, so a change is checked before it goes live. Reads only: it sends and publishes nothing.
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Verification
+            run: node scripts/verify.mjs
+          - name: Unit tests
+            run: node --test --test-concurrency=2 scripts/test/*.test.mjs
+          - name: Built pages are current
+            run: node scripts/build.mjs && git diff --exit-code --stat
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: ${{ matrix.run }}
