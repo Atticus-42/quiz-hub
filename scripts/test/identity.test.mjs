@@ -53,12 +53,15 @@ test('failed image preserves original and does not advance the deck', () => {
 test('class playlist: Spotify loads only when opened, shuffle is the default and the track list is complete', () => {
   const launcher = script.slice(script.indexOf('/* Class playlist'));
   const urls = [...script.matchAll(/https?:\/\/[^\s'"]+/g)].map(match => match[0]);
-  assert.deepEqual([...new Set(urls)], ['https://open.spotify.com/embed/iframe-api/v1', 'https://open.spotify.com/embed/playlist/6qFNGPhnQVge6pWv8zaKY8?theme=0']);
+  assert.deepEqual([...new Set(urls)], ['https://open.spotify.com/embed/iframe-api/v1']);
   assert.ok(launcher.indexOf('document.head.appendChild(script)') > launcher.indexOf('const api = () =>'), 'the Spotify script is added only inside api()');
   assert.match(launcher, /if \(open\) start\(\);/, 'the player starts only when the visitor opens it');
   assert.match(launcher, /let shuffle = read\('localStorage', prefKey\) !== 'off';/, 'shuffle is on unless the visitor turned it off');
   assert.match(launcher, /const stop = \(\) => \{\s*run\+\+;/, 'stopping cancels a player that is still loading');
   assert.match(launcher, /if \(mine !== run\) \{ c\.destroy\(\); return; \}/);
+  assert.match(launcher, /setTimeout\(unavailable, 10000\)/);
+  assert.match(launcher, /class\/index\.html#playlist-tracks/);
+  assert.match(launcher, /addListener\('ready',[\s\S]*?classList\.add\('is-loaded'\)/);
   const list = JSON.parse(readFileSync(new URL('../../assets/playlist.json', import.meta.url), 'utf8'));
   assert.equal(list.playlist, '6qFNGPhnQVge6pWv8zaKY8');
   assert.equal(list.tracks.length, 447);

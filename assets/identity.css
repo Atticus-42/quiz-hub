@@ -27,7 +27,13 @@
 .bb-music-head button:hover { background:#ece4d3; }
 .bb-music-head button[aria-pressed="true"] { background:#0d1320; color:#f6f1e6; }
 .bb-music-head button[hidden] { display:none; }
-.bb-music-frame { min-height:152px; border-radius:10px; background:#ece4d3; }
+.bb-music-head button:disabled { opacity:.45; cursor:default; }
+.bb-player-status { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; align-content:center; padding:10px; border-radius:10px; background:#ece4d3; color:#0d1320; font:500 15px/1.4 system-ui,sans-serif; }
+.bb-player-status span { width:100%; text-align:center; }
+.bb-player-status button,.bb-player-status a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 12px; border:0; border-radius:6px; font:inherit; color:#0d1320; cursor:pointer; }
+.bb-player-status button { background:#0d1320; color:white; }
+.bb-player-status a { text-decoration:underline; }
+.bb-music-frame { position:relative; min-height:152px; border-radius:10px; background:#ece4d3; }
 .bb-music-panel iframe { display:block; width:100%; height:152px; border:0; border-radius:10px; }
 /* Pop-out window (assets/playlist.html): the player fills the small window. */
 body[data-playlist-popout] { margin:0; background:#f6f1e6; }

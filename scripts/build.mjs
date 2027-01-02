@@ -1185,7 +1185,7 @@ export function loadGallery(root = ROOT) {
   const fail = message => { throw new Error(`${path}: ${message}`); };
   const text = value => typeof value === 'string' && value.trim() !== '';
   const allowed = (object, keys) => Object.keys(object).every(key => keys.includes(key));
-  if (!data || typeof data !== 'object' || !allowed(data, ['title', 'intro', 'photos']) || !text(data.title) || !text(data.intro)) fail('only title, intro and photos are allowed; title and intro must be text');
+  if (!data || typeof data !== 'object' || !allowed(data, ['title', 'intro', 'photos']) || !text(data.title) || ('intro' in data && !text(data.intro))) fail('expected title, photos and an optional text intro');
   if (!Array.isArray(data.photos) || !data.photos.length) fail('photos must list at least one photo');
   const ids = new Set();
   data.photos.forEach((photo, index) => {
@@ -1271,7 +1271,7 @@ export function renderGallery(template, data, { base = '' } = {}) {
   return fillTemplate(template, {
     BASE_CSS: baseCss(base, '../assets/'),
     FONT_PRELOAD: fontPreloads('../assets/'),
-    GALLERY_INTRO: escapeHtml(data.intro),
+    GALLERY_INTRO: data.intro ? ` ${escapeHtml(data.intro)}` : '',
     GALLERY_COUNT: String(data.photos.filter(photo => photo.type !== 'video').length),
     GALLERY_VIDEO_COUNT: String(data.photos.filter(photo => photo.type === 'video').length),
     GALLERY_NAV: months.map(month => `<a href="#${month.id === 'in-memory' ? month.id : 'section-' + month.id}">${month.title.replace(/ \d{4}$/, '')}</a>`).join(''),

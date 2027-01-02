@@ -333,6 +333,7 @@
     return tracks[deck[at]];
   };
   const nextTrack = () => (tracks ? Promise.resolve() : fetch(new URL('playlist.json', base)).then(response => response.json()).then(data => {
+    if (!Array.isArray(data.tracks) || !data.tracks.length) throw Error('Missing playlist');
     tracks = data.tracks.map(id => 'spotify:track:' + id);
     restore();
   })).then(pick);
@@ -340,6 +341,7 @@
   const api = () => apiPromise || (apiPromise = new Promise((resolve, reject) => {
     window.onSpotifyIframeApiReady = resolve;
     const script = document.createElement('script');
+    pendingScript = script;
     script.src = API;
     script.async = true;
     script.onerror = reject;
@@ -353,31 +355,57 @@
     if (playing && saved !== d.playingURI) { saved = d.playingURI; write('sessionStorage', deckKey, JSON.stringify({ deck, at })); }
     if (d.duration > 0 && d.position >= d.duration - 400 && ended !== d.playingURI) { ended = d.playingURI; nextTrack().then(uri => load(uri, true)); }
   };
+  let deadline, pendingScript;
+  const controls = ready => { shuffleButton.disabled = nextButton.disabled = !ready; };
+  const stop = () => {
+    run++;
+    clearTimeout(deadline);
+    if (controller) controller.destroy();
+    slot.replaceChildren();
+    controller = null; started = false; playing = false; wantPlay = false;
+    if (toggle) toggle.classList.remove('is-loaded');
+  };
   const start = () => {
     if (started) return;
     started = true;
-    const mine = ++run; // stop() moves on to the next run, so a late answer from Spotify is ignored
+    controls(false);
+    const mine = ++run;
     const host = document.createElement('div');
-    slot.appendChild(host);
-    Promise.all([api(), shuffle ? nextTrack() : PLAYLIST]).then(([IFrameAPI, uri]) => mine === run && IFrameAPI.createController(host, { uri, width: '100%', height: 152 }, c => {
-      if (mine !== run) { c.destroy(); return; }
-      controller = c;
-      if (c.iframeElement) c.iframeElement.title = 'Spotify player: Bandwidth Brothers class playlist';
-      c.addListener('ready', () => { if (wantPlay) { wantPlay = false; c.play(); } });
-      c.addListener('playback_update', onUpdate);
-    })).catch(() => {
+    const message = document.createElement('div');
+    message.className = 'bb-player-status';
+    message.setAttribute('role', 'status');
+    message.textContent = 'Loading Spotify…';
+    slot.replaceChildren(host, message);
+    const unavailable = () => {
       if (mine !== run) return;
-      // Spotify's player script could not load: fall back to the plain playlist player.
-      slot.innerHTML = '<iframe title="Spotify player: Bandwidth Brothers class playlist" src="https://open.spotify.com/embed/playlist/6qFNGPhnQVge6pWv8zaKY8?theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>';
-    });
-    if (toggle) toggle.classList.add('is-loaded');
-  };
-  const stop = () => {
-    run++;
-    if (controller) controller.destroy();
-    slot.innerHTML = '';
-    controller = null; started = false; playing = false;
-    if (toggle) toggle.classList.remove('is-loaded');
+      stop();
+      pendingScript?.remove();
+      apiPromise = null;
+      // Keep the recovery actions when the panel is reopened.
+      started = true;
+      message.innerHTML = '<span>Spotify unavailable</span><button type="button">Retry</button><a>Track list</a>';
+      message.querySelector('a').href = new URL('../class/index.html#playlist-tracks', base).href;
+      message.querySelector('button').addEventListener('click', () => { stop(); start(); });
+      slot.appendChild(message);
+    };
+    deadline = setTimeout(unavailable, 10000);
+    Promise.all([api(), shuffle ? nextTrack() : PLAYLIST]).then(([IFrameAPI, uri]) => {
+      if (mine !== run) return;
+      IFrameAPI.createController(host, { uri, width: '100%', height: 152 }, c => {
+        if (mine !== run) { c.destroy(); return; }
+        controller = c;
+        if (c.iframeElement) c.iframeElement.title = 'Spotify player: Bandwidth Brothers class playlist';
+        c.addListener('ready', () => {
+          if (mine !== run) return;
+          clearTimeout(deadline);
+          message.remove();
+          controls(true);
+          if (toggle) toggle.classList.add('is-loaded');
+          if (wantPlay) { wantPlay = false; c.play(); }
+        });
+        c.addListener('playback_update', e => { if (mine === run) onUpdate(e); });
+      });
+    }).catch(unavailable);
   };
   // Hiding uses visibility, not display:none, so a playing track keeps going.
   const show = open => {
